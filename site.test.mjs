@@ -191,10 +191,10 @@ test('only posts from X and Reddit play on our page, and other videos keep their
   for (const bad of ['https://x.com.evil.test/a/status/1', 'https://example.com/v', 'javascript:alert(1)', '']) assert.equal(player(bad), null);
 });
 
-test('on Cloudflare, anyone can look, people sign in with Google to comment, and only the reviewer sees reviews', async (t) => {
+test('on Cloudflare, anyone can look, people sign in by email to comment, and only the reviewer sees reviews', async (t) => {
   const { default: gate } = await import('./worker/cloudflare.js'), { localDb } = await import('./scripts/local-db.mjs');
   const team = 'https://team.test', b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url');
-  const env = { DB: localDb(), ACCESS_TEAM: team, ACCESS_AUD: 'ours', GOOGLE_CLIENT: 'g1' };
+  const mail = [], env = { DB: localDb(), ACCESS_TEAM: team, ACCESS_AUD: 'ours', AUTH_SECRET: 's'.repeat(40), MAIL_FROM: 'signin@a.test', EMAIL: { send: async (m) => { mail.push(m); } } };
   const pair = () => crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
   const [good, other] = [await pair(), await pair()], jwk = { ...await crypto.subtle.exportKey('jwk', good.publicKey), kid: 'k1' };
   const pass = async (more = {}, key = good, head = {}) => { const s = `${b64({ alg: 'RS256', kid: 'k1', ...head })}.${b64({ iss: team, aud: ['ours'], sub: 'andrew', exp: clock / 1000 + 60, ...more })}`; return `${s}.${Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key.privateKey, Buffer.from(s))).toString('base64url')}`; };
@@ -207,11 +207,20 @@ test('on Cloudflare, anyone can look, people sign in with Google to comment, and
   // Reviews and closed previews need a good Access pass.
   const bad = [await pass({ aud: ['theirs'] }), await pass({ exp: 1 }), await pass({ iss: 'https://evil.test' }), await pass({ sub: '' }), await pass({}, other), await pass({}, good, { alg: 'none' }), 'a.b.c', ''];
   for (const p of bad) for (const [path, e] of [['/review', env], ['/', { ...env, PRIVATE: 'yes' }]]) assert.equal((await hit(path, { e, headers: { 'cf-access-jwt-assertion': p } })).status, 403);
-  // Google's note has to be meant for us, and come from the sign-in page.
-  const google = async (more, csrf = 'c') => hit('/signin/google', { headers: { cookie: 'g_csrf_token=c; __Host-back=%2Fw%2Fx-1%23comments' }, form: { g_csrf_token: csrf, credential: await pass({ iss: 'https://accounts.google.com', aud: 'g1', sub: '7', ...more }) } });
-  assert.equal((await google({ aud: 'other' })).status, 403); assert.equal((await google({}, 'd')).status, 403);
-  const inn = await google({}); assert.equal(inn.headers.get('location'), '/w/x-1#comments');
-  const me = inn.headers.getSetCookie()[0].split(';')[0];
+  // A link goes to the email, works once, and only from the button on our page.
+  const ask = (email, more = {}) => hit('/signin?return_to=%2Fw%2Fx-1%23comments', { form: { email }, ...more }), open1 = (token) => hit('/signin/open?return_to=%2Fw%2Fx-1%23comments', { form: { token } });
+  assert.match((await ask('Ada@a.test')).headers.get('location'), /sent=1/);
+  assert.equal(mail[0].to, 'ada@a.test'); assert.ok(!JSON.stringify(env.DB.dump()).includes(mail[0].text.match(/token=([^&]+)/)[1]));
+  const token = decodeURIComponent(mail[0].text.match(/token=([^&]+)/)[1]);
+  assert.match(await (await hit(`/signin/open?token=${token}`)).text(), /Almost there/);
+  assert.match((await open1('made-up')).headers.get('location'), /old=1/);
+  const inn = await open1(token); assert.equal(inn.headers.get('location'), '/w/x-1#comments');
+  assert.match((await open1(token)).headers.get('location'), /old=1/);
+  const me = inn.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  assert.match((await ask('not an email')).headers.get('location'), /bad=1/);
+  assert.equal((await ask('b@a.test', { headers: { origin: 'https://evil.test' } })).status, 403);
+  await ask('ada@a.test'); await ask('ada@a.test'); assert.match((await ask('ada@a.test')).headers.get('location'), /busy=1/);
+  for (let n = 0; n < 7; n++) await ask(`p${n}@a.test`); assert.match((await ask('q@a.test')).headers.get('location'), /busy=1/); assert.equal(mail.length, 10);
   assert.equal((await hit('/w/x-1/comments', { headers: { cookie: me }, form: { name: 'Ada', body: 'lovely' } })).status, 303);
   const mine = await (await hit('/w/x-1', { headers: { cookie: me } })).text(); assert.ok(mine.includes('lovely') && mine.includes('/delete') && mine.includes('Sign out'));
   assert.equal((await hit('/review', { headers: { cookie: me } })).status, 403);
@@ -220,7 +229,7 @@ test('on Cloudflare, anyone can look, people sign in with Google to comment, and
   const boss = rev.headers.getSetCookie()[0].split(';')[0]; assert.ok((await (await hit('/w/x-1', { headers: { cookie: boss } })).text()).includes('/delete'));
   // Signing out ends it, and sign-in never sends people to another website.
   await hit('/signout', { headers: { cookie: me }, form: {} }); assert.equal((await hit('/w/x-1/comments', { headers: { cookie: me }, form: { name: 'A', body: 'x' } })).status, 401);
-  for (const to of ['//evil.test', 'https://evil.test', '/\\evil.test']) assert.equal((await hit(`/signin?return_to=${encodeURIComponent(to)}`, { e: { ...env, GOOGLE_CLIENT: '' } })).headers.get('location'), '/');
-  assert.ok((await (await hit('/w/x-1', { e: { ...env, GOOGLE_CLIENT: '' } })).text()).includes('Commenting opens soon'));
+  for (const to of ['//evil.test', 'https://evil.test', '/\\evil.test']) assert.equal((await hit(`/signin?return_to=${encodeURIComponent(to)}`, { e: { ...env, AUTH_SECRET: '' } })).headers.get('location'), '/');
+  assert.ok((await (await hit('/w/x-1', { e: { ...env, AUTH_SECRET: '' } })).text()).includes('Commenting opens soon'));
   assert.equal((await hit('/submit', { form: {}, e: { ...env, LIMIT: { limit: async () => ({ success: false }) } } })).status, 429);
 });

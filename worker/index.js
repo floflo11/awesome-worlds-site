@@ -1,6 +1,6 @@
 import { visitor, readComments, lastName, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
-import { submitPage, claimPage, reviewPage, signInPage } from './submit-pages.js';
+import { submitPage, claimPage, reviewPage, signInPage, openPage } from './submit-pages.js';
 import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
@@ -319,7 +319,8 @@ export default {
   async fetch(request, env = {}) {
     const at = new URL(request.url), { pathname, origin, searchParams } = at;
     if (pathname === '/submissions.json') return submissionsFeed(request, env);
-    if (pathname === '/signin') return env.GOOGLE_CLIENT ? show(signInPage(env.GOOGLE_CLIENT, origin)) : go(`/signin-with-chatgpt${at.search}`);
+    if (pathname === '/signin') return env.SIGN_IN ? show(signInPage(at.searchParams)) : go(`/signin-with-chatgpt${at.search}`);
+    if (pathname === '/signin/open' && env.SIGN_IN) return show(openPage(at.searchParams));
     if (pathname === '/submit') return submit(request, env, at);
     if (/^\/review(\/|$)/.test(pathname)) return review(request, env, at);
     const sent = pathname.match(new RegExp(`^/(pic/)?new/(${ID})(/vote|/visit|/comments(?:/${ID}/delete)?)?$`));

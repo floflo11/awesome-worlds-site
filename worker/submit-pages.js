@@ -39,6 +39,19 @@ export function reviewPage(waiting, approved) {
 ${waiting.length ? `<ol>${waiting.map(row).join('')}</ol>` : '<p>Nothing is waiting. New worlds show up here when someone submits one.</p>'}
 ${approved.length ? `<h2>On the site</h2><ol>${approved.map(row).join('')}</ol>` : ''}</main></body></html>`;
 }
-// Google draws its own button here. It sends a signed note back to /signin/google, which checks it.
-export const signInPage = (client, origin) => `${head({ title: 'Sign in, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send"><div><h1>Sign in</h1><p>You only need this to comment or vote. We don't keep your email, and comments show only the name you type.</p></div>
-<div><div id="g_id_onload" data-client_id="${esc(client)}" data-ux_mode="redirect" data-login_uri="${esc(origin)}/signin/google" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_blue" data-shape="pill" data-text="continue_with"></div><script src="https://accounts.google.com/gsi/client" async></script></div></main></body></html>`;
+const NOT_SENT = {
+  bad: 'That doesn\'t look like an email address. Check it and try again.',
+  busy: 'Too many links were asked for. Wait 15 minutes and try again.',
+  down: 'The email couldn\'t be sent. Try again in a few minutes.',
+  old: 'That link was already used, or it\'s more than 15 minutes old. Ask for a new one.',
+};
+const back = (q) => encodeURIComponent(q.get('return_to') || '/');
+const signPage = (body) => `${head({ title: 'Sign in, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send">${body}</main></body></html>`;
+export function signInPage(q) {
+  if (q.has('sent')) return signPage(`<div class="sent"><h1>Check your email</h1><p>We sent you a link to sign in. It works once, for 15 minutes. If you don't see it, look in your spam folder.</p><p><a class="btn ghost" href="/signin?return_to=${back(q)}">Use another email</a></p></div>`);
+  const why = Object.keys(NOT_SENT).find((k) => q.has(k));
+  return signPage(`<div><h1>Sign in</h1><p>You only need this to comment or vote. We'll email you a link, so there's no password. We use your email only to sign you in, and never show it.</p></div>
+<form method="post" action="/signin?return_to=${back(q)}">${why ? `<p class="refused" role="alert">${NOT_SENT[why]}</p>` : ''}<label>Your email<input type="email" name="email" required maxlength="200" autocomplete="email" autofocus></label><button class="btn">Email me a link</button></form>`);
+}
+export const openPage = (q) => signPage(`<div><h1>Almost there</h1><p>Press the button to finish signing in on this device.</p></div>
+<form method="post" action="/signin/open?return_to=${back(q)}"><input type="hidden" name="token" value="${esc(q.get('token') ?? '')}"><button class="btn">Sign in</button></form>`);

@@ -1,10 +1,12 @@
 // The way in on Cloudflare. Anyone can look around. This works out who is signed in and tells the site.
-// - People sign in with Google to comment or vote. They get a random cookie, and the database keeps only its fingerprint and an id, never an email.
+// - People sign in with a link sent to their email, only to comment or vote. See signin.js.
 // - The review page, and every preview, sit behind Cloudflare Access, which lets in only the people Andrew chose. Its signed pass is checked here too.
 import site from '../dist/server/index.js';
+import { askLink, canSignIn, leave, member, openLink } from './signin.js';
 
 const WHO = 'oai-authenticated-user-id'; // the header the site reads, named by its first host
-const COOKIE = '__Host-in', BACK = '__Host-back', DAYS = 60, GOOGLE = 'https://www.googleapis.com/oauth2/v3/certs';
+const COOKIE = '__Host-in', DAYS = 60; // the reviewer's cookie
+const OLD = ['www.awesomeworlds.com', 'awesome-worlds-site.andrew-4ad.workers.dev'], HOME = 'https://awesomeworlds.com';
 const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const json = (s) => JSON.parse(new TextDecoder().decode(bytes(s)));
 const hash = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -47,16 +49,10 @@ async function current(db, request) {
   return /^[0-9a-f]{64}$/.test(token) ? (await db.prepare('SELECT user_id FROM sessions WHERE id = ? AND expires_at > ?').bind(await hash(token), Date.now()).first())?.user_id ?? null : null;
 }
 const gone = (name) => `${name}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
-async function googleBack(request, env, origin) {
-  if (request.method !== 'POST' || !env.GOOGLE_CLIENT) return no('Not found', 404);
-  const form = await request.formData(), check = cookie(request, 'g_csrf_token');
-  if (!check || form.get('g_csrf_token') !== check) return no('That sign-in expired. Go back and try again.');
-  const who = await readPass(form.get('credential'), { from: ['https://accounts.google.com', 'accounts.google.com'], aud: env.GOOGLE_CLIENT, keys: GOOGLE });
-  if (!who) return no('That sign-in did not work. Go back and try again.');
-  return go(local(decodeURIComponent(cookie(request, BACK)), origin), await start(env.DB, `google:${who}`), gone(BACK));
-}
 async function answer(request, env, ctx) {
-  const { pathname, origin, searchParams } = new URL(request.url), closed = env.PRIVATE === 'yes', post = request.method === 'POST';
+  const { pathname, origin, hostname, search, searchParams } = new URL(request.url), closed = env.PRIVATE === 'yes', post = request.method === 'POST';
+  // One address for everyone. The feed can keep reading submissions from either.
+  if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json' && !/^\/review(\/|$)/.test(pathname)) return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
   const guarded = closed || /^\/review(\/|$)/.test(pathname);
   if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${/\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
   let user = null, fresh = null;
@@ -69,20 +65,28 @@ async function answer(request, env, ctx) {
       if (await current(env.DB, request) !== user) fresh = await start(env.DB, user);
     }
   } else {
-    if (pathname === '/signin/google') return googleBack(request, env, origin);
-    if (pathname === '/signin' && !env.GOOGLE_CLIENT) return go(local(searchParams.get('return_to'), origin));
+    const back = local(searchParams.get('return_to'), origin), on = canSignIn(env);
+    if (/^\/signin(\/open)?$/.test(pathname)) {
+      if (!on) return go(back);
+      if (post) {
+        if (request.headers.get('origin') !== origin) return no('Not allowed');
+        const say = (what) => go(`/signin?${what}=1&return_to=${encodeURIComponent(back)}`);
+        if (pathname === '/signin') return say(await askLink(env, request, { origin, back, hash }));
+        const cookies = await openLink(env, origin, String((await request.formData()).get('token') ?? ''));
+        return cookies ? go(back, ...cookies) : say('old');
+      }
+    }
     if (pathname === '/signout') {
       if (!post || request.headers.get('origin') !== origin) return no('Not allowed');
       await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await hash(cookie(request, COOKIE))).run();
-      return go(local(searchParams.get('return_to'), origin), gone(COOKIE));
+      return go(back, gone(COOKIE), ...(on ? await leave(env, origin, request) : []));
     }
-    user = await current(env.DB, request).catch((e) => { console.error('session', String(e)); return null; });
-    if (pathname === '/signin') fresh = `${BACK}=${encodeURIComponent(local(searchParams.get('return_to'), origin))}; Path=/; Max-Age=900; Secure; HttpOnly; SameSite=None`; // Google comes back from its own site
+    user = await current(env.DB, request).then((u) => u ?? member(env, origin, request)).catch((e) => { console.error('session', String(e)); return null; });
   }
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) if (name.startsWith('oai-') || name.startsWith('cf-access-') || name === 'cookie') headers.delete(name);
   if (user) headers.set(WHO, user);
-  const r = await site.fetch(new Request(request, { headers }), { ...env, SIGN_IN: env.GOOGLE_CLIENT || closed ? 'google' : 'off' }, ctx);
+  const r = await site.fetch(new Request(request, { headers }), { ...env, SIGN_IN: canSignIn(env) || closed ? 'email' : 'off' }, ctx);
   if (!fresh) return r;
   const out = new Response(r.body, r); out.headers.append('set-cookie', fresh); out.headers.set('cache-control', 'private, no-store');
   return out;

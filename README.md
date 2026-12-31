@@ -2,7 +2,7 @@
 
 The website for [Awesome Worlds](https://github.com/andrewsiah/awesome-worlds): the best 3D worlds and videos people post on the internet, sorted by points.
 
-Live at https://awesome-worlds-site.andrew-4ad.workers.dev. Anyone can look around, and people sign in with Google only to comment or vote.
+Live at https://awesomeworlds.com. Anyone can look around, and people sign in with a link sent to their email, only to comment or vote.
 
 ## Change it
 
@@ -33,7 +33,7 @@ To undo a change, revert it on `main`.
 | `worker/portals.js` | The portals, their videos, and the flight into a world |
 | `worker/stars.js` | The stars on the first screen |
 | `worker/comments.js`, `submissions.js`, `submit-pages.js`, `visits.js` | Comments, submitted worlds with votes and reviews, and visit counts |
-| `worker/cloudflare.js` | Google sign-in, limits on posting, and keeping reviews and previews private |
+| `worker/cloudflare.js` | Who is signed in, limits on posting, and keeping reviews and previews private |
 | `drizzle/` | The database tables |
 | `cloudflare.config.ts` | The Cloudflare setup |
 
