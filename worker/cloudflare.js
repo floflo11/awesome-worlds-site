@@ -52,7 +52,7 @@ const gone = (name) => `${name}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=
 async function answer(request, env, ctx) {
   const { pathname, origin, hostname, search, searchParams } = new URL(request.url), closed = env.PRIVATE === 'yes', post = request.method === 'POST';
   // One address for everyone. The feed can keep reading submissions from either.
-  if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json' && !/^\/review(\/|$)/.test(pathname)) return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
+  if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json') return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
   const guarded = closed || /^\/review(\/|$)/.test(pathname);
   if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${/\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
   let user = null, fresh = null;
