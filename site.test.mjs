@@ -1,6 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, sorted, page, slug, short } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug, short, found } from './dist/server/index.js';
 
 const world = { id: 'x:1', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
 const feed = (...worlds) => Response.json({ worlds });
@@ -171,4 +171,16 @@ test('long titles are shortened at a sentence or a word, never with dots', () =>
   assert.equal(name('What if GTA was set in Mexico City? I built a 3D open world with 65,907...'), 'What if GTA was set in Mexico City?');
   const cut = name('I turned an anime video into an in-game 3D cutscene using individual Gaussian splats as animation frames');
   assert.ok(cut.length <= 60 && !/\.\.|…| using$/.test(cut));
+});
+
+test('search looks through everything by word, and shows what was typed safely', async (t) => {
+  const w = (id, title, more) => ({ id, kind: 'world', title, score: { day: 0, week: 0, month: 1 }, ...more });
+  const all = [w('a', 'Indicate'), w('b', 'My cat in 3D', { kind: 'video' }), w('c', 'Fence', { blurb: 'A cat walks' }), w('d', 'Café Three.js', { by: 'Ada' }), w('e', '战双世界地图')];
+  const ids = (q, show) => found(all, q, show).map((x) => x.id).join('');
+  assert.deepEqual([ids('CAT'), ids('cat', 'world'), ids('cafe three.js ada'), ids('世界'), ids('dog'), ids('  .')], ['bc', 'c', 'd', 'e', '', '']);
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'Old find', score: { day: 0, week: 0, month: 0 } }));
+  const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
+  assert.match(await get('/?q=old'), /1 result for[^]*Old find/);
+  const odd = await get(`/?q=${encodeURIComponent('"><script>alert(2)</script>')}`);
+  assert.ok(odd.includes('Nothing found') && !odd.includes('<script>alert(2)'));
 });
