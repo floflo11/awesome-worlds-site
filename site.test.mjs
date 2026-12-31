@@ -12,8 +12,8 @@ test('text from the feed is escaped and only web links survive', () => {
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
-  assert.match(html, /class="points"><b>5<\/b> points/);
-  assert.match(html, /<b>5<\/b><svg.*?<\/svg><span class="vh"> likes on X/);
+  assert.match(html, /class="points"><span class="sig"><b>5<\/b><svg.*?<\/svg><span class="vh"> points/);
+  assert.ok(!html.includes('likes') && html.includes('#i-x'));
 });
 test('sorts by period or newest, and by kind', () => {
   const w = (id, kind, born, day, month) => ({ id, kind, born, score: { day, week: 0, month } });
@@ -51,7 +51,7 @@ test('comments need a signed-in visitor, are escaped, and only their writer can 
   const seen = async (who) => (await go('', { who })).text();
   const mine = await seen('a');
   assert.ok(mine.includes('&#60;b&#62;hi') && !mine.includes('<b>hi</b>'));
-  assert.ok(!(await seen('b')).includes('/delete') && (await seen()).includes('Sign in with ChatGPT'));
+  assert.ok(!(await seen('b')).includes('/delete') && (await seen()).includes('Sign in to comment'));
   const id = mine.match(/comments\/([0-9a-f-]{36})\/delete/)[1];
   await go(`/comments/${id}/delete`, { form: {}, who: 'b' });
   assert.ok((await seen('a')).includes('&#60;b&#62;hi'));
@@ -189,4 +189,18 @@ test('only posts from X and Reddit play on our page, and other videos keep their
   assert.match(player('https://x.com/ada/status/123?s=20'), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=123&/);
   assert.match(player('https://www.reddit.com/r/threejs/comments/1ab/hello/'), /^https:\/\/embed\.reddit\.com\/r\/threejs\/comments\/1ab\/hello\/\?/);
   for (const bad of ['https://x.com.evil.test/a/status/1', 'https://example.com/v', 'javascript:alert(1)', '']) assert.equal(player(bad), null);
+});
+
+test('on Cloudflare, only a good sign-in pass gets in, and nobody can say they are someone else', async (t) => {
+  const { default: gate } = await import('./worker/cloudflare.js');
+  const team = 'https://team.test', env = { ACCESS_TEAM: team, ACCESS_AUD: 'ours' }, b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
+  const pair = () => crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const [good, other] = [await pair(), await pair()], jwk = { ...await crypto.subtle.exportKey('jwk', good.publicKey), kid: 'k1' };
+  const pass = async (more = {}, key = good, head = {}) => { const s = `${b64({ alg: 'RS256', kid: 'k1', ...head })}.${b64({ iss: team, aud: ['ours'], sub: 'ada', exp: Date.now() / 1000 + 60, ...more })}`; return `${s}.${Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key.privateKey, Buffer.from(s))).toString('base64url')}`; };
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u).startsWith(team) ? Response.json({ keys: [jwk] }) : feed(world)));
+  const get = (headers, e = env) => gate.fetch(new Request('https://a.test/', { headers }), e, {}).then((r) => r.status);
+  assert.equal(await get({ 'cf-access-jwt-assertion': await pass() }), 200);
+  for (const bad of [await pass({ aud: ['theirs'] }), await pass({ exp: 1 }), await pass({ iss: 'https://evil.test' }), await pass({ sub: '' }), await pass({}, other), await pass({}, good, { alg: 'none' }), 'junk', 'a.b.c']) assert.equal(await get({ 'cf-access-jwt-assertion': bad }), 403);
+  assert.equal(await get({ 'oai-authenticated-user-id': 'ada', 'cf-access-authenticated-user-email': 'ada@a.test' }), 403);
+  assert.equal(await get({ 'cf-access-jwt-assertion': await pass() }, { ...env, ACCESS_AUD: '' }), 403);
 });

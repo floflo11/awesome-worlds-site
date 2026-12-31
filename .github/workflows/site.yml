@@ -1,0 +1,44 @@
+# Every push and pull request is checked. A push to main then goes live, and a pull request gets its own preview link.
+name: Site
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_SEND_TELEMETRY: 'false'
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run validate
+      - run: npm test
+      - name: Go live
+        if: github.event_name == 'push'
+        run: |
+          npx cf build
+          npx cf deploy --prebuilt --no-provision
+      - name: Make a preview
+        if: github.event_name == 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          npx cf previews deploy --preview-name "pr-$PR" > preview.json
+          url=$(node -p 'JSON.parse(require("fs").readFileSync("preview.json", "utf8")).preview_urls[0]')
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "Preview: $url"

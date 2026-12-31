@@ -74,8 +74,9 @@ void main(){
 
   const portals = []; let eye = [0, 0], flight = null;
   const seenBy = new IntersectionObserver((es) => es.forEach((e) => { const p = portals.find((x) => x.el === e.target); if (!p) return; p.near = e.isIntersecting; if (p.near) p.open(); else if (!flight) p.shut(); }), { rootMargin: '160px' });
+  const onScreen = new IntersectionObserver((es) => es.forEach((e) => { const p = portals.find((x) => x.el === e.target); if (p) p.shown = e.isIntersecting; }), { threshold: .2 });
   document.querySelectorAll('a .thumb').forEach((el, i) => {
-    const img = el.querySelector('img'), p = { el, img, link: el.closest('a'), hot: 0, want: 0, play: 0, seed: i * 7.3, near: false, first: Boolean(el.closest('.hero')) };
+    const img = el.querySelector('img'), p = { el, img, link: el.closest('a'), hot: 0, want: 0, play: 0, seed: i * 7.3, near: false, shown: false };
     const ready = () => {
       p.ia = img ? img.naturalWidth / img.naturalHeight : 600 / 315;
       try { p.tex = load(img || nebula()); } catch { return; }
@@ -96,9 +97,9 @@ void main(){
       if (still || !p.tex || flight || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault(); travel(p, a.href);
     }));
-    portals.push(p); seenBy.observe(el);
+    portals.push(p); seenBy.observe(el); onScreen.observe(el);
   });
-  // Videos, always muted. The four on the first screen play by themselves. Further down one plays at a time, and it starts after a short pause so passing over a portal loads nothing.
+  // Videos, always muted. Every one on the screen plays by itself and stops once it leaves. It starts after a short pause, so scrolling past loads nothing.
   const thrifty = navigator.connection?.saveData, touch = matchMedia('(hover: none)');
   function watch(p, on, ms) {
     if (!p.el.dataset.video || still || thrifty || p.broken) return;
@@ -122,10 +123,23 @@ void main(){
     gl.bindTexture(gl.TEXTURE_2D, p.clip); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
   }
   function second(p, w, h) { const c = cover(p.ib || p.ia, w, h); return { pic2: c.pic, off2: c.off, play: p.clip ? p.play : 0 }; }
-  // On a phone there is nothing to hover with, so the portal nearest the middle of the screen plays.
+  const fromMiddle = (p) => { const r = p.el.getBoundingClientRect(); return Math.abs(r.y + r.height / 2 - innerHeight / 2); };
+  // A device that can't keep up plays fewer at once, down to one, and keeps those nearest the middle of the screen.
+  let most = 9, slow = 0, tick = 0;
+  function pace(ms, playing) {
+    const gap = ms - tick; tick = ms;
+    if (gap > 250) return; // the tab was in the background
+    slow += ((gap > 40 ? 1 : 0) - slow) * .03;
+    if (slow > .4 && playing > 1) { most = playing - 1; slow = 0; }
+  }
+  function playing() {
+    const all = portals.filter((p) => p.shown && p.tex && p.el.dataset.video && !p.broken);
+    return new Set(all.length <= most ? all : all.map((p) => [p.want ? -1 : fromMiddle(p), p]).sort((a, b) => a[0] - b[0]).slice(0, most).map((x) => x[1]));
+  }
+  // On a phone there is nothing to hover with, so the portal nearest the middle of the screen glows.
   function middle() {
     let best = null, far = innerHeight * .32;
-    for (const p of portals) if (p.near && p.el.dataset.video && !p.broken) { const r = p.el.getBoundingClientRect(), d = Math.abs(r.y + r.height / 2 - innerHeight / 2); if (d < far - 1) { far = d; best = p; } }
+    for (const p of portals) if (p.near) { const d = fromMiddle(p); if (d < far - 1) { far = d; best = p; } }
     return best;
   }
   function paint(p, ms) {
@@ -151,7 +165,8 @@ void main(){
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') eye = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; });
   let last = 0;
   (function loop(ms) {
-    if (!flight && ms - last > 30) { last = ms; const mid = touch.matches ? middle() : null; for (const p of portals) if (p.tex && (p.near || p.film)) { watch(p, p.near && (p.first || (touch.matches ? p === mid : p.want === 1)), ms); p.hot += ((p === mid ? .6 : p.want) - p.hot) * .14; paint(p, ms); } }
+    const now = playing(); pace(ms, now.size);
+    if (!flight && ms - last > 30) { last = ms; const mid = touch.matches ? middle() : null; for (const p of portals) if (p.tex && (p.near || p.film)) { watch(p, now.has(p), ms); p.hot += ((p === mid ? .6 : p.want) - p.hot) * .14; paint(p, ms); } }
     requestAnimationFrame(loop);
   })(performance.now());
 })();

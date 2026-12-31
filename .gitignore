@@ -1,3 +1,5 @@
 dist/
 site.tar.gz
 outputs/
+node_modules/
+.cloudflare/

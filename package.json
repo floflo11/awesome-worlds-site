@@ -7,5 +7,13 @@
     "validate": "node scripts/validate-artifact.mjs",
     "test": "node --test",
     "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.4.0",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

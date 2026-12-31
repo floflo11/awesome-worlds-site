@@ -61,18 +61,17 @@ const badge = (w, name = 'kind') => { const [i, word] = kindOf(w); return `<i cl
 const seen = (w, always) => (w.visits || always ? `<span class="sig seen"${w.visits ? '' : ' hidden'}><b>${(w.visits ?? 0).toLocaleString('en-US')}</b>${icon('eye')}<span class="vh"> visits</span></span>` : '');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
-const MARK = { GitHub: 'star', Reddit: 'up', 'Hacker News': 'up' };
-// An icon and a number for each place it was posted, with the place's logo. Screen readers get the words.
-function votes(w, top, linked) {
-  const by = new Map();
-  for (const s of w.signals ?? []) { const at = by.get(s.source) ?? { n: 0, unit: s.unit.replace(' on X', ''), page: s.page }; at.n += (top === 'day' ? s.today : s[top]) ?? s.count; by.set(s.source, at); }
-  return [...by].map(([name, { n, unit, page }]) => {
+// The one number people see: its points, with a star. Lists are sorted by it, so the order always makes sense.
+const stars = (n) => `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon('star')}<span class="vh"> ${n === 1 ? 'point' : 'points'}</span></span>`;
+const points = (w, top) => stars(w.sent ? w.votes : w.score?.[top] ?? w.score?.month ?? 0);
+// The logos of the places it was posted.
+function places(w, linked) {
+  const by = new Map((w.signals ?? []).map((s) => [s.source, s.page]));
+  return by.size ? `<span class="places">${[...by].map(([name, page]) => {
     const logo = LOGO[name] ? icon(LOGO[name]) : esc(name);
-    return `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon(MARK[name] ?? 'heart')}<span class="vh"> ${esc(unit)} on ${esc(name)}</span>${linked && web(page) ? `<a href="${esc(web(page))}" target="_blank" rel="noopener" aria-label="See it on ${esc(name)}">${logo}</a>` : logo}</span>`;
-  }).join('');
+    return linked && web(page) ? `<a href="${esc(web(page))}" target="_blank" rel="noopener" aria-label="See it on ${esc(name)}">${logo}</a>` : `<span>${logo}${LOGO[name] ? `<span class="vh">${esc(name)}</span>` : ''}</span>`;
+  }).join('')}</span>` : '';
 }
-// The number the list is sorted by, so the order always makes sense. The newest list has no score.
-const points = (w, top) => (top === 'latest' ? '' : `<b>${w.score[top].toLocaleString('en-US')}</b> ${w.score[top] === 1 ? 'point' : 'points'}`);
 // A name short enough to show whole on a portal: the feed's short one, or the first sentence, or as many whole words as fit.
 const LOOSE = /[\s,;:&+(\-–—]+$|\s+(?:a|an|the|and|or|of|in|on|to|with|for|from|by|at|into|using|that|this|so|is|was|are|be|my|i|it|your|his|her|their|now|just|than|make|full)$/i;
 export function short(w) {
@@ -87,7 +86,6 @@ export function short(w) {
 }
 // A submitted world in the shape the pages use for worlds from the feed.
 const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, visits: s.visits, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id });
-const count = (n) => `<b>${n}</b> ${n === 1 ? 'vote' : 'votes'}`;
 
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
@@ -104,7 +102,7 @@ const posted = (w) => `<time datetime="${esc(w.born)}">${when(Date.parse(w.born)
 function tile(d, i, { big } = {}) {
   const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest';
   return `<li class="video"><a href="${href}">${thumb(d, i)}</a>${latest ? '' : `<span class="rank">${i + 1}</span>`}
-<div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}${latest ? '' : `<p class="points">${points(w, d.view.top)}</p>`}<p class="votes">${votes(w, d.view.top)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
+<div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="points">${points(w, d.view.top)}${places(w)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
 export const head = ({ title, about, image }) => `<!doctype html>
@@ -128,7 +126,7 @@ function talk(path, { comments, user, name, refused }) {
     ? `<form method="post" action="${path}/comments">${REFUSED[refused] ? `<p class="refused" role="alert">${REFUSED[refused]}</p>` : ''}
 <label>Name to show<input name="name" maxlength="40" required autocomplete="nickname" value="${esc(name)}"></label>
 <label>Your comment<textarea name="body" maxlength="1000" rows="4" required></textarea></label><button class="btn">Post comment</button></form>`
-    : `<p><a class="btn" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(`${path}#comments`)}">Sign in with ChatGPT to comment</a></p>`;
+    : `<p><a class="btn" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(`${path}#comments`)}">Sign in to comment</a></p>`;
   return `<section class="talk" id="comments"><div><h2>Comments${comments.length ? ` <span>${comments.length}</span>` : ''}</h2>${form}</div>
 ${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.name)}</b> <time datetime="${new Date(c.created_at).toISOString()}">${when(c.created_at)}</time></p><p class="body">${esc(c.body)}</p>${user && (user.owner || user.id === c.user_id) ? `<form method="post" action="${path}/comments/${esc(c.id)}/delete"><button class="quiet">Delete</button></form>` : ''}</li>`).join('')}</ol>` : '<p class="empty">No comments yet. Say what you found in this world.</p>'}</section>`;
 }
@@ -156,7 +154,7 @@ d.addEventListener('close',()=>{clearTimeout(t);f?.remove();f=null;if(bg?.classL
 const KNOCK = `<script>addEventListener('securitypolicyviolation',()=>{window.barred=1});fetch(document.querySelector('#enter').href,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then((r)=>r.body?.cancel(),(e)=>{if(e.name==='TypeError'&&navigator.onLine)setTimeout(()=>{if(!window.barred)document.querySelector('#blocked').hidden=false},300)})</script>`;
 const voteButton = (w, path, user, on) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
-  : `<a class="btn ghost" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(path)}">Sign in with ChatGPT to vote</a>`);
+  : `<a class="btn ghost" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(path)}">Sign in to vote</a>`);
 const RANKED = { day: 'today', week: 'last week', month: 'last month' };
 export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   const w = d.worlds[i], src = w.pic, path = w.path, play = esc(web(w.play)), film = w.kind === 'video', name = /(…|\.\.\.)$/.test(w.title) ? short(w) : w.title, watch = film && !w.broken && player(w.play);
@@ -166,13 +164,13 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
 <header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a></nav>${watch ? `<a class="play" id="play" href="${play}" data-player="${esc(watch)}" target="_blank" rel="noopener" aria-label="Play the video"><span>${icon('play')}</span></a>` : ''}
 <div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
-<div class="go">${w.sent ? `<p class="tally" id="vote"><span>${count(w.votes)}</span>${seen(w, true)}</p>` : `${RANKED[d.view.top] ? `<p class="tally">${points(w, d.view.top)} ${RANKED[d.view.top]}</p>` : ''}<p class="votes">${votes(w, d.view.top, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
+<div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
 ${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${watch ? PLAYER : ''}${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
-const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="votes"><span>${count(w.votes)}</span>${seen(w)}</p></div></li>`; };
+const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="points">${points(w)}${seen(w)}</p></div></li>`; };
 // Newest approved submissions. Voting happens on each world's own page.
 const fresh = (rows) => { const d = { worlds: rows.map(sentIn) }; return `<section class="fresh" id="new"><div class="lead"><div><h2>Just submitted</h2><p>${rows.length ? 'Sent in by people who made or found them. Step in and vote for the ones you love.' : 'Made a world, or found a great one? Send it in, and people can vote for it here.'}</p></div><a class="btn" href="/submit">Submit a world</a></div>
 ${rows.length ? `<ol class="grid">${d.worlds.map((_, i) => sentTile(d, i)).join('\n')}</ol>` : ''}</section>`; };
