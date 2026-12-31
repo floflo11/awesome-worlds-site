@@ -22,6 +22,20 @@ test('sorts by period or newest, and by kind', () => {
   assert.deepEqual([ids('day'), ids('week'), ids('month'), ids('latest'), ids('month', 'world'), ids('latest', 'video')], ['cb', '', 'acb', 'bca', 'ac', 'b']);
   assert.equal(all.map((x) => x.id).join(''), 'abc');
 });
+test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
+  let hot = false;
+  const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ at: new Date(clock - 12 * 6e4).toISOString(), worlds: [w('x:1', 'Big all day', 900, 3), w('x:2', 'Rising fast', 40, 31), w('x:3', 'Quiet', 7, 0)] }));
+  const text = async (p) => { clock += 36e5; return (await worker.fetch(new Request(`https://a.test${p}`))).text(); };
+  const today = await text('/'); assert.ok(!today.includes('Hot now') && today.indexOf('Big all day') < today.indexOf('Rising fast') && today.includes('12 minutes ago'));
+  assert.ok((await text('/?top=hot')).includes('Today’s top'));
+  hot = true;
+  const now = await text('/'), list = now.slice(now.indexOf('<main'));
+  assert.ok(now.includes('Explore what’s hot now') && list.indexOf('Rising fast') < list.indexOf('Big all day') && !list.includes('Quiet') && list.includes('<b>31</b>') && now.includes('href="/?top=day#worlds"'));
+  assert.ok((await text('/?top=day')).includes('Quiet'));
+  assert.match(await text('/w/x-2'), /Number 1 right now[\s\S]*in the last 3 hours/);
+  assert.match(await text('/w/x-3'), /Number 3 today/);
+});
 test('serves the feed, the bundled copy if GitHub is down, and sends old addresses on', async (t) => {
   let up = false;
   t.mock.method(console, 'error', () => {});

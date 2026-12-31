@@ -74,3 +74,4 @@ footer{padding:28px max(20px,3.8vw,calc(50vw - 640px)) 56px;color:#a9c0e4;font-s
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 26px;max-width:none;margin:40px 0 0;padding:28px max(20px,3.8vw,calc(50vw - 640px)) 44px;color:#a9c0e4}.foot p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin:0}.foot p a{display:inline-flex;align-items:center;gap:7px;padding-block:10px;color:#fff;text-decoration:none}.foot p a:hover{text-decoration:underline;text-underline-offset:4px}
 
 .me{font-weight:600;color:#cfe0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .me{margin-left:auto}.bar .me+#surprise{margin-left:0}@media(max-width:560px){.hero .bar .me{display:none}.talk ol ol{padding-left:14px}}
+.pick h2 small{display:block;font-size:1rem;font-weight:400;letter-spacing:0;color:#a9c0e4;margin-top:8px}

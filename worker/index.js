@@ -20,24 +20,25 @@ export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 let kept = null; // { at, worlds }, kept for five minutes, and longer if GitHub doesn't answer
 async function load() {
   if (kept && Date.now() - kept.at < FRESH_MS) return kept.worlds;
-  let list;
+  let list, stamp;
   try {
     const r = await fetch(`${FEED}data/worlds.json`, { signal: AbortSignal.timeout(6000) });
     if (!r.ok) throw new Error(`feed ${r.status}`);
-    list = (await r.json()).worlds;
+    ({ worlds: list, at: stamp } = await r.json());
     if (!Array.isArray(list) || !list.length) throw new Error('unexpected feed');
-  } catch (e) { console.error('feed', String(e)); list = kept?.raw ?? FALLBACK.worlds; }
-  kept = { at: Date.now(), raw: list, worlds: list.map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: w.picture ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
+  } catch (e) { console.error('feed', String(e)); list = kept?.raw ?? FALLBACK.worlds; stamp = kept?.stamp ?? FALLBACK.at; }
+  kept = { at: Date.now(), raw: list, stamp, hot: list.some((w) => w.score?.hot > 0), worlds: list.map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: w.picture ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
   return kept.worlds;
 }
 // What the visitor picked: a period or the newest first, and worlds, videos or both.
-const TOPS = { day: 'Today', week: 'Last week', month: 'Last month', latest: 'Latest' };
+const TOPS = { hot: 'Hot now', day: 'Today', week: 'Last week', month: 'Last month', latest: 'Latest' };
 const KINDS = { all: 'Everything', world: 'Worlds', video: 'Videos' };
-const pick = (q) => ({ top: Object.hasOwn(TOPS, q.get('top')) ? q.get('top') : 'day', show: Object.hasOwn(KINDS, q.get('show')) ? q.get('show') : 'all' });
-const query = ({ top, show }) => { const q = new URLSearchParams(); if (show !== 'all') q.set('show', show); if (top !== 'day') q.set('top', top); return q.size ? `?${q}` : ''; };
+// Hot now comes first, unless the feed has nothing gaining points at the moment.
+const pick = (q, hot = false) => ({ first: hot ? 'hot' : 'day', top: Object.hasOwn(TOPS, q.get('top')) && (hot || q.get('top') !== 'hot') ? q.get('top') : hot ? 'hot' : 'day', show: Object.hasOwn(KINDS, q.get('show')) ? q.get('show') : 'all' });
+const query = ({ top, show, first = 'day' }) => { const q = new URLSearchParams(); if (show !== 'all') q.set('show', show); if (top !== first) q.set('top', top); return q.size ? `?${q}` : ''; };
 export function sorted(worlds, { top, show }) {
   const some = worlds.filter((w) => show === 'all' || w.kind === show);
-  return top === 'latest' ? some.sort((a, b) => Date.parse(b.born) - Date.parse(a.born)) : some.filter((w) => w.score[top] > 0).sort((a, b) => b.score[top] - a.score[top]);
+  return top === 'latest' ? some.sort((a, b) => Date.parse(b.born) - Date.parse(a.born)) : some.filter((w) => w.score[top] > 0).sort((a, b) => b.score[top] - a.score[top] || (b.score.day ?? 0) - (a.score.day ?? 0));
 }
 // Search looks through everything, whatever the period. Every word has to match the start of a word.
 const plain = (s) => ` ${String(s ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
@@ -163,7 +164,7 @@ const KNOCK = `<script>addEventListener('securitypolicyviolation',()=>{window.ba
 const voteButton = (w, path, user, on, signIns) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
   : signIns === 'off' ? '' : `<a class="btn ghost" target="_top" href="${signIn(path)}">Sign in to vote</a>`);
-const RANKED = { day: 'today', week: 'last week', month: 'last month' };
+const RANKED = { hot: 'right now', day: 'today', week: 'last week', month: 'last month' };
 export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   const w = d.worlds[i], src = w.pic, path = w.path, play = esc(web(w.play)), film = w.kind === 'video', name = /(…|\.\.\.)$/.test(w.title) ? short(w) : w.title, watch = film && !w.broken && player(w.play);
   const near = (n) => { const x = d.worlds[n]; return x ? (x.sent ? sentTile(d, n) : tile(d, n)) : ''; };
@@ -172,7 +173,7 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
 <header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a>${chat.user?.handle ? `<span class="me">${esc(chat.user.handle)}</span>` : ''}</nav>${watch ? `<a class="play" id="play" href="${play}" data-player="${esc(watch)}" target="_blank" rel="noopener" aria-label="Play the video"><span>${icon('play')}</span></a>` : ''}
 <div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${w.from ? `by ${esc(w.from)}, ` : ''}${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
-<div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
+<div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${d.view.top === 'hot' ? 'in the last 3 hours' : RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
 ${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${FOOT}${watch ? PLAYER : ''}${ARRIVE}<script>${PORTALS}</script></body></html>`;
@@ -191,22 +192,24 @@ export function searchPage(worlds, q, show, { sent = [] }) {
 <main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q, show)}<nav class="tabs" aria-label="Show">${tabs}</nav></div>
 ${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
-export function page(worlds, view, { origin, sent = [], me = '' }) {
+const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
+export function page(worlds, view, { origin, sent = [], me = '', stamp }) {
   const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
-  const title = latest ? `Latest${kind}` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
+  const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
+  const title = latest ? `Latest${kind}` : hot ? `Hot${kind} now` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
   const pictured = d.worlds.map((_, i) => i).filter((i) => d.worlds[i].pic);
   const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${k === 'world' || k === 'video' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
   return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${d.worlds[pictured[0]].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label>${me ? `<span class="me">${esc(me)}</span>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
-<div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
+<div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : hot ? 'Explore what’s hot now' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
 ${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
-<main id="worlds"><div class="pick"><h2>${title}</h2>${tabs(TOPS, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
+<main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
 ${rest.length ? `<section class="rest"><h2>${latest ? 'Earlier' : 'And everything else'}</h2><ol class="grid">${rest.map((_, i) => tile(d, i + 10)).join('\n')}</ol></section>` : ''}</main>${FOOT}
-<script>${CLIENT}</script><script>${PORTALS}</script></body></html>`;
+<script>${CLIENT}</script><script>${PORTALS}</script>${at ? `<script>{const ago=${ago},t=document.querySelector('#ago');setInterval(()=>{t.textContent=ago(Date.parse(t.dateTime))},6e4)}</script>` : ''}</body></html>`;
 }
 
 const file = (path) => path && (web(path) || new URL(path, `${FEED}site/`).href);
@@ -366,8 +369,8 @@ export default {
       if (chat === '/visit') return visit(request, env, at, w.path, w.id);
       if (chat) return chatPost(request, env, at, w.path, w.id, doomed);
       // The list they came from, or the first one this is in.
-      const asked = pick(searchParams), has = (v) => sorted(worlds, v).includes(w);
-      const view = [asked, ...Object.keys(TOPS).map((top) => ({ top, show: 'all' }))].find(has), list = sorted(worlds, view);
+      const asked = pick(searchParams, kept.hot), has = (v) => sorted(worlds, v).includes(w);
+      const view = [asked, ...Object.keys(TOPS).map((top) => ({ ...asked, top, show: 'all' }))].find(has), list = sorted(worlds, view);
       return show(worldPage({ worlds: list, view }, list.indexOf(w), { origin, ...await talkOf(request, env, w.id, searchParams) }));
     }
     if (pathname !== '/') return missing();
@@ -377,6 +380,6 @@ export default {
       return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams).show, { sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
     const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
-    return new Response(page(withVisits(worlds, visits), pick(searchParams), { origin, me, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
+    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept.hot), { origin, me, stamp: kept.stamp, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };
