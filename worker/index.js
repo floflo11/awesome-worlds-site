@@ -61,6 +61,9 @@ const badge = (w, name = 'kind') => { const [i, word] = kindOf(w); return `<i cl
 const seen = (w, always) => (w.visits || always ? `<span class="sig seen"${w.visits ? '' : ' hidden'}><b>${(w.visits ?? 0).toLocaleString('en-US')}</b>${icon('eye')}<span class="vh"> visits</span></span>` : '');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
+// The bottom of every page. The Contact us button shows once there is an address to write to.
+const CONTACT = '';
+const FOOT = `<footer class="foot"><p>Follow us <a href="https://x.com/iris_y_meng" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@iris_y_meng<span class="vh"> on X</span></a> <a href="https://x.com/theandrewsiah" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@theandrewsiah<span class="vh"> on X</span></a></p>${CONTACT ? `<a class="btn ghost" href="mailto:${CONTACT}">Contact us</a>` : ''}</footer>`;
 // The one number people see: its points, with a star. Lists are sorted by it, so the order always makes sense.
 const stars = (n) => `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon('star')}<span class="vh"> ${n === 1 ? 'point' : 'points'}</span></span>`;
 const points = (w, top) => stars(w.sent ? w.votes : w.score?.[top] ?? w.score?.month ?? 0);
@@ -167,7 +170,7 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
 <div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
-${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${watch ? PLAYER : ''}${ARRIVE}<script>${PORTALS}</script></body></html>`;
+${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${FOOT}${watch ? PLAYER : ''}${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
 const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="points">${points(w)}${seen(w)}</p></div></li>`; };
@@ -181,7 +184,7 @@ export function searchPage(worlds, q, show, { sent = [] }) {
   return `${head({ title: `${q}, Awesome Worlds`, about: 'Search the best 3D worlds and videos on the internet.', image: '' })}
 <header><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/#worlds">All portals</a></nav></header>
 <main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q, show)}<nav class="tabs" aria-label="Show">${tabs}</nav></div>
-${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}</main><script>${PORTALS}</script></body></html>`;
+${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
 export function page(worlds, view, { origin, sent = [] }) {
   const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
@@ -197,7 +200,7 @@ ${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}</h2>${tabs(TOPS, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
-${rest.length ? `<section class="rest"><h2>${latest ? 'Earlier' : 'And everything else'}</h2><ol class="grid">${rest.map((_, i) => tile(d, i + 10)).join('\n')}</ol></section>` : ''}</main>
+${rest.length ? `<section class="rest"><h2>${latest ? 'Earlier' : 'And everything else'}</h2><ol class="grid">${rest.map((_, i) => tile(d, i + 10)).join('\n')}</ol></section>` : ''}</main>${FOOT}
 <script>${CLIENT}</script><script>${PORTALS}</script></body></html>`;
 }
 
