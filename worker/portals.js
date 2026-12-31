@@ -73,15 +73,22 @@ void main(){
   }
 
   const portals = []; let eye = [0, 0], flight = null;
-  const seenBy = new IntersectionObserver((es) => es.forEach((e) => { const p = portals.find((x) => x.el === e.target); if (p) { p.near = e.isIntersecting; if (p.near && p.img) p.img.loading = 'eager'; } }), { rootMargin: '120px' });
+  const seenBy = new IntersectionObserver((es) => es.forEach((e) => { const p = portals.find((x) => x.el === e.target); if (!p) return; p.near = e.isIntersecting; if (p.near) p.open(); else if (!flight) p.shut(); }), { rootMargin: '160px' });
   document.querySelectorAll('a .thumb').forEach((el, i) => {
     const img = el.querySelector('img'), p = { el, img, link: el.closest('a'), hot: 0, want: 0, play: 0, seed: i * 7.3, near: false };
     const ready = () => {
-      try { p.tex = load(img || nebula()); } catch { return; }
       p.ia = img ? img.naturalWidth / img.naturalHeight : 600 / 315;
+      try { p.tex = load(img || nebula()); } catch { return; }
       p.ctx = el.appendChild(Object.assign(document.createElement('canvas'), { ariaHidden: 'true' })).getContext('2d'); el.classList.add('live'); paint(p, performance.now());
     };
-    if (!img) ready(); else if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
+    // Only portals on or near the screen are kept, so a long page stays light.
+    p.open = () => { if (p.tex) return; if (!img || (img.complete && img.naturalWidth)) ready(); else { img.loading = 'eager'; img.addEventListener('load', () => { if (p.near && !p.tex) ready(); }, { once: true }); } };
+    p.shut = () => {
+      if (!p.tex) return;
+      gl.deleteTexture(p.tex); if (p.clip) gl.deleteTexture(p.clip);
+      if (p.film) { p.film.pause(); p.film.removeAttribute('src'); p.film.load(); }
+      p.ctx.canvas.remove(); el.classList.remove('live'); Object.assign(p, { tex: null, clip: null, film: null, ctx: null, play: 0, at: -1 });
+    };
     const group = el.closest('li') || p.link;
     group.addEventListener('pointerenter', () => { p.want = 1; }); group.addEventListener('pointerleave', () => { p.want = 0; });
     p.link.addEventListener('focus', () => { p.want = 1; }); p.link.addEventListener('blur', () => { p.want = 0; });
@@ -98,7 +105,7 @@ void main(){
     p.since = on ? p.since || ms : 0;
     if (on && !p.film && ms - p.since > 250) {
       const v = p.film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', src: p.el.dataset.video });
-      v.addEventListener('error', () => { p.broken = true; p.film = null; p.play = 0; });
+      v.addEventListener('error', () => { if (p.film !== v) return; p.broken = true; p.film = null; p.play = 0; });
       v.play().catch(() => {});
     }
     const v = p.film; if (!v) return;
@@ -144,7 +151,7 @@ void main(){
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') eye = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; });
   let last = 0;
   (function loop(ms) {
-    if (!flight && ms - last > 30) { last = ms; const mid = touch.matches ? middle() : null; for (const p of portals) if (p.near || p.film) { watch(p, p.near && (touch.matches ? p === mid : p.want === 1), ms); p.hot += ((p === mid ? .6 : p.want) - p.hot) * .14; paint(p, ms); } }
+    if (!flight && ms - last > 30) { last = ms; const mid = touch.matches ? middle() : null; for (const p of portals) if (p.tex && (p.near || p.film)) { watch(p, p.near && (touch.matches ? p === mid : p.want === 1), ms); p.hot += ((p === mid ? .6 : p.want) - p.hot) * .14; paint(p, ms); } }
     requestAnimationFrame(loop);
   })(performance.now());
 })();

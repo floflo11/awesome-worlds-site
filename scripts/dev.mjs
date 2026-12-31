@@ -6,7 +6,7 @@ if (process.env.FEED_DIR) { // read a local copy of the feed's repo instead of G
   const { readFile } = await import('node:fs/promises'), real = globalThis.fetch, base = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
   globalThis.fetch = async (u, o) => {
     if (!String(u).startsWith(base)) return real(u, o);
-    const file = String(u).slice(base.length), type = { json: 'application/json', png: 'image/png', webp: 'image/webp' }[file.split('.').pop()] ?? 'image/jpeg';
+    const file = String(u).slice(base.length), type = { json: 'application/json', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4' }[file.split('.').pop()] ?? 'image/jpeg';
     return readFile(`${process.env.FEED_DIR}/${file}`).then((b) => new Response(b, { headers: { 'content-type': type } }), () => new Response('', { status: 404 }));
   };
 }

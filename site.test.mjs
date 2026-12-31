@@ -1,41 +1,45 @@
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, shift, page, slug } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug } from './dist/server/index.js';
 
-const world = { id: 'x:1', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', signals: [{ source: 'X', page: 'https://x.com/1', count: 5, unit: 'likes on X', today: 5, measured: true }] };
-const day = (d) => ({ day: d, sources: [{ name: 'X', ok: true }], worlds: [world] });
+const world = { id: 'x:1', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
+const feed = (...worlds) => Response.json({ worlds });
+let clock = Date.now(); // each test starts after the last one's copy of the feed is out of date
+beforeEach((t) => { clock += 36e5; t.mock.method(Date, 'now', () => clock); });
 
 test('text from the feed is escaped and only web links survive', () => {
-  const html = page(day('2026-12-30'), { isLatest: true, origin: '' });
+  const html = page([{ ...world, path: '/w/x-1' }], { top: 'day', show: 'all' }, { origin: '' });
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
-  assert.match(html, /\+5<\/b> likes today/);
+  assert.match(html, /<b>5<\/b><span class="vh"> likes on X/);
 });
-test('days step across a year end', () => assert.equal(shift('2027-01-01', -1), '2026-12-31'));
-test('serves the newest day in the repo, and the bundled day if GitHub is down', async (t) => {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
-  const newest = shift(today, -2);
+test('sorts by period or newest, and by kind', () => {
+  const w = (id, kind, born, day, month) => ({ id, kind, born, score: { day, week: 0, month } });
+  const all = [w('a', 'world', '2026-12-01', 0, 9), w('b', 'video', '2026-12-30', 3, 3), w('c', 'world', '2026-12-29', 5, 5)];
+  const ids = (top, show = 'all') => sorted(all, { top, show }).map((x) => x.id).join('');
+  assert.deepEqual([ids('day'), ids('week'), ids('month'), ids('latest'), ids('month', 'world'), ids('latest', 'video')], ['cb', '', 'acb', 'bca', 'ac', 'b']);
+  assert.equal(all.map((x) => x.id).join(''), 'abc');
+});
+test('serves the feed, the bundled copy if GitHub is down, and sends old addresses on', async (t) => {
   let up = false;
   t.mock.method(console, 'error', () => {});
-  t.mock.method(globalThis, 'fetch', async (u) => {
-    if (!up) throw new Error('down');
-    return String(u).includes(newest) ? Response.json(day(newest)) : new Response('', { status: 404 });
-  });
+  t.mock.method(globalThis, 'fetch', async () => { if (!up) throw new Error('down'); return feed({ ...world, title: 'Fresh find' }); });
   const get = async (p) => worker.fetch(new Request(`https://a.test${p}`));
   assert.equal((await get('/')).status, 200);
-  up = true;
-  assert.ok((await (await get('/')).text()).includes(`datetime="${newest}"`));
-  assert.equal((await get('/2020-01-01')).status, 404);
-  assert.equal((await get('/pic/2020-01-01/0')).status, 404);
+  clock += 36e5; up = true;
+  for (const p of ['/', '/?top=month&show=world', '/?top=latest', '/?top=nonsense', '/w/x-1', '/w/x-1?top=week']) assert.ok((await (await get(p)).text()).includes('Fresh find'), p);
+  assert.ok(!(await (await get('/?show=video')).text()).includes('Fresh find'));
+  assert.equal((await get('/2026-12-30/x-1')).headers.get('location'), '/w/x-1');
+  for (const p of ['/w/nope', '/pic/w/nope', '/clip/w/nope', '/nope']) assert.equal((await get(p)).status, 404, p);
 });
 
 test('world ids become safe file names', () => assert.equal(slug('github:A/b_c.d'), 'github-a-b-c-d'));
 
 test('comments need a signed-in visitor, are escaped, and only their writer can delete them', async (t) => {
   const { localDb } = await import('./scripts/local-db.mjs');
-  t.mock.method(globalThis, 'fetch', async (u) => (String(u).includes('2026-12-20') ? Response.json({ ...day('2026-12-20'), worlds: [{ ...world, title: 'One' }] }) : new Response('', { status: 404 })));
-  const env = { DB: localDb() }, at = 'https://a.test/2026-12-20/x-1';
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u).endsWith('worlds.json') ? feed({ ...world, title: 'One' }) : new Response('', { status: 404 })));
+  const env = { DB: localDb() }, at = 'https://a.test/w/x-1';
   const go = (path, { who, form, origin = 'https://a.test' } = {}) => worker.fetch(new Request(at + path, {
     method: form ? 'POST' : 'GET', body: form && new URLSearchParams(form), headers: { ...(who && { 'oai-authenticated-user-id': who }), ...(form && { origin }) } }), env);
   const form = { name: 'Ada', body: '<b>hi</b>' };
@@ -110,14 +114,14 @@ test('a submitted world waits for the reviewer, then can be voted on once each a
 test('a maker\'s video is passed on in pieces, and anything else is refused', async (t) => {
   let kind = 'video/mp4', asked;
   t.mock.method(globalThis, 'fetch', async (u, o) => {
-    if (String(u).includes('2026-12-21.json')) return Response.json({ ...day('2026-12-21'), worlds: [{ ...world, video: 'https://v.example.com/a.mp4' }, world] });
+    if (String(u).endsWith('worlds.json')) return feed({ ...world, video: 'https://v.example.com/a.mp4' }, { ...world, id: 'x:2' });
     if (!String(u).startsWith('https://v.example.com')) return new Response('', { status: 404 });
     asked = o.headers.range; return new Response('ab', { status: 206, headers: { 'content-type': kind, 'content-range': 'bytes 0-1/9' } });
   });
   const get = (p) => worker.fetch(new Request(`https://a.test${p}`, { headers: { range: 'bytes=0-1' } }));
-  const r = await get('/clip/2026-12-21/0');
+  const r = await get('/clip/w/x-1');
   assert.deepEqual([r.status, asked, r.headers.get('content-range')], [206, 'bytes=0-1', 'bytes 0-1/9']);
-  kind = 'text/html'; assert.equal((await get('/clip/2026-12-21/0')).status, 404);
-  assert.equal((await get('/clip/2026-12-21/1')).status, 404);
-  assert.match(await (await get('/2026-12-21/x-1')).text(), /data-src="\/clip\/2026-12-21\/0"/);
+  kind = 'text/html'; assert.equal((await get('/clip/w/x-1')).status, 404);
+  assert.equal((await get('/clip/w/x-2')).status, 404);
+  assert.match(await (await get('/w/x-1')).text(), /data-src="\/clip\/w\/x-1"/);
 });

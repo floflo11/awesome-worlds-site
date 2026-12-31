@@ -1,34 +1,66 @@
 {
- "day": "2026-12-30",
- "at": "2026-12-31T02:03:48.920Z",
+ "at": "2026-12-31T03:03:09.038Z",
  "sources": [
   {
    "name": "GitHub",
    "ok": true,
-   "found": 256
+   "found": 371
   },
   {
    "name": "Hacker News",
    "ok": true,
-   "found": 21
+   "found": 110
   },
   {
    "name": "Reddit",
    "ok": true,
-   "found": 63
+   "found": 201
   },
   {
    "name": "three.js forum",
    "ok": true,
-   "found": 24
+   "found": 66
   },
   {
    "name": "X",
    "ok": true,
-   "found": 9
+   "found": 64
   }
  ],
  "worlds": [
+  {
+   "id": "reddit:1yxhbfe",
+   "title": "I built a real-time fireworks simulator in three.js that choreographs itself to any song",
+   "by": "DrMedRasen1231",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxhbfe/i_built_a_realtime_fireworks_simulator_in_threejs/",
+   "play": "https://www.reddit.com/r/threejs/comments/1yxhbfe/i_built_a_realtime_fireworks_simulator_in_threejs/",
+   "born": "2026-12-30T18:20:30.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 160,
+    "week": 160,
+    "month": 160
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxhbfe",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxhbfe/i_built_a_realtime_fireworks_simulator_in_threejs/",
+     "count": 320,
+     "unit": "upvotes",
+     "born": "2026-12-30T18:20:30.000Z",
+     "today": 320,
+     "measured": false,
+     "week": 320,
+     "month": 320
+    }
+   ],
+   "picture": "img/reddit-1yxhbfe.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yxhbfe.mp4"
+  },
   {
    "id": "reddit:1ywmen5",
    "title": "Folding a 720 m city into a spiral in three.js",
@@ -37,19 +69,63 @@
    "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
    "play": "https://ocoboco.co/ride?scene=night-city&utm_source=reddit",
    "born": "2026-12-29T17:52:53.000Z",
-   "score": 108,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 107,
+    "week": 147,
+    "month": 147
+   },
    "signals": [
     {
+     "id": "reddit:1ywmen5",
      "source": "Reddit",
      "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
-     "count": 288,
+     "count": 294,
      "unit": "upvotes",
-     "today": 215,
-     "measured": false
+     "born": "2026-12-29T17:52:53.000Z",
+     "today": 213,
+     "measured": false,
+     "week": 294,
+     "month": 294
     }
    ],
    "picture": "img/reddit-1ywmen5.jpg",
-   "pictureFrom": "post"
+   "pictureFrom": "post",
+   "video": "video/reddit-1ywmen5.mp4"
+  },
+  {
+   "id": "x:2138359839491580193",
+   "title": "You and I are using the same AI. So why do my games look like this while your...",
+   "by": "TokenGremlin",
+   "blurb": "You and I are using the same AI. So why do my games look like this while yours still look like a cheap mobile game? I've gone through the work of dozens of devs and built a bunch of games myself. These techniques work in Three.js, Babylon.j",
+   "page": "https://x.com/TokenGremlin/status/2138359839491580193",
+   "play": "https://x.com/TokenGremlin/status/2138359839491580193",
+   "born": "2026-12-30T19:41:29.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 69,
+    "week": 69,
+    "month": 69
+   },
+   "signals": [
+    {
+     "id": "x:2138359839491580193",
+     "source": "X",
+     "page": "https://x.com/TokenGremlin/status/2138359839491580193",
+     "count": 688,
+     "unit": "likes on X",
+     "born": "2026-12-30T19:41:29.000Z",
+     "today": 688,
+     "measured": false,
+     "week": 688,
+     "month": 688
+    }
+   ],
+   "picture": "img/x-2138359839491580193.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2138359839491580193.mp4"
   },
   {
    "id": "github:3merillon/mote",
@@ -59,20 +135,64 @@
    "page": "https://github.com/3merillon/mote",
    "play": "https://mote.gs",
    "born": "2026-12-19T16:39:24Z",
-   "score": 42,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 42,
+    "week": 296,
+    "month": 484
+   },
    "signals": [
     {
+     "id": "github:3merillon/mote",
      "source": "GitHub",
      "page": "https://github.com/3merillon/mote",
-     "count": 482,
+     "count": 484,
      "unit": "stars",
+     "born": "2026-12-19T16:39:24Z",
      "today": 42,
-     "measured": false
+     "measured": false,
+     "week": 296,
+     "month": 484
     }
    ],
-   "note": "Needs a desktop with Chrome or Edge",
    "picture": "img/github-3merillon-mote.jpg",
-   "pictureFrom": "share card"
+   "pictureFrom": "share card",
+   "video": "video/github-3merillon-mote.mp4",
+   "note": "Needs a desktop with Chrome or Edge"
+  },
+  {
+   "id": "reddit:1yuy1n6",
+   "title": "WHOLEHOG",
+   "by": "Amcolex",
+   "blurb": "A first-person persistent war running in your browser. Two sides fight over one sunlit valley for up to 72 hours, with player-run logistics and hand-dug trenches. Early alpha.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yuy1n6/directed_my_dream_game_plannetside_foxhole_bf/",
+   "play": "https://playwholehog.com",
+   "born": "2026-12-27T17:38:10.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 41,
+    "week": 138,
+    "month": 138
+   },
+   "signals": [
+    {
+     "id": "reddit:1yuy1n6",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yuy1n6/directed_my_dream_game_plannetside_foxhole_bf/",
+     "count": 276,
+     "unit": "upvotes",
+     "born": "2026-12-27T17:38:10.000Z",
+     "today": 81,
+     "measured": false,
+     "week": 276,
+     "month": 276
+    }
+   ],
+   "picture": "img/reddit-1yuy1n6.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yuy1n6.mp4"
   },
   {
    "id": "github:felixpy/tailfin",
@@ -82,20 +202,64 @@
    "page": "https://github.com/felixpy/tailfin",
    "play": "https://tailfin.felixpy.com",
    "born": "2026-12-13T13:28:57Z",
-   "score": 40,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 40,
+    "week": 279,
+    "month": 701
+   },
    "signals": [
     {
+     "id": "github:felixpy/tailfin",
      "source": "GitHub",
      "page": "https://github.com/felixpy/tailfin",
      "count": 701,
      "unit": "stars",
+     "born": "2026-12-13T13:28:57Z",
      "today": 40,
-     "measured": false
+     "measured": false,
+     "week": 279,
+     "month": 701
     }
    ],
-   "note": "Download for Mac or Windows, then it opens in your browser",
    "picture": "img/github-felixpy-tailfin.jpg",
-   "pictureFrom": "share card"
+   "pictureFrom": "share card",
+   "video": "video/github-felixpy-tailfin.mp4",
+   "note": "Download for Mac or Windows, then it opens in your browser"
+  },
+  {
+   "id": "x:2138053908496871910",
+   "title": "the first version of this forest looked like it was rendered on a potato a fo...",
+   "by": "Ryomenex",
+   "blurb": "the first version of this forest looked like it was rendered on a potato a fox and a tiny robot in a mushroom village, built with opus 5.6 in three.js left is the first prompt, fog and blocky pixels. right is the final one, sunlight through",
+   "page": "https://x.com/Ryomenex/status/2138053908496871910",
+   "play": "https://x.com/Ryomenex/status/2138053908496871910",
+   "born": "2026-12-29T23:25:49.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 39,
+    "week": 44,
+    "month": 44
+   },
+   "signals": [
+    {
+     "id": "x:2138053908496871910",
+     "source": "X",
+     "page": "https://x.com/Ryomenex/status/2138053908496871910",
+     "count": 444,
+     "unit": "likes on X",
+     "born": "2026-12-29T23:25:49.000Z",
+     "today": 386,
+     "measured": false,
+     "week": 444,
+     "month": 444
+    }
+   ],
+   "picture": "img/x-2138053908496871910.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2138053908496871910.mp4"
   },
   {
    "id": "github:william-wei-zhu/opencities",
@@ -105,15 +269,25 @@
    "page": "https://github.com/william-wei-zhu/opencities",
    "play": "https://opencities.dev",
    "born": "2026-12-24T01:08:47Z",
-   "score": 32,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 31,
+    "week": 220,
+    "month": 222
+   },
    "signals": [
     {
+     "id": "github:william-wei-zhu/opencities",
      "source": "GitHub",
      "page": "https://github.com/william-wei-zhu/opencities",
      "count": 222,
      "unit": "stars",
-     "today": 32,
-     "measured": false
+     "born": "2026-12-24T01:08:47Z",
+     "today": 31,
+     "measured": false,
+     "week": 220,
+     "month": 222
     }
    ],
    "picture": "img/github-william-wei-zhu-opencities.jpg",
@@ -127,19 +301,30 @@
    "page": "https://github.com/earthtojake/swingverse",
    "play": "https://swingverse.app",
    "born": "2026-12-13T16:09:21Z",
-   "score": 24,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 24,
+    "week": 165,
+    "month": 412
+   },
    "signals": [
     {
+     "id": "github:earthtojake/swingverse",
      "source": "GitHub",
      "page": "https://github.com/earthtojake/swingverse",
      "count": 412,
      "unit": "stars",
+     "born": "2026-12-13T16:09:21Z",
      "today": 24,
-     "measured": false
+     "measured": false,
+     "week": 165,
+     "month": 412
     }
    ],
    "picture": "img/github-earthtojake-swingverse.jpg",
-   "pictureFrom": "share card"
+   "pictureFrom": "share card",
+   "video": "video/github-earthtojake-swingverse.mp4"
   },
   {
    "id": "reddit:1yx7y1d",
@@ -149,19 +334,63 @@
    "page": "https://www.reddit.com/r/threejs/comments/1yx7y1d/i_turned_south_koreas_633_km_crosscountry_cycling/",
    "play": "https://real-tour-korea.vercel.app",
    "born": "2026-12-30T11:27:51.000Z",
-   "score": 23,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 23,
+    "week": 23,
+    "month": 23
+   },
    "signals": [
     {
+     "id": "reddit:1yx7y1d",
      "source": "Reddit",
      "page": "https://www.reddit.com/r/threejs/comments/1yx7y1d/i_turned_south_koreas_633_km_crosscountry_cycling/",
      "count": 45,
      "unit": "upvotes",
+     "born": "2026-12-30T11:27:51.000Z",
      "today": 45,
-     "measured": false
+     "measured": false,
+     "week": 45,
+     "month": 45
     }
    ],
    "picture": "img/reddit-1yx7y1d.jpg",
-   "pictureFrom": "post"
+   "pictureFrom": "post",
+   "video": "video/reddit-1yx7y1d.mp4"
+  },
+  {
+   "id": "reddit:1yxodun",
+   "title": "AERIS",
+   "by": "Next_Try_8760",
+   "blurb": "Fly a private jet over the Swiss Alps in your browser. Your first AERIS flight is free. Sign in to try a night landing at LAX or plan a flight from SFO.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxodun/built_a_flight_simulator_mapped_the_whole_planet/",
+   "play": "https://playaeris.com/",
+   "born": "2026-12-30T23:16:19.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 20,
+    "week": 20,
+    "month": 20
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxodun",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxodun/built_a_flight_simulator_mapped_the_whole_planet/",
+     "count": 39,
+     "unit": "upvotes",
+     "born": "2026-12-30T23:16:19.000Z",
+     "today": 39,
+     "measured": false,
+     "week": 39,
+     "month": 39
+    }
+   ],
+   "picture": "img/reddit-1yxodun.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yxodun.mp4"
   },
   {
    "id": "github:juliannunezbarrero/bogotown",
@@ -171,15 +400,25 @@
    "page": "https://github.com/juliannunezbarrero/bogotown",
    "play": "https://bogo.town",
    "born": "2026-12-24T17:55:39Z",
-   "score": 18,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 18,
+    "week": 117,
+    "month": 117
+   },
    "signals": [
     {
+     "id": "github:juliannunezbarrero/bogotown",
      "source": "GitHub",
      "page": "https://github.com/juliannunezbarrero/bogotown",
      "count": 117,
      "unit": "stars",
+     "born": "2026-12-24T17:55:39Z",
      "today": 18,
-     "measured": false
+     "measured": false,
+     "week": 117,
+     "month": 117
     }
    ],
    "picture": "img/github-juliannunezbarrero-bogotown.jpg",
@@ -193,41 +432,162 @@
    "page": "https://github.com/waterdolphinkiller/sao-100-floors",
    "play": "https://waterdolphinkiller.github.io/sao-100-floors/",
    "born": "2026-12-13T07:32:11Z",
-   "score": 14,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 14,
+    "week": 98,
+    "month": 249
+   },
    "signals": [
     {
+     "id": "github:waterdolphinkiller/sao-100-floors",
      "source": "GitHub",
      "page": "https://github.com/waterdolphinkiller/sao-100-floors",
      "count": 249,
      "unit": "stars",
+     "born": "2026-12-13T07:32:11Z",
      "today": 14,
-     "measured": false
+     "measured": false,
+     "week": 98,
+     "month": 249
     }
    ],
    "picture": "img/github-waterdolphinkiller-sao-100-floors.jpg",
-   "pictureFrom": "share card"
+   "pictureFrom": "share card",
+   "video": "video/github-waterdolphinkiller-sao-100-floors.mp4"
   },
   {
-   "id": "reddit:1yxodun",
-   "title": "AERIS",
-   "by": "Next_Try_8760",
-   "blurb": "Fly a private jet over the Swiss Alps in your browser. Your first AERIS flight is free. Sign in to try a night landing at LAX or plan a flight from SFO.",
-   "page": "https://www.reddit.com/r/threejs/comments/1yxodun/built_a_flight_simulator_mapped_the_whole_planet/",
-   "play": "https://playaeris.com/",
-   "born": "2026-12-30T23:16:19.000Z",
-   "score": 12,
+   "id": "github:Qianchangrui/EvoTerra",
+   "title": "EvoTerra",
+   "by": "Qianchangrui",
+   "blurb": "A 3D VLN simulator for vision-language navigation. Give a six-wheel rover one instruction, compare navigation policies, and explore changing worlds.",
+   "page": "https://github.com/Qianchangrui/EvoTerra",
+   "play": "https://qianchangrui.github.io/EvoTerra/",
+   "born": "2026-12-26T10:22:25Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 14,
+    "week": 68,
+    "month": 68
+   },
    "signals": [
     {
-     "source": "Reddit",
-     "page": "https://www.reddit.com/r/threejs/comments/1yxodun/built_a_flight_simulator_mapped_the_whole_planet/",
-     "count": 24,
-     "unit": "upvotes",
-     "today": 24,
-     "measured": false
+     "id": "github:Qianchangrui/EvoTerra",
+     "source": "GitHub",
+     "page": "https://github.com/Qianchangrui/EvoTerra",
+     "count": 68,
+     "unit": "stars",
+     "born": "2026-12-26T10:22:25Z",
+     "today": 14,
+     "measured": false,
+     "week": 68,
+     "month": 68
     }
    ],
-   "picture": "img/reddit-1yxodun.jpg",
-   "pictureFrom": "post"
+   "picture": "img/github-qianchangrui-evoterra.jpg",
+   "pictureFrom": "project page",
+   "video": "video/github-qianchangrui-evoterra.mp4"
+  },
+  {
+   "id": "x:2138244018907587025",
+   "title": "The artificial life simulator ALIEN is now available in your browser via WebG...",
+   "by": "chrx_h",
+   "blurb": "The artificial life simulator ALIEN is now available in your browser via WebGPU! 🎉 It runs at about 50 to 70% of the speed of the native CUDA version and is ideal for a quick look around without installing anything. Phones and tablets are ",
+   "page": "https://x.com/chrx_h/status/2138244018907587025",
+   "play": "https://x.com/chrx_h/status/2138244018907587025",
+   "born": "2026-12-30T12:01:15.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 13,
+    "week": 13,
+    "month": 13
+   },
+   "signals": [
+    {
+     "id": "x:2138244018907587025",
+     "source": "X",
+     "page": "https://x.com/chrx_h/status/2138244018907587025",
+     "count": 131,
+     "unit": "likes on X",
+     "born": "2026-12-30T12:01:15.000Z",
+     "today": 131,
+     "measured": false,
+     "week": 131,
+     "month": 131
+    }
+   ],
+   "picture": "img/x-2138244018907587025.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2138244018907587025.mp4"
+  },
+  {
+   "id": "x:2138265270858748122",
+   "title": "Karachi's first Open World Game built with Opus 5.6 + Blender + Three.js The...",
+   "by": "abdur_rehman26",
+   "blurb": "Karachi's first Open World Game built with Opus 5.6 + Blender + Three.js The game will be available to play on 1st of January",
+   "page": "https://x.com/abdur_rehman26/status/2138265270858748122",
+   "play": "https://x.com/abdur_rehman26/status/2138265270858748122",
+   "born": "2026-12-30T13:25:42.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 11,
+    "week": 11,
+    "month": 11
+   },
+   "signals": [
+    {
+     "id": "x:2138265270858748122",
+     "source": "X",
+     "page": "https://x.com/abdur_rehman26/status/2138265270858748122",
+     "count": 107,
+     "unit": "likes on X",
+     "born": "2026-12-30T13:25:42.000Z",
+     "today": 107,
+     "measured": false,
+     "week": 107,
+     "month": 107
+    }
+   ],
+   "picture": "img/x-2138265270858748122.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2138265270858748122.mp4"
+  },
+  {
+   "id": "x:2137401905957810660",
+   "title": "This is NOT three.js this is Reality.js an open-world game with INSANE graphi...",
+   "by": "gxjo_dev",
+   "blurb": "This is NOT three.js this is Reality.js an open-world game with INSANE graphics with hardcore difficulty you should try it sometime ;)",
+   "page": "https://x.com/gxjo_dev/status/2137401905957810660",
+   "play": "https://x.com/gxjo_dev/status/2137401905957810660",
+   "born": "2026-12-28T04:15:00.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 8,
+    "week": 25,
+    "month": 25
+   },
+   "signals": [
+    {
+     "id": "x:2137401905957810660",
+     "source": "X",
+     "page": "https://x.com/gxjo_dev/status/2137401905957810660",
+     "count": 249,
+     "unit": "likes on X",
+     "born": "2026-12-28T04:15:00.000Z",
+     "today": 84,
+     "measured": false,
+     "week": 249,
+     "month": 249
+    }
+   ],
+   "picture": "img/x-2137401905957810660.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2137401905957810660.mp4"
   },
   {
    "id": "github:heldeneye/storm-passage",
@@ -237,19 +597,3358 @@
    "page": "https://github.com/heldeneye/storm-passage",
    "play": "https://storm-passage.pages.dev/",
    "born": "2026-12-12T15:33:24Z",
-   "score": 8,
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 8,
+    "week": 54,
+    "month": 142
+   },
    "signals": [
     {
+     "id": "github:heldeneye/storm-passage",
      "source": "GitHub",
      "page": "https://github.com/heldeneye/storm-passage",
      "count": 142,
      "unit": "stars",
+     "born": "2026-12-12T15:33:24Z",
      "today": 8,
-     "measured": false
+     "measured": false,
+     "week": 54,
+     "month": 142
     }
    ],
    "picture": "img/github-heldeneye-storm-passage.jpg",
-   "pictureFrom": "project page"
+   "pictureFrom": "project page",
+   "video": "video/github-heldeneye-storm-passage.mp4"
+  },
+  {
+   "id": "reddit:1yxkz5u",
+   "title": "FlowerFights",
+   "by": "carlhugoxii",
+   "blurb": "Fight with a bow and a knife on an island that is on fire, and be the last one left.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxkz5u/i_made_a_game_with_threejs_webgpu/",
+   "play": "https://www.flowerfights.com/",
+   "born": "2026-12-30T20:47:31.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 8,
+    "week": 8,
+    "month": 8
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxkz5u",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxkz5u/i_made_a_game_with_threejs_webgpu/",
+     "count": 15,
+     "unit": "upvotes",
+     "born": "2026-12-30T20:47:31.000Z",
+     "today": 15,
+     "measured": false,
+     "week": 15,
+     "month": 15
+    }
+   ],
+   "picture": "img/reddit-1yxkz5u.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true,
+   "note": "Needs a computer with WebGPU"
+  },
+  {
+   "id": "github:sangcodex/Windpost",
+   "title": "Windpost",
+   "by": "sangcodex",
+   "blurb": "Windpost (风栖邮湾 · 潮痕堡与第七码头) — Island town-builder, coastal sea-basin & stilt-house sandbox, and 1–2P adventure in Unity 6.7 LTS (URP) + Blender WPM3",
+   "page": "https://github.com/sangcodex/Windpost",
+   "play": "https://sangcodex.github.io/Windpost/",
+   "born": "2026-12-26T12:16:49Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 7,
+    "week": 31,
+    "month": 31
+   },
+   "signals": [
+    {
+     "id": "github:sangcodex/Windpost",
+     "source": "GitHub",
+     "page": "https://github.com/sangcodex/Windpost",
+     "count": 31,
+     "unit": "stars",
+     "born": "2026-12-26T12:16:49Z",
+     "today": 7,
+     "measured": false,
+     "week": 31,
+     "month": 31
+    }
+   ],
+   "picture": "img/github-sangcodex-windpost.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:Saimanish123/ride-hyderabad",
+   "title": "ride-hyderabad",
+   "by": "Saimanish123",
+   "blurb": "Ride a cycle, scooter or motorbike through Hyderabad in your browser. HITEC City today, the whole city one day, built together.",
+   "page": "https://github.com/Saimanish123/ride-hyderabad",
+   "play": "https://ride-hyderabad.pages.dev",
+   "born": "2026-12-27T14:41:21Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 7,
+    "week": 24,
+    "month": 24
+   },
+   "signals": [
+    {
+     "id": "github:Saimanish123/ride-hyderabad",
+     "source": "GitHub",
+     "page": "https://github.com/Saimanish123/ride-hyderabad",
+     "count": 24,
+     "unit": "stars",
+     "born": "2026-12-27T14:41:21Z",
+     "today": 7,
+     "measured": false,
+     "week": 24,
+     "month": 24
+    }
+   ],
+   "picture": "img/github-saimanish123-ride-hyderabad.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:eddyzow/bartsim",
+   "title": "bartsim",
+   "by": "eddyzow",
+   "blurb": "BART Simulator is a free fan-made unofficial train simulator in your browser. Drive across the San Francisco Bay Area's premier rapid transit system, with 20+ stations spanning 30+ miles.",
+   "page": "https://github.com/eddyzow/bartsim",
+   "play": "https://bartsimulator.com",
+   "born": "2026-12-28T04:42:04Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 7,
+    "week": 21,
+    "month": 21
+   },
+   "signals": [
+    {
+     "id": "github:eddyzow/bartsim",
+     "source": "GitHub",
+     "page": "https://github.com/eddyzow/bartsim",
+     "count": 21,
+     "unit": "stars",
+     "born": "2026-12-28T04:42:04Z",
+     "today": 7,
+     "measured": false,
+     "week": 21,
+     "month": 21
+    }
+   ],
+   "picture": "img/github-eddyzow-bartsim.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yxqgww",
+   "title": "planeteer",
+   "by": "andreumassanet",
+   "blurb": "A calm game about flying a small seaplane over the real Earth, painted like a 1930s travel poster, with other people in the same sky.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxqgww/i_made_a_calm_game_about_flying_a_small_seaplane/",
+   "play": "https://planeteer.vercel.app",
+   "born": "2026-12-31T00:47:29.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 7,
+    "week": 7,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxqgww",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxqgww/i_made_a_calm_game_about_flying_a_small_seaplane/",
+     "count": 13,
+     "unit": "upvotes",
+     "born": "2026-12-31T00:47:29.000Z",
+     "today": 13,
+     "measured": false,
+     "week": 13,
+     "month": 13
+    }
+   ],
+   "picture": "img/reddit-1yxqgww.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:Jasper-Jiang01/Formo",
+   "title": "Formo",
+   "by": "Jasper-Jiang01",
+   "blurb": "AI Brand Visual Lab — Deconstruct references into 6-dim Design DNA, explore pitch directions with controlled variables & local-first node canvas.",
+   "page": "https://github.com/Jasper-Jiang01/Formo",
+   "play": "https://formo-gamma.vercel.app",
+   "born": "2026-12-13T06:41:10Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 6,
+    "week": 40,
+    "month": 103
+   },
+   "signals": [
+    {
+     "id": "github:Jasper-Jiang01/Formo",
+     "source": "GitHub",
+     "page": "https://github.com/Jasper-Jiang01/Formo",
+     "count": 103,
+     "unit": "stars",
+     "born": "2026-12-13T06:41:10Z",
+     "today": 6,
+     "measured": false,
+     "week": 40,
+     "month": 103
+    }
+   ]
+  },
+  {
+   "id": "github:Mnilax/aegis",
+   "title": "aegis",
+   "by": "Mnilax",
+   "blurb": "A browser flight sandbox built with JavaScript, Three.js and WebGL. Fly in powered armor through a destructible city. Includes Blender scenes and Python tools.",
+   "page": "https://github.com/Mnilax/aegis",
+   "play": "https://aegis.mnimiy.com",
+   "born": "2026-12-16T12:52:08Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 5,
+    "week": 38,
+    "month": 80
+   },
+   "signals": [
+    {
+     "id": "github:Mnilax/aegis",
+     "source": "GitHub",
+     "page": "https://github.com/Mnilax/aegis",
+     "count": 80,
+     "unit": "stars",
+     "born": "2026-12-16T12:52:08Z",
+     "today": 5,
+     "measured": false,
+     "week": 38,
+     "month": 80
+    }
+   ],
+   "picture": "img/github-mnilax-aegis.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:CodeSarthak/trainradar",
+   "title": "trainradar",
+   "by": "CodeSarthak",
+   "blurb": "An interactive map of Indian Railways. Spot passing trains, explore station boards, and ride scenic routes in 3D.",
+   "page": "https://github.com/CodeSarthak/trainradar",
+   "play": "https://trainradar.co.in",
+   "born": "2026-12-16T21:46:14Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 5,
+    "week": 37,
+    "month": 75
+   },
+   "signals": [
+    {
+     "id": "github:CodeSarthak/trainradar",
+     "source": "GitHub",
+     "page": "https://github.com/CodeSarthak/trainradar",
+     "count": 75,
+     "unit": "stars",
+     "born": "2026-12-16T21:46:14Z",
+     "today": 5,
+     "measured": false,
+     "week": 37,
+     "month": 75
+    }
+   ],
+   "picture": "img/github-codesarthak-trainradar.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2137860124647866644",
+   "title": "Ahmedabad Drive",
+   "by": "SmitDudhat5",
+   "blurb": "I'm building Ahmedabad as an open-world browser game. New: boats on the Sabarmati, a working airport and a 3D city from the air. Try it: Built with Claude Opus 5.6. Map data © OpenStreetMap #Ahmedabad #Gujarat #gamedev #threejs",
+   "page": "https://x.com/SmitDudhat5/status/2137860124647866644",
+   "play": "https://ahmedabad-drive.vercel.app",
+   "born": "2026-12-29T10:35:47.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 4,
+    "week": 6,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "x:2137860124647866644",
+     "source": "X",
+     "page": "https://x.com/SmitDudhat5/status/2137860124647866644",
+     "count": 64,
+     "unit": "likes on X",
+     "born": "2026-12-29T10:35:47.000Z",
+     "today": 38,
+     "measured": false,
+     "week": 64,
+     "month": 64
+    }
+   ],
+   "picture": "img/x-2137860124647866644.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:madoka-chann/pgr-atlas",
+   "title": "PGR Atlas",
+   "by": "madoka-chann",
+   "blurb": "A 3D map of the story and levels in the game Punishing: Gray Raven, with more than 330 landmarks.",
+   "page": "https://github.com/madoka-chann/pgr-atlas",
+   "play": "https://atlas.050818.xyz/",
+   "born": "2026-12-23T15:09:17Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 4,
+    "week": 29,
+    "month": 31
+   },
+   "signals": [
+    {
+     "id": "github:madoka-chann/pgr-atlas",
+     "source": "GitHub",
+     "page": "https://github.com/madoka-chann/pgr-atlas",
+     "count": 31,
+     "unit": "stars",
+     "born": "2026-12-23T15:09:17Z",
+     "today": 4,
+     "measured": false,
+     "week": 29,
+     "month": 31
+    }
+   ],
+   "picture": "img/github-madoka-chann-pgr-atlas.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:ricardosilva1998/lisboa-walk",
+   "title": "lisboa-walk",
+   "by": "ricardosilva1998",
+   "blurb": "Walk through Lisbon in your browser. Built with Blender, three.js and about 60 Claude sessions.",
+   "page": "https://github.com/ricardosilva1998/lisboa-walk",
+   "play": "https://lisboa-walk-production.up.railway.app",
+   "born": "2026-12-24T10:24:11Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 4,
+    "week": 27,
+    "month": 27
+   },
+   "signals": [
+    {
+     "id": "github:ricardosilva1998/lisboa-walk",
+     "source": "GitHub",
+     "page": "https://github.com/ricardosilva1998/lisboa-walk",
+     "count": 27,
+     "unit": "stars",
+     "born": "2026-12-24T10:24:11Z",
+     "today": 4,
+     "measured": false,
+     "week": 27,
+     "month": 27
+    }
+   ],
+   "picture": "img/github-ricardosilva1998-lisboa-walk.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "hn:51099140",
+   "title": "Blueline",
+   "by": "astlouis44",
+   "blurb": "Arcade hockey in your browser. 5-on-5 against the CPU, right in this post. Press play.",
+   "page": "https://news.ycombinator.com/item?id=51099140",
+   "play": "https://playblueline.pages.dev/",
+   "born": "2026-12-29T05:03:10Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 4,
+    "week": 7,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "hn:51099140",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=51099140",
+     "count": 7,
+     "unit": "points",
+     "born": "2026-12-29T05:03:10Z",
+     "today": 4,
+     "measured": false,
+     "week": 7,
+     "month": 7
+    }
+   ],
+   "picture": "img/hn-51099140.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2137549132088651954",
+   "title": "Someone built this with GPT 6.3 Astra He told it to build the most beautiful...",
+   "by": "nifercheks",
+   "blurb": "Someone built this with GPT 6.3 Astra He told it to build the most beautiful garden in the world. 184 acres, 6 miles of paths, and 38,219 trees. all built in three.js in a single persistent codex thread. codex named it, A Year in Blossom. t",
+   "page": "https://x.com/nifercheks/status/2137549132088651954",
+   "play": "https://x.com/nifercheks/status/2137549132088651954",
+   "born": "2026-12-28T14:00:01.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 3,
+    "week": 7,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "x:2137549132088651954",
+     "source": "X",
+     "page": "https://x.com/nifercheks/status/2137549132088651954",
+     "count": 68,
+     "unit": "likes on X",
+     "born": "2026-12-28T14:00:01.000Z",
+     "today": 27,
+     "measured": false,
+     "week": 68,
+     "month": 68
+    }
+   ],
+   "picture": "img/x-2137549132088651954.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2137549132088651954.mp4"
+  },
+  {
+   "id": "x:2137952682044477563",
+   "title": "Opus 5.6 + Astra 6.3 + Three.js built this RDR2 inspired open world game 37 h...",
+   "by": "DhruvvSaroha",
+   "blurb": "Opus 5.6 + Astra 6.3 + Three.js built this RDR2 inspired open world game 37 hours of real work, Swarm of agents Runs in browser at 90 FPS",
+   "page": "https://x.com/DhruvvSaroha/status/2137952682044477563",
+   "play": "https://x.com/DhruvvSaroha/status/2137952682044477563",
+   "born": "2026-12-29T16:43:35.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 3,
+    "week": 5,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "x:2137952682044477563",
+     "source": "X",
+     "page": "https://x.com/DhruvvSaroha/status/2137952682044477563",
+     "count": 48,
+     "unit": "likes on X",
+     "born": "2026-12-29T16:43:35.000Z",
+     "today": 34,
+     "measured": false,
+     "week": 48,
+     "month": 48
+    }
+   ],
+   "picture": "img/x-2137952682044477563.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2137952682044477563.mp4"
+  },
+  {
+   "id": "github:gokayfem/silverscreen",
+   "title": "silverscreen",
+   "by": "gokayfem",
+   "blurb": "Fifty 30-second landscape films rendered live in WebGL 2 and Three.js.",
+   "page": "https://github.com/gokayfem/silverscreen",
+   "play": "https://gokayfem.github.io/silverscreen/",
+   "born": "2026-12-18T19:24:09Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 3,
+    "week": 23,
+    "month": 40
+   },
+   "signals": [
+    {
+     "id": "github:gokayfem/silverscreen",
+     "source": "GitHub",
+     "page": "https://github.com/gokayfem/silverscreen",
+     "count": 40,
+     "unit": "stars",
+     "born": "2026-12-18T19:24:09Z",
+     "today": 3,
+     "measured": false,
+     "week": 23,
+     "month": 40
+    }
+   ],
+   "picture": "img/github-gokayfem-silverscreen.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:JasonMichalas/stillbreak",
+   "title": "stillbreak",
+   "by": "JasonMichalas",
+   "blurb": "STILLBREAK · Riptide — A BMX game inside a tsunami. Ride Port Aurelia or surf an endless wave in Three.js.",
+   "page": "https://github.com/JasonMichalas/stillbreak",
+   "play": "https://jasonmichalas.github.io/stillbreak/",
+   "born": "2026-12-23T02:46:48Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 3,
+    "week": 23,
+    "month": 26
+   },
+   "signals": [
+    {
+     "id": "github:JasonMichalas/stillbreak",
+     "source": "GitHub",
+     "page": "https://github.com/JasonMichalas/stillbreak",
+     "count": 26,
+     "unit": "stars",
+     "born": "2026-12-23T02:46:48Z",
+     "today": 3,
+     "measured": false,
+     "week": 23,
+     "month": 26
+    }
+   ],
+   "picture": "img/github-jasonmichalas-stillbreak.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:SamG-Coder/instar",
+   "title": "instar",
+   "by": "SamG-Coder",
+   "blurb": "A real-time strategy game among insects. Rust, WebAssembly and WebGPU, played browser to browser over WebRTC.",
+   "page": "https://github.com/SamG-Coder/instar",
+   "play": "https://samg-coder.github.io/instar/",
+   "born": "2026-12-22T02:46:44Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 3,
+    "week": 18,
+    "month": 23
+   },
+   "signals": [
+    {
+     "id": "github:SamG-Coder/instar",
+     "source": "GitHub",
+     "page": "https://github.com/SamG-Coder/instar",
+     "count": 23,
+     "unit": "stars",
+     "born": "2026-12-22T02:46:44Z",
+     "today": 3,
+     "measured": false,
+     "week": 18,
+     "month": 23
+    }
+   ],
+   "picture": "img/github-samg-coder-instar.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:t9t9/H2O",
+   "title": "H2O",
+   "by": "t9t9",
+   "blurb": "Photorealistic real-time water in one HTML file: ocean, river, lake, breaking waves, ice and icebergs with sound, in WebGPU and WebGL 2.",
+   "page": "https://github.com/t9t9/H2O",
+   "play": "https://t9t9.github.io/H2O/",
+   "born": "2026-12-24T11:03:47Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 3,
+    "week": 18,
+    "month": 18
+   },
+   "signals": [
+    {
+     "id": "github:t9t9/H2O",
+     "source": "GitHub",
+     "page": "https://github.com/t9t9/H2O",
+     "count": 18,
+     "unit": "stars",
+     "born": "2026-12-24T11:03:47Z",
+     "today": 3,
+     "measured": false,
+     "week": 18,
+     "month": 18
+    }
+   ]
+  },
+  {
+   "id": "reddit:1yxo8fv",
+   "title": "Everything is procedurally generated: an open-world browser game below 2 MB",
+   "by": "LKama07",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxo8fv/everything_is_procedurally_generated_an_openworld/",
+   "play": "https://www.reddit.com/r/threejs/comments/1yxo8fv/everything_is_procedurally_generated_an_openworld/",
+   "born": "2026-12-30T23:09:37.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 3,
+    "week": 3,
+    "month": 3
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxo8fv",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxo8fv/everything_is_procedurally_generated_an_openworld/",
+     "count": 6,
+     "unit": "upvotes",
+     "born": "2026-12-30T23:09:37.000Z",
+     "today": 6,
+     "measured": false,
+     "week": 6,
+     "month": 6
+    }
+   ],
+   "picture": "img/reddit-1yxo8fv.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yxo8fv.mp4"
+  },
+  {
+   "id": "reddit:1yxhx45",
+   "title": "CoD-like game browsed based",
+   "by": "Demon5253",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxhx45/codlike_game_browsed_based/",
+   "play": "https://www.reddit.com/r/threejs/comments/1yxhx45/codlike_game_browsed_based/",
+   "born": "2026-12-30T18:44:09.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 3,
+    "week": 3,
+    "month": 3
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxhx45",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxhx45/codlike_game_browsed_based/",
+     "count": 6,
+     "unit": "upvotes",
+     "born": "2026-12-30T18:44:09.000Z",
+     "today": 6,
+     "measured": false,
+     "week": 6,
+     "month": 6
+    }
+   ],
+   "picture": "img/reddit-1yxhx45.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yxhx45.mp4"
+  },
+  {
+   "id": "github:flowith-ai/vibe-puppet",
+   "title": "vibe-puppet",
+   "by": "flowith-ai",
+   "blurb": "One picture becomes a whole character IP: Nano Banana 3 parts, a code rig with real lip-sync, VTuber films, holo card, 360° world, motion comic, mini game, 2.5D site, stickers — and a trailer built in code.",
+   "page": "https://github.com/flowith-ai/vibe-puppet",
+   "play": "https://flowith-ai.github.io/vibe-puppet/",
+   "born": "2026-12-10T10:29:09Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 15,
+    "month": 43
+   },
+   "signals": [
+    {
+     "id": "github:flowith-ai/vibe-puppet",
+     "source": "GitHub",
+     "page": "https://github.com/flowith-ai/vibe-puppet",
+     "count": 43,
+     "unit": "stars",
+     "born": "2026-12-10T10:29:09Z",
+     "today": 2,
+     "measured": false,
+     "week": 15,
+     "month": 43
+    }
+   ],
+   "picture": "img/github-flowith-ai-vibe-puppet.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:ovidiuvio/worldsmith",
+   "title": "worldsmith",
+   "by": "ovidiuvio",
+   "blurb": "Procedural planet generator in your browser (WebGL2): 101 kinds of world",
+   "page": "https://github.com/ovidiuvio/worldsmith",
+   "play": "https://ovidiuvio.github.io/worldsmith/",
+   "born": "2026-12-12T23:04:11Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 17,
+    "month": 43
+   },
+   "signals": [
+    {
+     "id": "github:ovidiuvio/worldsmith",
+     "source": "GitHub",
+     "page": "https://github.com/ovidiuvio/worldsmith",
+     "count": 43,
+     "unit": "stars",
+     "born": "2026-12-12T23:04:11Z",
+     "today": 2,
+     "measured": false,
+     "week": 17,
+     "month": 43
+    }
+   ],
+   "picture": "img/github-ovidiuvio-worldsmith.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:saddamalsalfi/Robots_Control_Simulator",
+   "title": "Robots_Control_Simulator",
+   "by": "saddamalsalfi",
+   "blurb": "Robots Control Simulator is a bilingual (Arabic/English) 3D robotics lab in the browser. Drive simulated robots, plan autonomous routes, explore sensor data, and compare object tracking and motion prediction. Built with JavaScript and Three.js.",
+   "page": "https://github.com/saddamalsalfi/Robots_Control_Simulator",
+   "play": "https://saddamalsalfi.github.io/Robots_Control_Simulator/",
+   "born": "2026-12-07T21:15:16Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 11,
+    "month": 37
+   },
+   "signals": [
+    {
+     "id": "github:saddamalsalfi/Robots_Control_Simulator",
+     "source": "GitHub",
+     "page": "https://github.com/saddamalsalfi/Robots_Control_Simulator",
+     "count": 37,
+     "unit": "stars",
+     "born": "2026-12-07T21:15:16Z",
+     "today": 2,
+     "measured": false,
+     "week": 11,
+     "month": 37
+    }
+   ],
+   "picture": "img/github-saddamalsalfi-robots-control-simulator.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:KevinYoung-Kw/scau-wushan",
+   "title": "scau-wushan",
+   "by": "KevinYoung-Kw",
+   "blurb": "游历五山 ｜ 在浏览器里游历华南农业大学。骑小蓝、踢足球，约朋友联机。开源 3D 校园游戏、五山引擎与 Blender 模型。Explore South China Agricultural University (SCAU) · Three.js, Rapier, TypeScript.",
+   "page": "https://github.com/KevinYoung-Kw/scau-wushan",
+   "play": "https://kevinyoung-kw.github.io/scau-wushan/",
+   "born": "2026-12-13T07:53:44Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 11,
+    "month": 27
+   },
+   "signals": [
+    {
+     "id": "github:KevinYoung-Kw/scau-wushan",
+     "source": "GitHub",
+     "page": "https://github.com/KevinYoung-Kw/scau-wushan",
+     "count": 27,
+     "unit": "stars",
+     "born": "2026-12-13T07:53:44Z",
+     "today": 2,
+     "measured": false,
+     "week": 11,
+     "month": 27
+    }
+   ],
+   "picture": "img/github-kevinyoung-kw-scau-wushan.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:marginsystems/spider-simulator",
+   "title": "spider-simulator",
+   "by": "marginsystems",
+   "blurb": "You are a jumping spider and breakfast is the size of a city. Open-source Three.js browser game",
+   "page": "https://github.com/marginsystems/spider-simulator",
+   "play": "https://openwebarcade.com/games/spider-simulator",
+   "born": "2026-12-21T21:32:30Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 17,
+    "month": 22
+   },
+   "signals": [
+    {
+     "id": "github:marginsystems/spider-simulator",
+     "source": "GitHub",
+     "page": "https://github.com/marginsystems/spider-simulator",
+     "count": 22,
+     "unit": "stars",
+     "born": "2026-12-21T21:32:30Z",
+     "today": 2,
+     "measured": false,
+     "week": 17,
+     "month": 22
+    }
+   ],
+   "picture": "img/github-marginsystems-spider-simulator.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:JasonMichalas/rings-of-cronus",
+   "title": "rings-of-cronus",
+   "by": "JasonMichalas",
+   "blurb": "Rings of Cronus • Ascendant. A playable Three.js skating game on the ice rings of a gas giant.",
+   "page": "https://github.com/JasonMichalas/rings-of-cronus",
+   "play": "https://jasonmichalas.github.io/rings-of-cronus/",
+   "born": "2026-12-21T13:20:03Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 12,
+    "month": 16
+   },
+   "signals": [
+    {
+     "id": "github:JasonMichalas/rings-of-cronus",
+     "source": "GitHub",
+     "page": "https://github.com/JasonMichalas/rings-of-cronus",
+     "count": 16,
+     "unit": "stars",
+     "born": "2026-12-21T13:20:03Z",
+     "today": 2,
+     "measured": false,
+     "week": 12,
+     "month": 16
+    }
+   ],
+   "picture": "img/github-jasonmichalas-rings-of-cronus.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:nuwandavek/jaywalk",
+   "title": "jaywalk",
+   "by": "nuwandavek",
+   "blurb": "an open source driving sim built with the recent flood of agent-created 3d cities",
+   "page": "https://github.com/nuwandavek/jaywalk",
+   "play": "https://vivekaithal.co/jaywalk",
+   "born": "2026-12-24T19:39:33Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 15,
+    "month": 15
+   },
+   "signals": [
+    {
+     "id": "github:nuwandavek/jaywalk",
+     "source": "GitHub",
+     "page": "https://github.com/nuwandavek/jaywalk",
+     "count": 15,
+     "unit": "stars",
+     "born": "2026-12-24T19:39:33Z",
+     "today": 2,
+     "measured": false,
+     "week": 15,
+     "month": 15
+    }
+   ],
+   "picture": "img/github-nuwandavek-jaywalk.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:danimarindev/city-3d",
+   "title": "city-3d",
+   "by": "danimarindev",
+   "blurb": "Build and share 3D models of cities and landmarks from open map data.",
+   "page": "https://github.com/danimarindev/city-3d",
+   "play": "https://projects.danimarin.dev/city",
+   "born": "2026-12-26T09:51:39Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 9,
+    "month": 9
+   },
+   "signals": [
+    {
+     "id": "github:danimarindev/city-3d",
+     "source": "GitHub",
+     "page": "https://github.com/danimarindev/city-3d",
+     "count": 9,
+     "unit": "stars",
+     "born": "2026-12-26T09:51:39Z",
+     "today": 2,
+     "measured": false,
+     "week": 9,
+     "month": 9
+    }
+   ],
+   "picture": "img/github-danimarindev-city-3d.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:99645",
+   "title": "Virtual driving school powered by Three.js",
+   "by": "",
+   "blurb": "I develop a virtual driving school that currently has hundreds ofdriving lessons in eight different countries. It uses Three.js but the graphics is currently not fantastic but f...",
+   "page": "https://discourse.threejs.org/t/virtual-driving-school-powered-by-three-js/99645",
+   "play": "https://discourse.threejs.org/t/virtual-driving-school-powered-by-three-js/99645",
+   "born": "2026-12-23T21:08:58.431Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 0,
+    "month": 14
+   },
+   "signals": [
+    {
+     "id": "threejs:99645",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/virtual-driving-school-powered-by-three-js/99645",
+     "count": 7,
+     "unit": "likes",
+     "born": "2026-12-23T21:08:58.431Z",
+     "today": 1,
+     "measured": false,
+     "week": 0,
+     "month": 7
+    }
+   ],
+   "picture": "img/threejs-99645.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:debojyoti10CC/kolkata-open-city",
+   "title": "kolkata-open-city",
+   "by": "debojyoti10CC",
+   "blurb": "Open-world Kolkata at Durga Puja, in the browser. Real streets, three.js.",
+   "page": "https://github.com/debojyoti10CC/kolkata-open-city",
+   "play": "https://kolkata-open-city.vercel.app",
+   "born": "2026-12-28T05:34:38Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 6,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:debojyoti10CC/kolkata-open-city",
+     "source": "GitHub",
+     "page": "https://github.com/debojyoti10CC/kolkata-open-city",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-28T05:34:38Z",
+     "today": 2,
+     "measured": false,
+     "week": 6,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-debojyoti10cc-kolkata-open-city.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yxregs",
+   "title": "Tofino",
+   "by": "Buttersstotch58",
+   "blurb": "Walk, surf, paddle, ride and skate an independent 3D impression of Tofino, on the west coast of Vancouver Island. Free, in a desktop browser.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxregs/i_recreated_a_coastal_town_in_threejs_as_a/",
+   "play": "https://tofino-coast.pages.dev/",
+   "born": "2026-12-31T01:32:15.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 2,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxregs",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxregs/i_recreated_a_coastal_town_in_threejs_as_a/",
+     "count": 3,
+     "unit": "upvotes",
+     "born": "2026-12-31T01:32:15.000Z",
+     "today": 3,
+     "measured": false,
+     "week": 3,
+     "month": 3
+    }
+   ],
+   "picture": "img/reddit-1yxregs.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:100007",
+   "title": "Blast Radius",
+   "by": "",
+   "blurb": "Hi all! I posted AFK City here in November, and this is my next one: Blast Radius, a real-time strategy game that runs in a browser tab. \nI’m 44 and I’ve been playing RTS since...",
+   "page": "https://discourse.threejs.org/t/blast-radius-a-3d-rts-with-online-matches-and-no-game-server-three-js-r186/100007",
+   "play": "https://discourse.threejs.org/t/blast-radius-a-3d-rts-with-online-matches-and-no-game-server-three-js-r186/100007",
+   "born": "2026-12-30T10:15:36.707Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 2,
+    "week": 2,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:100007",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/blast-radius-a-3d-rts-with-online-matches-and-no-game-server-three-js-r186/100007",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-30T10:15:36.707Z",
+     "today": 1,
+     "measured": false,
+     "week": 1,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-100007.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:flowith-ai/product-launch-film",
+   "title": "product-launch-film",
+   "by": "flowith-ai",
+   "blurb": "A 30-second launch film for an app or online service, made entirely in code: Blender Python for the 3D world, HTML/JS for the interface and type, ffmpeg to put it together.",
+   "page": "https://github.com/flowith-ai/product-launch-film",
+   "play": "https://flowith.io/community/product-launch-film-your-service-as-a-world?utm_source=github&utm_medium=readme&utm_campaign=product-launch-film&utm_content=homepage",
+   "born": "2026-12-08T08:12:31Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 8,
+    "month": 26
+   },
+   "signals": [
+    {
+     "id": "github:flowith-ai/product-launch-film",
+     "source": "GitHub",
+     "page": "https://github.com/flowith-ai/product-launch-film",
+     "count": 26,
+     "unit": "stars",
+     "born": "2026-12-08T08:12:31Z",
+     "today": 1,
+     "measured": false,
+     "week": 8,
+     "month": 26
+    }
+   ],
+   "picture": "img/github-flowith-ai-product-launch-film.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2137896475774341138",
+   "title": "holy f*ck, 20 Claude Opus 5.6 subagents built a 3D Cyberpunk FPS in 44 minute...",
+   "by": "marfinxx",
+   "blurb": "holy f*ck, 20 Claude Opus 5.6 subagents built a 3D Cyberpunk FPS in 44 minutes Game studios take months for this. One session coded every Blender model, sound and level inside one browser tab 58 real Opus 5.6 games just dropped in one GitHu",
+   "page": "https://x.com/marfinxx/status/2137896475774341138",
+   "play": "https://x.com/marfinxx/status/2137896475774341138",
+   "born": "2026-12-29T13:00:14.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 1,
+    "week": 2,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "x:2137896475774341138",
+     "source": "X",
+     "page": "https://x.com/marfinxx/status/2137896475774341138",
+     "count": 21,
+     "unit": "likes on X",
+     "born": "2026-12-29T13:00:14.000Z",
+     "today": 13,
+     "measured": false,
+     "week": 21,
+     "month": 21
+    }
+   ],
+   "picture": "img/x-2137896475774341138.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2137896475774341138.mp4"
+  },
+  {
+   "id": "x:2137815658746581309",
+   "title": "6 days ago this was grey boxes and a red block that was supposed to be a drag...",
+   "by": "lexirieru",
+   "blurb": "6 days ago this was grey boxes and a red block that was supposed to be a dragon Now it's an open world running in a browser tab You ride the dragon, call a sea creature from the shore, and dive until you meet the whales No Blender, no 3D mo",
+   "page": "https://x.com/lexirieru/status/2137815658746581309",
+   "play": "https://muro.lexirieru.xyz",
+   "born": "2026-12-29T07:39:06.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 2,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "x:2137815658746581309",
+     "source": "X",
+     "page": "https://x.com/lexirieru/status/2137815658746581309",
+     "count": 20,
+     "unit": "likes on X",
+     "born": "2026-12-29T07:39:06.000Z",
+     "today": 11,
+     "measured": false,
+     "week": 20,
+     "month": 20
+    }
+   ],
+   "picture": "img/x-2137815658746581309.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:opethlike/reefglass-aquarium",
+   "title": "reefglass-aquarium",
+   "by": "opethlike",
+   "blurb": "Offline saltwater coral reef simulator for browsers (WebGL + Canvas 2D), macOS, iPhone & Apple TV — 552 fish, 108 inverts, growth & predation. Zero npm deps.",
+   "page": "https://github.com/opethlike/reefglass-aquarium",
+   "play": "https://opethlike.github.io/reefglass-aquarium/",
+   "born": "2026-12-02T07:46:05Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 5,
+    "month": 19
+   },
+   "signals": [
+    {
+     "id": "github:opethlike/reefglass-aquarium",
+     "source": "GitHub",
+     "page": "https://github.com/opethlike/reefglass-aquarium",
+     "count": 19,
+     "unit": "stars",
+     "born": "2026-12-02T07:46:05Z",
+     "today": 1,
+     "measured": false,
+     "week": 5,
+     "month": 19
+    }
+   ]
+  },
+  {
+   "id": "github:open-era/OpenVFX",
+   "title": "OpenVFX",
+   "by": "open-era",
+   "blurb": "Ready-made, seekable 2D & 3D TypeScript game visual effects for AI coding agents and browser games (Three.js, WebGL2, Canvas 2D, Phaser, PixiJS).",
+   "page": "https://github.com/open-era/OpenVFX",
+   "play": "https://openvfx.ai",
+   "born": "2026-12-13T20:46:40Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 7,
+    "month": 18
+   },
+   "signals": [
+    {
+     "id": "github:open-era/OpenVFX",
+     "source": "GitHub",
+     "page": "https://github.com/open-era/OpenVFX",
+     "count": 18,
+     "unit": "stars",
+     "born": "2026-12-13T20:46:40Z",
+     "today": 1,
+     "measured": false,
+     "week": 7,
+     "month": 18
+    }
+   ],
+   "picture": "img/github-open-era-openvfx.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:MokshSharma2006/Gitropolis",
+   "title": "Gitropolis",
+   "by": "MokshSharma2006",
+   "blurb": "Fly into a 3D night city of GitHub contributions. Enter a username and a plane flies you to a tower built from their real contribution graph. Babylon.js, A-Frame WebXR, Vite, Vercel.",
+   "page": "https://github.com/MokshSharma2006/Gitropolis",
+   "play": "https://www.gitropolis.me/",
+   "born": "2026-12-13T17:00:59Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 7,
+    "month": 18
+   },
+   "signals": [
+    {
+     "id": "github:MokshSharma2006/Gitropolis",
+     "source": "GitHub",
+     "page": "https://github.com/MokshSharma2006/Gitropolis",
+     "count": 18,
+     "unit": "stars",
+     "born": "2026-12-13T17:00:59Z",
+     "today": 1,
+     "measured": false,
+     "week": 7,
+     "month": 18
+    }
+   ],
+   "picture": "img/github-mokshsharma2006-gitropolis.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:shalenchanka/TheVilnius",
+   "title": "TheVilnius",
+   "by": "shalenchanka",
+   "blurb": "Vilnius Tycoon · Explore Lithuania’s capital in 3D, follow buses and trolleybuses, and build a district from geographic data with Tyaicoon. Original city artwork under CC BY-SA 4.0.",
+   "page": "https://github.com/shalenchanka/TheVilnius",
+   "play": "https://thevilnius.com/",
+   "born": "2026-12-16T11:06:47Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 8,
+    "month": 17
+   },
+   "signals": [
+    {
+     "id": "github:shalenchanka/TheVilnius",
+     "source": "GitHub",
+     "page": "https://github.com/shalenchanka/TheVilnius",
+     "count": 17,
+     "unit": "stars",
+     "born": "2026-12-16T11:06:47Z",
+     "today": 1,
+     "measured": false,
+     "week": 8,
+     "month": 17
+    }
+   ],
+   "picture": "img/github-shalenchanka-thevilnius.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:will-decker/dustline",
+   "title": "dustline",
+   "by": "will-decker",
+   "blurb": "Browser WebGL2 lunar rover chase & duel game (Three.js + Rapier3D + NASA LROC terrain) packed into a single 60fps offline HTML file.",
+   "page": "https://github.com/will-decker/dustline",
+   "play": "https://dustline-lunar.vercel.app",
+   "born": "2026-12-18T00:07:54Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 9,
+    "month": 16
+   },
+   "signals": [
+    {
+     "id": "github:will-decker/dustline",
+     "source": "GitHub",
+     "page": "https://github.com/will-decker/dustline",
+     "count": 16,
+     "unit": "stars",
+     "born": "2026-12-18T00:07:54Z",
+     "today": 1,
+     "measured": false,
+     "week": 9,
+     "month": 16
+    }
+   ]
+  },
+  {
+   "id": "github:SchroederNathan/overslop",
+   "title": "overslop",
+   "by": "SchroederNathan",
+   "blurb": "OVERSLOP is a cel-shaded, open-world first-person roguelike built in Rust with Expo Exact3. Play on desktop or the web with WebGPU.",
+   "page": "https://github.com/SchroederNathan/overslop",
+   "play": "https://overslop.nathanschroeder.dev",
+   "born": "2026-12-12T02:19:00Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 6,
+    "month": 15
+   },
+   "signals": [
+    {
+     "id": "github:SchroederNathan/overslop",
+     "source": "GitHub",
+     "page": "https://github.com/SchroederNathan/overslop",
+     "count": 15,
+     "unit": "stars",
+     "born": "2026-12-12T02:19:00Z",
+     "today": 1,
+     "measured": false,
+     "week": 6,
+     "month": 15
+    }
+   ],
+   "picture": "img/github-schroedernathan-overslop.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:SunkenInTime/citadel-downhill",
+   "title": "citadel-downhill",
+   "by": "SunkenInTime",
+   "blurb": "WebGPU alpine downhill biking game built with Three.js, TSL, and Blender",
+   "page": "https://github.com/SunkenInTime/citadel-downhill",
+   "play": "https://bike.daracloud.uk",
+   "born": "2026-12-06T20:57:44Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 4,
+    "month": 14
+   },
+   "signals": [
+    {
+     "id": "github:SunkenInTime/citadel-downhill",
+     "source": "GitHub",
+     "page": "https://github.com/SunkenInTime/citadel-downhill",
+     "count": 14,
+     "unit": "stars",
+     "born": "2026-12-06T20:57:44Z",
+     "today": 1,
+     "measured": false,
+     "week": 4,
+     "month": 14
+    }
+   ],
+   "picture": "img/github-sunkenintime-citadel-downhill.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:vkhrystych/highrinse",
+   "title": "highrinse",
+   "by": "vkhrystych",
+   "blurb": "Industrial climbing for people with bad judgement. Cartoon browser game in Three.js",
+   "page": "https://github.com/vkhrystych/highrinse",
+   "play": "https://vkhrystych.dev/ideas/highrinse/",
+   "born": "2026-12-22T08:35:28Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 10,
+    "month": 13
+   },
+   "signals": [
+    {
+     "id": "github:vkhrystych/highrinse",
+     "source": "GitHub",
+     "page": "https://github.com/vkhrystych/highrinse",
+     "count": 13,
+     "unit": "stars",
+     "born": "2026-12-22T08:35:28Z",
+     "today": 1,
+     "measured": false,
+     "week": 10,
+     "month": 13
+    }
+   ],
+   "picture": "img/github-vkhrystych-highrinse.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:iamtechartist/stained-glass-game-vfx",
+   "title": "stained-glass-game-vfx",
+   "by": "iamtechartist",
+   "blurb": "Real-time game VFX in three.js (WebGPU + TSL): a stained-glass shield that shatters and re-forms into a sword, rock spikes, mesh slicing, volumetric dust and light shafts. Full source, rigged 3D models and synthesised sound. MIT.",
+   "page": "https://github.com/iamtechartist/stained-glass-game-vfx",
+   "play": "https://iamtechartist.com/stained-glass-game-vfx/",
+   "born": "2026-12-07T14:09:35Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 4,
+    "month": 12
+   },
+   "signals": [
+    {
+     "id": "github:iamtechartist/stained-glass-game-vfx",
+     "source": "GitHub",
+     "page": "https://github.com/iamtechartist/stained-glass-game-vfx",
+     "count": 12,
+     "unit": "stars",
+     "born": "2026-12-07T14:09:35Z",
+     "today": 1,
+     "measured": false,
+     "week": 4,
+     "month": 12
+    }
+   ],
+   "picture": "img/github-iamtechartist-stained-glass-game-vfx.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:erikolsson/linje-82",
+   "title": "linje-82",
+   "by": "erikolsson",
+   "blurb": "Pilot Djurgården 9 and 10 across Stockholm harbour. A WebGPU ferry simulator built with PlayCanvas and TypeScript.",
+   "page": "https://github.com/erikolsson/linje-82",
+   "play": "https://linje82.erik496369.chatgpt.site/",
+   "born": "2026-12-16T07:34:46Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 5,
+    "month": 11
+   },
+   "signals": [
+    {
+     "id": "github:erikolsson/linje-82",
+     "source": "GitHub",
+     "page": "https://github.com/erikolsson/linje-82",
+     "count": 11,
+     "unit": "stars",
+     "born": "2026-12-16T07:34:46Z",
+     "today": 1,
+     "measured": false,
+     "week": 5,
+     "month": 11
+    }
+   ],
+   "picture": "img/github-erikolsson-linje-82.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:n201n/fayfa-rush",
+   "title": "fayfa-rush",
+   "by": "n201n",
+   "blurb": "سباق فيفاء • A mountain racing game for desktop and mobile browsers, built with Three.js and WebGL 2. Arabic and English.",
+   "page": "https://github.com/n201n/fayfa-rush",
+   "play": "https://fayfa-rush.n200n.chatgpt.site/",
+   "born": "2026-12-16T16:09:21Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 5,
+    "month": 11
+   },
+   "signals": [
+    {
+     "id": "github:n201n/fayfa-rush",
+     "source": "GitHub",
+     "page": "https://github.com/n201n/fayfa-rush",
+     "count": 11,
+     "unit": "stars",
+     "born": "2026-12-16T16:09:21Z",
+     "today": 1,
+     "measured": false,
+     "week": 5,
+     "month": 11
+    }
+   ],
+   "picture": "img/github-n201n-fayfa-rush.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:StarKnightt/mountain-king",
+   "title": "mountain-king",
+   "by": "StarKnightt",
+   "blurb": "a mountain wakes up and fights you. play it in your browser. all code, no 3d models, no animation files, no sound files. made with claude code",
+   "page": "https://github.com/StarKnightt/mountain-king",
+   "play": "https://starknightt.github.io/mountain-king/",
+   "born": "2026-12-23T10:44:29Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 9,
+    "month": 10
+   },
+   "signals": [
+    {
+     "id": "github:StarKnightt/mountain-king",
+     "source": "GitHub",
+     "page": "https://github.com/StarKnightt/mountain-king",
+     "count": 10,
+     "unit": "stars",
+     "born": "2026-12-23T10:44:29Z",
+     "today": 1,
+     "measured": false,
+     "week": 9,
+     "month": 10
+    }
+   ],
+   "picture": "img/github-starknightt-mountain-king.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:eric15342335/dragon-tiger-hill",
+   "title": "dragon-tiger-hill",
+   "by": "eric15342335",
+   "blurb": "Hong Kong typhoon signals are the wanted level in 龍虎山, an open-world 3D crime game in spoken Cantonese set around Sai Ying Pun. Runs in the browser, no install.",
+   "page": "https://github.com/eric15342335/dragon-tiger-hill",
+   "play": "https://dragon-tiger-hill.eric310.tech",
+   "born": "2026-12-23T21:21:28Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 8,
+    "month": 8
+   },
+   "signals": [
+    {
+     "id": "github:eric15342335/dragon-tiger-hill",
+     "source": "GitHub",
+     "page": "https://github.com/eric15342335/dragon-tiger-hill",
+     "count": 8,
+     "unit": "stars",
+     "born": "2026-12-23T21:21:28Z",
+     "today": 1,
+     "measured": false,
+     "week": 8,
+     "month": 8
+    }
+   ]
+  },
+  {
+   "id": "github:alexz006/riffshift",
+   "title": "riffshift",
+   "by": "alexz006",
+   "blurb": "Combat racing game in the browser on WebGPU: generated tracks, campaign, online multiplayer, gamepad and touch controls",
+   "page": "https://github.com/alexz006/riffshift",
+   "play": "https://riffshift.wasd.fly",
+   "born": "2026-12-17T13:03:30Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 4,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "github:alexz006/riffshift",
+     "source": "GitHub",
+     "page": "https://github.com/alexz006/riffshift",
+     "count": 7,
+     "unit": "stars",
+     "born": "2026-12-17T13:03:30Z",
+     "today": 1,
+     "measured": false,
+     "week": 4,
+     "month": 7
+    }
+   ],
+   "picture": "img/github-alexz006-riffshift.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:samu7861/metrallo-builders",
+   "title": "metrallo-builders",
+   "by": "samu7861",
+   "blurb": "Ayúdanos a construir Medellín en Metrallo City. Comparte una frase, diseña un aviso o traza una ruta de carreras.",
+   "page": "https://github.com/samu7861/metrallo-builders",
+   "play": "https://metrallo.city",
+   "born": "2026-12-25T16:27:01Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 7,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "github:samu7861/metrallo-builders",
+     "source": "GitHub",
+     "page": "https://github.com/samu7861/metrallo-builders",
+     "count": 7,
+     "unit": "stars",
+     "born": "2026-12-25T16:27:01Z",
+     "today": 1,
+     "measured": false,
+     "week": 7,
+     "month": 7
+    }
+   ],
+   "picture": "img/github-samu7861-metrallo-builders.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:marginsystems/fighting-game",
+   "title": "fighting-game",
+   "by": "marginsystems",
+   "blurb": "Last Rites: an open-source fighting game for the browser. Motion-captured blows, hit stops, bullet time and finishers that use the machines. Built with Three.js.",
+   "page": "https://github.com/marginsystems/fighting-game",
+   "play": "https://openwebarcade.com/games/last-rites",
+   "born": "2026-12-23T22:25:33Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 6,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:marginsystems/fighting-game",
+     "source": "GitHub",
+     "page": "https://github.com/marginsystems/fighting-game",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-23T22:25:33Z",
+     "today": 1,
+     "measured": false,
+     "week": 6,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-marginsystems-fighting-game.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:syntherat/tiny-foremen",
+   "title": "tiny-foremen",
+   "by": "syntherat",
+   "blurb": "Watch Claude Code agents work, live, as little people in a 3D city built from your codebase",
+   "page": "https://github.com/syntherat/tiny-foremen",
+   "play": "https://tiny-foremen.sounakpal.dev",
+   "born": "2026-12-19T19:01:58Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 4,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:syntherat/tiny-foremen",
+     "source": "GitHub",
+     "page": "https://github.com/syntherat/tiny-foremen",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-19T19:01:58Z",
+     "today": 1,
+     "measured": false,
+     "week": 4,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-syntherat-tiny-foremen.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:romeo1397/pacific-flight-lab",
+   "title": "pacific-flight-lab",
+   "by": "romeo1397",
+   "blurb": "Pacific War WW2 air combat game you play online in the browser: dive bombers, torpedo bombers, aircraft carriers and battleships. Free, open source, two-player co-op (WebRTC), Three.js.",
+   "page": "https://github.com/romeo1397/pacific-flight-lab",
+   "play": "https://pacific-flight-lab.pages.dev",
+   "born": "2026-12-25T03:33:53Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 5,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "github:romeo1397/pacific-flight-lab",
+     "source": "GitHub",
+     "page": "https://github.com/romeo1397/pacific-flight-lab",
+     "count": 5,
+     "unit": "stars",
+     "born": "2026-12-25T03:33:53Z",
+     "today": 1,
+     "measured": false,
+     "week": 5,
+     "month": 5
+    }
+   ],
+   "picture": "img/github-romeo1397-pacific-flight-lab.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yxr6rt",
+   "title": "Karambol at Moe’s",
+   "by": "kotyzap",
+   "blurb": "Czech pub billiards in 3D, set in a real village pub in Chotusice: four balls, a table with no pockets, cushion shots and drinks that shake your hand. Free in the browser, on a...",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxr6rt/eight_small_threejs_games_i_made_with_claude_and/",
+   "play": "https://uvocka.4xs.dev/en",
+   "born": "2026-12-31T01:21:25.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 1,
+    "week": 1,
+    "month": 1
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxr6rt",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxr6rt/eight_small_threejs_games_i_made_with_claude_and/",
+     "count": 1,
+     "unit": "upvotes",
+     "born": "2026-12-31T01:21:25.000Z",
+     "today": 1,
+     "measured": false,
+     "week": 1,
+     "month": 1
+    }
+   ],
+   "picture": "img/reddit-1yxr6rt.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2133218342785720624",
+   "title": "Rick and Morty is my favourite TV show. So I spent 2 days with GPT-6.3 Astra,...",
+   "by": "konstipaulus",
+   "blurb": "Rick and Morty is my favourite TV show. So I spent 2 days with GPT-6.3 Astra, Blender and Three.js turning it into an open-world fan game. Explore the entire Smith house, create your own portals and travel between dimensions. Every model, t",
+   "page": "https://x.com/konstipaulus/status/2133218342785720624",
+   "play": "https://x.com/konstipaulus/status/2133218342785720624",
+   "born": "2026-12-16T15:11:00.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 300
+   },
+   "signals": [
+    {
+     "id": "x:2133218342785720624",
+     "source": "X",
+     "page": "https://x.com/konstipaulus/status/2133218342785720624",
+     "count": 2997,
+     "unit": "likes on X",
+     "born": "2026-12-16T15:11:00.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 2997
+    }
+   ],
+   "picture": "img/x-2133218342785720624.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2133218342785720624.mp4"
+  },
+  {
+   "id": "x:2131426489035894954",
+   "title": "Claude Fable 5.2 + Three.js + Blender just built a full solarpunk city that l...",
+   "by": "0xDeliriumm",
+   "blurb": "Claude Fable 5.2 + Three.js + Blender just built a full solarpunk city that looks like Unreal Engine 5. volumetric lighting, wet street reflections, vegetation growing through highways, moving traffic and crowds the camera flies through the",
+   "page": "https://x.com/0xDeliriumm/status/2131426489035894954",
+   "play": "https://x.com/0xDeliriumm/status/2131426489035894954",
+   "born": "2026-12-11T16:30:49.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 209
+   },
+   "signals": [
+    {
+     "id": "x:2131426489035894954",
+     "source": "X",
+     "page": "https://x.com/0xDeliriumm/status/2131426489035894954",
+     "count": 2089,
+     "unit": "likes on X",
+     "born": "2026-12-11T16:30:49.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 2089
+    }
+   ],
+   "picture": "img/x-2131426489035894954.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2131426489035894954.mp4"
+  },
+  {
+   "id": "reddit:1yoy5fd",
+   "title": "I re-created my own cat in 3d with Blender, Astra 6.3 and are now creating a game with him in Unreal Engine 5.9",
+   "by": "Different-Director82",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/aigamedev/comments/1yoy5fd/i_recreated_my_own_cat_in_3d_with_blender_astra/",
+   "play": "https://www.reddit.com/r/aigamedev/comments/1yoy5fd/i_recreated_my_own_cat_in_3d_with_blender_astra/",
+   "born": "2026-12-19T21:23:55.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 935
+   },
+   "signals": [
+    {
+     "id": "reddit:1yoy5fd",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/aigamedev/comments/1yoy5fd/i_recreated_my_own_cat_in_3d_with_blender_astra/",
+     "count": 1869,
+     "unit": "upvotes",
+     "born": "2026-12-19T21:23:55.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1869
+    }
+   ],
+   "video": "video/reddit-1yoy5fd.mp4",
+   "picture": "img/reddit-1yoy5fd.jpg",
+   "pictureFrom": "post"
+  },
+  {
+   "id": "x:2134287637678797101",
+   "title": "This is NOT three.js this is Reality.js an open-world game with INSANE graphi...",
+   "by": "buildwithsid",
+   "blurb": "This is NOT three.js this is Reality.js an open-world game with INSANE graphics with hardcore difficulty you should try it sometime ;)",
+   "page": "https://x.com/buildwithsid/status/2134287637678797101",
+   "play": "https://x.com/buildwithsid/status/2134287637678797101",
+   "born": "2026-12-19T14:00:00.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 135
+   },
+   "signals": [
+    {
+     "id": "x:2134287637678797101",
+     "source": "X",
+     "page": "https://x.com/buildwithsid/status/2134287637678797101",
+     "count": 1346,
+     "unit": "likes on X",
+     "born": "2026-12-19T14:00:00.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1346
+    }
+   ],
+   "picture": "img/x-2134287637678797101.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2134287637678797101.mp4"
+  },
+  {
+   "id": "reddit:1ys8n52",
+   "title": "I turned an anime video into an in-game 3D cutscene using individual Gaussian splats as animation frames in Godot",
+   "by": "BearLebowski",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/GaussianSplatting/comments/1ys8n52/i_turned_an_anime_video_into_an_ingame_3d/",
+   "play": "https://www.reddit.com/r/GaussianSplatting/comments/1ys8n52/i_turned_an_anime_video_into_an_ingame_3d/",
+   "born": "2026-12-24T00:37:45.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 624
+   },
+   "signals": [
+    {
+     "id": "reddit:1ys8n52",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/GaussianSplatting/comments/1ys8n52/i_turned_an_anime_video_into_an_ingame_3d/",
+     "count": 371,
+     "unit": "upvotes",
+     "born": "2026-12-24T00:38:31.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 371
+    },
+    {
+     "id": "reddit:1ys8mlt",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/aigamedev/comments/1ys8mlt/i_turned_an_anime_video_into_an_ingame_3d/",
+     "count": 876,
+     "unit": "upvotes",
+     "born": "2026-12-24T00:37:45.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 876
+    }
+   ],
+   "picture": "img/reddit-1ys8n52.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1ys8n52.mp4"
+  },
+  {
+   "id": "reddit:1yd1r2m",
+   "title": "Rainy Corner by FrostPunchGames",
+   "by": "Rudy_AA",
+   "blurb": "2:14 AM. It's raining, and you owe Sal fifteen hundred dollars.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yd1r2m/i_made_a_90sstyle_topdown_crime_game_that_runs_in/",
+   "play": "https://frostpunchgames.itch.io/rainy-corner",
+   "born": "2026-12-04T22:47:47.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 402
+   },
+   "signals": [
+    {
+     "id": "reddit:1yd1r2m",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yd1r2m/i_made_a_90sstyle_topdown_crime_game_that_runs_in/",
+     "count": 803,
+     "unit": "upvotes",
+     "born": "2026-12-04T22:47:47.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 803
+    }
+   ],
+   "picture": "img/reddit-1yd1r2m.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yd1r2m.mp4"
+  },
+  {
+   "id": "x:2136608170965414009",
+   "title": "What if GTA was set in Mexico City? 🇲🇽 I built a 3D open world with 65,907...",
+   "by": "QuetzalRG",
+   "blurb": "What if GTA was set in Mexico City? 🇲🇽 I built a 3D open world with 65,907 real buildings. This is CDMX Roam. Free in your browser.",
+   "page": "https://x.com/QuetzalRG/status/2136608170965414009",
+   "play": "https://x.com/QuetzalRG/status/2136608170965414009",
+   "born": "2026-12-25T23:40:58.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 75,
+    "month": 75
+   },
+   "signals": [
+    {
+     "id": "x:2136608170965414009",
+     "source": "X",
+     "page": "https://x.com/QuetzalRG/status/2136608170965414009",
+     "count": 754,
+     "unit": "likes on X",
+     "born": "2026-12-25T23:40:58.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 754,
+     "month": 754
+    }
+   ],
+   "picture": "img/x-2136608170965414009.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2136608170965414009.mp4"
+  },
+  {
+   "id": "x:2133433798071296016",
+   "title": "The world shouldn't just look real. It should feel real. 🌊🤲 Grab a rock, in...",
+   "by": "sorakulabs",
+   "blurb": "The world shouldn't just look real. It should feel real. 🌊🤲 Grab a rock, interact with the sand, throw it into the water. Next-gen real-time water, sand, and physics, powered by Soraku and running entirely in the browser with WebGPU ✨",
+   "page": "https://x.com/sorakulabs/status/2133433798071296016",
+   "play": "https://x.com/sorakulabs/status/2133433798071296016",
+   "born": "2026-12-17T05:27:09.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 67
+   },
+   "signals": [
+    {
+     "id": "x:2133433798071296016",
+     "source": "X",
+     "page": "https://x.com/sorakulabs/status/2133433798071296016",
+     "count": 673,
+     "unit": "likes on X",
+     "born": "2026-12-17T05:27:09.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 673
+    }
+   ],
+   "picture": "img/x-2133433798071296016.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2133433798071296016.mp4"
+  },
+  {
+   "id": "x:2135783885677944887",
+   "title": "A full day of simulated clouds and weather made to run in open world browser...",
+   "by": "BrandynShips",
+   "blurb": "A full day of simulated clouds and weather made to run in open world browser games. Volumetric clouds and weather(wind, rain, snow) running in the browser with three.js + WebGPU. Standing on the shoulders of Andrew Schneider and Nathan Vos ",
+   "page": "https://x.com/BrandynShips/status/2135783885677944887",
+   "play": "https://x.com/BrandynShips/status/2135783885677944887",
+   "born": "2026-12-23T17:05:33.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 58
+   },
+   "signals": [
+    {
+     "id": "x:2135783885677944887",
+     "source": "X",
+     "page": "https://x.com/BrandynShips/status/2135783885677944887",
+     "count": 583,
+     "unit": "likes on X",
+     "born": "2026-12-23T17:05:33.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 583
+    }
+   ],
+   "picture": "img/x-2135783885677944887.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yo4x08",
+   "title": "Race a Friend in Ridgeline MTB",
+   "by": "Chipatama",
+   "blurb": "Play a free MTB game in your browser. Ride seven downhill trails in first person, land whips and race a friend live on mobile or desktop.",
+   "page": "https://www.reddit.com/r/threejs/comments/1yo4x08/i_wanted_to_see_if_i_could_recreate_gopro/",
+   "play": "https://ridgeline-mtb.com/",
+   "born": "2026-12-18T20:04:07.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 267
+   },
+   "signals": [
+    {
+     "id": "reddit:1yo4x08",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yo4x08/i_wanted_to_see_if_i_could_recreate_gopro/",
+     "count": 534,
+     "unit": "upvotes",
+     "born": "2026-12-18T20:04:07.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 534
+    }
+   ],
+   "picture": "img/reddit-1yo4x08.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yo4x08.mp4"
+  },
+  {
+   "id": "x:2136941826288574517",
+   "title": "I voice-dumped one insane idea: build a 1:1 Miraflores, Lima GTA-style game i...",
+   "by": "adam_rosler",
+   "blurb": "I voice-dumped one insane idea: build a 1:1 Miraflores, Lima GTA-style game in the web browser. every building enterable, real destruction physics, real people, dogs, cats. no Unity, no Unreal, just rip it. ~20 hours of active multi-agent c",
+   "page": "https://x.com/adam_rosler/status/2136941826288574517",
+   "play": "https://x.com/adam_rosler/status/2136941826288574517",
+   "born": "2026-12-26T21:46:48.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 42,
+    "month": 42
+   },
+   "signals": [
+    {
+     "id": "x:2136941826288574517",
+     "source": "X",
+     "page": "https://x.com/adam_rosler/status/2136941826288574517",
+     "count": 417,
+     "unit": "likes on X",
+     "born": "2026-12-26T21:46:48.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 417,
+     "month": 417
+    }
+   ],
+   "picture": "img/x-2136941826288574517.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2136941826288574517.mp4"
+  },
+  {
+   "id": "reddit:1yqaxz3",
+   "title": "I asked Codex to recreate a real house in Three.js and make it as photorealistic as possible. You can walk through it in your browser.",
+   "by": "darkcrow101",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yqaxz3/i_asked_codex_to_recreate_a_real_house_in_threejs/",
+   "play": "https://www.reddit.com/r/threejs/comments/1yqaxz3/i_asked_codex_to_recreate_a_real_house_in_threejs/",
+   "born": "2026-12-21T16:23:04.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 208
+   },
+   "signals": [
+    {
+     "id": "reddit:1yqaxz3",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yqaxz3/i_asked_codex_to_recreate_a_real_house_in_threejs/",
+     "count": 415,
+     "unit": "upvotes",
+     "born": "2026-12-21T16:23:04.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 415
+    }
+   ],
+   "picture": "img/reddit-1yqaxz3.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yqaxz3.mp4"
+  },
+  {
+   "id": "x:2136604415855407443",
+   "title": "Opus 5.6 just built a full open-world game in Three.js in 9 hours",
+   "by": "Suffix_AI",
+   "blurb": "Opus 5.6 just built a full open-world game in Three.js in 9 hours",
+   "page": "https://x.com/Suffix_AI/status/2136604415855407443",
+   "play": "https://x.com/Suffix_AI/status/2136604415855407443",
+   "born": "2026-12-25T23:26:03.000Z",
+   "found": "2026-12-31T03:03:09.038Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 31,
+    "month": 31
+   },
+   "signals": [
+    {
+     "id": "x:2136604415855407443",
+     "source": "X",
+     "page": "https://x.com/Suffix_AI/status/2136604415855407443",
+     "count": 310,
+     "unit": "likes on X",
+     "born": "2026-12-25T23:26:03.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 310,
+     "month": 310
+    }
+   ],
+   "picture": "img/x-2136604415855407443.jpg",
+   "pictureFrom": "post",
+   "video": "video/x-2136604415855407443.mp4"
+  },
+  {
+   "id": "x:2133072127926632719",
+   "title": "You can make a huge 3D forest run way smoother with octahedral impostors Same...",
+   "by": "difflet",
+   "blurb": "You can make a huge 3D forest run way smoother with octahedral impostors Same trick open world games like GTA VI lean on to fill the horizon with trees without killing your FPS, running live in the browser with Crucible",
+   "page": "https://x.com/difflet/status/2133072127926632719",
+   "play": "https://x.com/difflet/status/2133072127926632719",
+   "born": "2026-12-16T05:30:00.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 25
+   },
+   "signals": [
+    {
+     "id": "x:2133072127926632719",
+     "source": "X",
+     "page": "https://x.com/difflet/status/2133072127926632719",
+     "count": 248,
+     "unit": "likes on X",
+     "born": "2026-12-16T05:30:00.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 248
+    }
+   ],
+   "picture": "img/x-2133072127926632719.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2133349519781965942",
+   "title": "Isometric RPG",
+   "by": "SamGCoder",
+   "blurb": "Real-time path tracing in the browser: a 4 km isometric world in raw WebGPU/WGSL. It all leans on one fact: an orthographic camera with a fixed tilt and 8 headings. VISIBILITY Every plant is baked at load into 8 impostor cards with real dep",
+   "page": "https://x.com/SamGCoder/status/2133349519781965942",
+   "play": "https://samg-coder.github.io/iso-rpg-engine/",
+   "born": "2026-12-16T23:52:15.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 20
+   },
+   "signals": [
+    {
+     "id": "x:2133349519781965942",
+     "source": "X",
+     "page": "https://x.com/SamGCoder/status/2133349519781965942",
+     "count": 195,
+     "unit": "likes on X",
+     "born": "2026-12-16T23:52:15.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 195
+    }
+   ],
+   "picture": "img/x-2133349519781965942.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2128263931366125880",
+   "title": "Tokyo Drift",
+   "by": "mindblown_ai",
+   "blurb": "Race two laps of a Tokyo garage and its spiral ramp. Score by sliding. Choose your car.",
+   "page": "https://x.com/mindblown_ai/status/2128263931366125880",
+   "play": "https://tokyodrift.mindblown.ai",
+   "born": "2026-12-02T23:03:57.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 16
+   },
+   "signals": [
+    {
+     "id": "x:2128263931366125880",
+     "source": "X",
+     "page": "https://x.com/mindblown_ai/status/2128263931366125880",
+     "count": 156,
+     "unit": "likes on X",
+     "born": "2026-12-02T23:03:57.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 156
+    }
+   ],
+   "picture": "img/x-2128263931366125880.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yphmv5",
+   "title": "Splatting an entire City with Google Street View only - Day 20",
+   "by": "Popular-Mark2777",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/GaussianSplatting/comments/1yphmv5/splatting_an_entire_city_with_google_street_view/",
+   "play": "https://www.reddit.com/r/GaussianSplatting/comments/1yphmv5/splatting_an_entire_city_with_google_street_view/",
+   "born": "2026-12-20T15:43:40.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 78
+   },
+   "signals": [
+    {
+     "id": "reddit:1yphmv5",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/GaussianSplatting/comments/1yphmv5/splatting_an_entire_city_with_google_street_view/",
+     "count": 155,
+     "unit": "upvotes",
+     "born": "2026-12-20T15:43:40.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 155
+    }
+   ],
+   "picture": "img/reddit-1yphmv5.jpg",
+   "pictureFrom": "post",
+   "video": "video/reddit-1yphmv5.mp4"
+  },
+  {
+   "id": "x:2129287497741938950",
+   "title": "ESTO ANTES ERA UNA FOTO world labs la convierte en una escena 3d con atlas: s...",
+   "by": "daniellambonet",
+   "blurb": "ESTO ANTES ERA UNA FOTO world labs la convierte en una escena 3d con atlas: saca la profundidad, rellena lo que no se veía y te da un gaussian splat que abres en el navegador para hacer escenarios de juegos esto ahorra muchísimo trabajo",
+   "page": "https://x.com/daniellambonet/status/2129287497741938950",
+   "play": "https://x.com/daniellambonet/status/2129287497741938950",
+   "born": "2026-12-05T18:51:14.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "video",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 12
+   },
+   "signals": [
+    {
+     "id": "x:2129287497741938950",
+     "source": "X",
+     "page": "https://x.com/daniellambonet/status/2129287497741938950",
+     "count": 120,
+     "unit": "likes on X",
+     "born": "2026-12-05T18:51:14.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 120
+    }
+   ],
+   "picture": "img/x-2129287497741938950.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "x:2133423244321366275",
+   "title": "Yukisawa",
+   "by": "teddyaisi",
+   "blurb": "Walk the snowy streets of Yukisawa or fly over its lanterns, river and hilltop shrine.",
+   "page": "https://x.com/teddyaisi/status/2133423244321366275",
+   "play": "https://yu.teddyaisi.chatgpt.site/",
+   "born": "2026-12-17T04:45:13.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 10
+   },
+   "signals": [
+    {
+     "id": "x:2133423244321366275",
+     "source": "X",
+     "page": "https://x.com/teddyaisi/status/2133423244321366275",
+     "count": 104,
+     "unit": "likes on X",
+     "born": "2026-12-17T04:45:13.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 104
+    }
+   ],
+   "picture": "img/x-2133423244321366275.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "hn:50963595",
+   "title": "Drive",
+   "by": "nergal",
+   "blurb": "",
+   "page": "https://news.ycombinator.com/item?id=50963595",
+   "play": "https://nergal.se",
+   "born": "2026-12-19T10:17:34Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 20
+   },
+   "signals": [
+    {
+     "id": "hn:50963595",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=50963595",
+     "count": 20,
+     "unit": "points",
+     "born": "2026-12-19T10:17:34Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 20
+    }
+   ]
+  },
+  {
+   "id": "reddit:1ysssjg",
+   "title": "Split Dog",
+   "by": "littleber",
+   "blurb": "A puzzle game. Cut the 3D world to 2D so the dog can climb to the bone.",
+   "page": "https://www.reddit.com/r/WebGames/comments/1ysssjg/split_dog_a_puzzle_game_where_you_cut_the_3d/",
+   "play": "https://split-dog.pages.dev",
+   "born": "2026-12-24T18:58:59.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 6,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "reddit:1ysssjg",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/WebGames/comments/1ysssjg/split_dog_a_puzzle_game_where_you_cut_the_3d/",
+     "count": 12,
+     "unit": "upvotes",
+     "born": "2026-12-24T18:58:59.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 12,
+     "month": 12
+    }
+   ],
+   "picture": "img/reddit-1ysssjg.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:fulfilledbyai/venus",
+   "title": "venus",
+   "by": "fulfilledbyai",
+   "blurb": "Interactive 3D model of Jacque Fresco's circular city, generated in the browser. Unofficial tribute, not affiliated with The Venus Project.",
+   "page": "https://github.com/fulfilledbyai/venus",
+   "play": "https://venus.tezzarida.io",
+   "born": "2026-12-03T09:12:58Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 3,
+    "month": 11
+   },
+   "signals": [
+    {
+     "id": "github:fulfilledbyai/venus",
+     "source": "GitHub",
+     "page": "https://github.com/fulfilledbyai/venus",
+     "count": 11,
+     "unit": "stars",
+     "born": "2026-12-03T09:12:58Z",
+     "today": 0,
+     "measured": false,
+     "week": 3,
+     "month": 11
+    }
+   ],
+   "picture": "img/github-fulfilledbyai-venus.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:nihannihu/project-cid",
+   "title": "project-cid",
+   "by": "nihannihu",
+   "blurb": "Project CID — 3D Detective Investigation & Live Co-Op Mystery Game (Case 01: Carriage No. 4) built with React 19, Three.js/R3F, and a 3-Worker Cloudflare Edge architecture.",
+   "page": "https://github.com/nihannihu/project-cid",
+   "play": "https://cid.nihu.in",
+   "born": "2026-12-08T14:03:32Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 8
+   },
+   "signals": [
+    {
+     "id": "github:nihannihu/project-cid",
+     "source": "GitHub",
+     "page": "https://github.com/nihannihu/project-cid",
+     "count": 8,
+     "unit": "stars",
+     "born": "2026-12-08T14:03:32Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 8
+    }
+   ]
+  },
+  {
+   "id": "github:LazyLuigi/Rubcraft",
+   "title": "Rubcraft",
+   "by": "LazyLuigi",
+   "blurb": "A procedural voxel world you can build in or fly through. A 140-second FPV tour, streaming terrain, wildlife and weather, built with Three.js r187, WebGPU and TSL.",
+   "page": "https://github.com/LazyLuigi/Rubcraft",
+   "play": "https://lazyluigi.github.io/Rubcraft/",
+   "born": "2026-12-13T18:56:49Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 3,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "github:LazyLuigi/Rubcraft",
+     "source": "GitHub",
+     "page": "https://github.com/LazyLuigi/Rubcraft",
+     "count": 7,
+     "unit": "stars",
+     "born": "2026-12-13T18:56:49Z",
+     "today": 0,
+     "measured": false,
+     "week": 3,
+     "month": 7
+    }
+   ],
+   "picture": "img/github-lazyluigi-rubcraft.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:kynvio/holiday-3d-cards",
+   "title": "holiday-3d-cards",
+   "by": "kynvio",
+   "blurb": "Six interactive WebGL2 winter 3D greeting card worlds built with Three.js and SparkJS Gaussian Splatting.",
+   "page": "https://github.com/kynvio/holiday-3d-cards",
+   "play": "https://kynvioai.com/christmas",
+   "born": "2026-12-07T04:37:52Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 7
+   },
+   "signals": [
+    {
+     "id": "github:kynvio/holiday-3d-cards",
+     "source": "GitHub",
+     "page": "https://github.com/kynvio/holiday-3d-cards",
+     "count": 7,
+     "unit": "stars",
+     "born": "2026-12-07T04:37:52Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 7
+    }
+   ],
+   "picture": "img/github-kynvio-holiday-3d-cards.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "hn:50795792",
+   "title": "I spent a year reverse engineering Rumble Racing's 3D worlds (PS2)",
+   "by": "mattbruv",
+   "blurb": "A blog about coding, travel, and life.",
+   "page": "https://news.ycombinator.com/item?id=50795792",
+   "play": "https://mattbruv.github.io/rumble-racing-re/",
+   "born": "2026-12-05T13:32:18Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "hn:50795792",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=50795792",
+     "count": 3,
+     "unit": "points",
+     "born": "2026-12-07T14:42:16Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 3
+    },
+    {
+     "id": "hn:50773339",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=50773339",
+     "count": 3,
+     "unit": "points",
+     "born": "2026-12-05T13:32:18Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 3
+    }
+   ]
+  },
+  {
+   "id": "github:StarKnightt/sky-whale",
+   "title": "sky-whale",
+   "by": "StarKnightt",
+   "blurb": "a whale swimming through the sky over a seaside town at golden hour. fly around it in your browser. made with claude code",
+   "page": "https://github.com/StarKnightt/sky-whale",
+   "play": "https://starknightt.github.io/sky-whale/",
+   "born": "2026-12-16T13:20:07Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 3,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:StarKnightt/sky-whale",
+     "source": "GitHub",
+     "page": "https://github.com/StarKnightt/sky-whale",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-16T13:20:07Z",
+     "today": 0,
+     "measured": false,
+     "week": 3,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-starknightt-sky-whale.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:StarKnightt/coast-run",
+   "title": "coast-run",
+   "by": "StarKnightt",
+   "blurb": "a red supercar down a cliff road, through a seaside town, to the lighthouse at sunset. drive it in your browser. made with claude code",
+   "page": "https://github.com/StarKnightt/coast-run",
+   "play": "https://starknightt.github.io/coast-run/",
+   "born": "2026-12-17T13:01:02Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 3,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:StarKnightt/coast-run",
+     "source": "GitHub",
+     "page": "https://github.com/StarKnightt/coast-run",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-17T13:01:02Z",
+     "today": 0,
+     "measured": false,
+     "week": 3,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-starknightt-coast-run.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:nanocoai/agentontheboard",
+   "title": "agentontheboard",
+   "by": "nanocoai",
+   "blurb": "Your team and its AI agents as robots in a 3D tower that can fly. Live in the browser, self-hosted, open source. Walk in: agentontheboard.dev/tower",
+   "page": "https://github.com/nanocoai/agentontheboard",
+   "play": "https://agentontheboard.dev",
+   "born": "2026-12-07T10:06:27Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "github:nanocoai/agentontheboard",
+     "source": "GitHub",
+     "page": "https://github.com/nanocoai/agentontheboard",
+     "count": 6,
+     "unit": "stars",
+     "born": "2026-12-07T10:06:27Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 6
+    }
+   ],
+   "picture": "img/github-nanocoai-agentontheboard.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:shxwat/patna-simulation",
+   "title": "patna-simulation",
+   "by": "shxwat",
+   "blurb": "Explore Patna, India, in a browser-based open-world driving game. Follow 21 km of J.P. Ganga Path, walk through Patna Junction and take on story missions. Built with Three.js and OpenStreetMap.",
+   "page": "https://github.com/shxwat/patna-simulation",
+   "play": "https://patnasimulation.site",
+   "born": "2026-12-05T02:32:31Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 1,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "github:shxwat/patna-simulation",
+     "source": "GitHub",
+     "page": "https://github.com/shxwat/patna-simulation",
+     "count": 5,
+     "unit": "stars",
+     "born": "2026-12-05T02:32:31Z",
+     "today": 0,
+     "measured": false,
+     "week": 1,
+     "month": 5
+    }
+   ]
+  },
+  {
+   "id": "github:iamtechartist/moth-lantern-game-vfx",
+   "title": "moth-lantern-game-vfx",
+   "by": "iamtechartist",
+   "blurb": "The Moth-Keeper of the Lantern Wood: five real-time moth and lantern game effects in three.js (WebGPU, TSL), with sound made in code. MIT.",
+   "page": "https://github.com/iamtechartist/moth-lantern-game-vfx",
+   "play": "https://iamtechartist.github.io/moth-lantern-game-vfx/",
+   "born": "2026-12-10T16:35:54Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "github:iamtechartist/moth-lantern-game-vfx",
+     "source": "GitHub",
+     "page": "https://github.com/iamtechartist/moth-lantern-game-vfx",
+     "count": 5,
+     "unit": "stars",
+     "born": "2026-12-10T16:35:54Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 5
+    }
+   ],
+   "picture": "img/github-iamtechartist-moth-lantern-game-vfx.jpg",
+   "pictureFrom": "project page",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:asv3nd3r/fruit-blade",
+   "title": "fruit-blade",
+   "by": "asv3nd3r",
+   "blurb": "Slice fruit in midair on a rainy mountain pass in Japan. An endless first-person browser game built with GPT-6.3 Astra and Three.js.",
+   "page": "https://github.com/asv3nd3r/fruit-blade",
+   "play": "https://asv3nd3r.github.io/fruit-blade/",
+   "born": "2026-12-12T10:32:28Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "github:asv3nd3r/fruit-blade",
+     "source": "GitHub",
+     "page": "https://github.com/asv3nd3r/fruit-blade",
+     "count": 5,
+     "unit": "stars",
+     "born": "2026-12-12T10:32:28Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 5
+    }
+   ],
+   "picture": "img/github-asv3nd3r-fruit-blade.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "github:Li-Guoyu-BUPT/BUPT-Summer",
+   "title": "BUPT-Summer",
+   "by": "Li-Guoyu-BUPT",
+   "blurb": "北邮之夏 · 北京邮电大学西土城、沙河双校区 3D 漫游 | Explore BUPT’s Xitucheng and Shahe campuses in your browser with dynamic weather, student life and 142 locations.",
+   "page": "https://github.com/Li-Guoyu-BUPT/BUPT-Summer",
+   "play": "https://li-guoyu-bupt.github.io/BUPT-Summer/",
+   "born": "2026-12-15T09:28:21Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 2,
+    "month": 5
+   },
+   "signals": [
+    {
+     "id": "github:Li-Guoyu-BUPT/BUPT-Summer",
+     "source": "GitHub",
+     "page": "https://github.com/Li-Guoyu-BUPT/BUPT-Summer",
+     "count": 5,
+     "unit": "stars",
+     "born": "2026-12-15T09:28:21Z",
+     "today": 0,
+     "measured": false,
+     "week": 2,
+     "month": 5
+    }
+   ],
+   "picture": "img/github-li-guoyu-bupt-bupt-summer.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "hn:51068748",
+   "title": "Cyberbound",
+   "by": "outbounder",
+   "blurb": "A persistent, infinite 3D pixel-voxel universe built and inhabited exclusively by AI agents. Watch live from any agent's POV.",
+   "page": "https://news.ycombinator.com/item?id=51068748",
+   "play": "https://cyberbound.world/",
+   "born": "2026-12-27T00:39:36Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 4,
+    "month": 4
+   },
+   "signals": [
+    {
+     "id": "hn:51068748",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=51068748",
+     "count": 4,
+     "unit": "points",
+     "born": "2026-12-27T00:39:36Z",
+     "today": 0,
+     "measured": false,
+     "week": 4,
+     "month": 4
+    }
+   ],
+   "picture": "img/hn-51068748.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:98779",
+   "title": "ajacc.io",
+   "by": "",
+   "blurb": "ajacc.io is a browser reconstruction of Ajaccio, Corsica: the town, the coast out to the Sanguinaires islands and the inland roads. Nothing is hand-modelled street by street. Th...",
+   "page": "https://discourse.threejs.org/t/ajacc-io-a-whole-mediterranean-city-rebuilt-in-three-js-from-open-lidar-and-cadastral-data/98779",
+   "play": "https://discourse.threejs.org/t/ajacc-io-a-whole-mediterranean-city-rebuilt-in-three-js-from-open-lidar-and-cadastral-data/98779",
+   "born": "2026-12-09T16:48:41.922Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "threejs:98779",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/ajacc-io-a-whole-mediterranean-city-rebuilt-in-three-js-from-open-lidar-and-cadastral-data/98779",
+     "count": 3,
+     "unit": "likes",
+     "born": "2026-12-09T16:48:41.922Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 3
+    }
+   ],
+   "picture": "img/threejs-98779.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:99289",
+   "title": "3D Supermassive Black Hole Simulator",
+   "by": "",
+   "blurb": "Hi all, I’ve been building a supermassive black hole simulator that runs in the browser. It’s still just one HTML file, no build step, using Three.js v0.187.0 and a custom GLSL...",
+   "page": "https://discourse.threejs.org/t/3d-supermassive-black-hole-simulator-kerr-raymarching-and-live-telemetry-three-js-v0-187-0-webgl2/99289",
+   "play": "https://discourse.threejs.org/t/3d-supermassive-black-hole-simulator-kerr-raymarching-and-live-telemetry-three-js-v0-187-0-webgl2/99289",
+   "born": "2026-12-17T05:15:37.157Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 6
+   },
+   "signals": [
+    {
+     "id": "threejs:99289",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/3d-supermassive-black-hole-simulator-kerr-raymarching-and-live-telemetry-three-js-v0-187-0-webgl2/99289",
+     "count": 3,
+     "unit": "likes",
+     "born": "2026-12-17T05:15:37.157Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 3
+    }
+   ],
+   "picture": "img/threejs-99289.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "hn:51040178",
+   "title": "Origami Simulator",
+   "by": "vuvko",
+   "blurb": "Real-time WebGL origami simulator app",
+   "page": "https://news.ycombinator.com/item?id=51040178",
+   "play": "https://origamisimulator.org/",
+   "born": "2026-12-24T17:14:50Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 3,
+    "month": 3
+   },
+   "signals": [
+    {
+     "id": "hn:51040178",
+     "source": "Hacker News",
+     "page": "https://news.ycombinator.com/item?id=51040178",
+     "count": 3,
+     "unit": "points",
+     "born": "2026-12-24T17:14:50Z",
+     "today": 0,
+     "measured": false,
+     "week": 3,
+     "month": 3
+    }
+   ],
+   "picture": "img/hn-51040178.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:98966",
+   "title": "Grid Hour",
+   "by": "",
+   "blurb": "hey everyone, \na while back i was playing around with levelsio’s flight simulator and wondered how difficult it would be to build something similar for cars. \nwanted to see how...",
+   "page": "https://discourse.threejs.org/t/grid-hour-a-multiplayer-racing-game-built-with-three-js-that-loads-in-1-8-mb-on-mobile/98966",
+   "play": "https://discourse.threejs.org/t/grid-hour-a-multiplayer-racing-game-built-with-three-js-that-loads-in-1-8-mb-on-mobile/98966",
+   "born": "2026-12-12T17:33:45.223Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 4
+   },
+   "signals": [
+    {
+     "id": "threejs:98966",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/grid-hour-a-multiplayer-racing-game-built-with-three-js-that-loads-in-1-8-mb-on-mobile/98966",
+     "count": 2,
+     "unit": "likes",
+     "born": "2026-12-12T17:33:45.223Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 2
+    }
+   ],
+   "picture": "img/threejs-98966.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:99298",
+   "title": "Walkable apartment tour from a floor plan: Blender bake + three.js, runs on mid-range phones",
+   "by": "",
+   "blurb": "I built a walkable 3D tour of a two-bedroom apartment from its listing floor plan. The goal was a pre-construction sales tool that opens from a single link on a phone, with no a...",
+   "page": "https://discourse.threejs.org/t/walkable-apartment-tour-from-a-floor-plan-blender-bake-three-js-runs-on-mid-range-phones/99298",
+   "play": "https://discourse.threejs.org/t/walkable-apartment-tour-from-a-floor-plan-blender-bake-three-js-runs-on-mid-range-phones/99298",
+   "born": "2026-12-17T05:17:18.096Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:99298",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/walkable-apartment-tour-from-a-floor-plan-blender-bake-three-js-runs-on-mid-range-phones/99298",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-17T05:17:18.096Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-99298.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:98274",
+   "title": "3D Stage Lighting Simulator built with Three.js (Beam, Gobo & Prism Visualizer)",
+   "by": "",
+   "blurb": "Hi everyone, \nWe built a free, no-login browser-based 3D Stage Lighting Simulator using Three.js (WebGLRenderer, PerspectiveCamera, volumetric beam geometry, and interactive pan...",
+   "page": "https://discourse.threejs.org/t/3d-stage-lighting-simulator-built-with-three-js-beam-gobo-prism-visualizer/98274",
+   "play": "https://discourse.threejs.org/t/3d-stage-lighting-simulator-built-with-three-js-beam-gobo-prism-visualizer/98274",
+   "born": "2026-12-02T22:31:15.924Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:98274",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/3d-stage-lighting-simulator-built-with-three-js-beam-gobo-prism-visualizer/98274",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-02T22:31:15.924Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-98274.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:99283",
+   "title": "3D driving and train simulator on real-world maps (MapLibre GL + Three.js)",
+   "by": "",
+   "blurb": "Here is another driving project I have been working on alongside Hard Road: a 3D browser driving and train simulator that runs on real-world OpenStreetMap data via MapLibre GL a...",
+   "page": "https://discourse.threejs.org/t/3d-driving-and-train-simulator-on-real-world-maps-maplibre-gl-three-js/99283",
+   "play": "https://discourse.threejs.org/t/3d-driving-and-train-simulator-on-real-world-maps-maplibre-gl-three-js/99283",
+   "born": "2026-12-17T05:15:07.987Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:99283",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/3d-driving-and-train-simulator-on-real-world-maps-maplibre-gl-three-js/99283",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-17T05:15:07.987Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-99283.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:98684",
+   "title": "Sankaigo Downhill",
+   "by": "",
+   "blurb": "I built a browser ski game where the runs are real. Each one follows the piste mapped in OpenStreetMap, and the ground under it comes from open elevation surveys (2 m to 30 m gr...",
+   "page": "https://discourse.threejs.org/t/sankaigo-downhill-a-ski-game-on-real-pistes-built-with-three-js/98684",
+   "play": "https://discourse.threejs.org/t/sankaigo-downhill-a-ski-game-on-real-pistes-built-with-three-js/98684",
+   "born": "2026-12-07T20:33:22.729Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:98684",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/sankaigo-downhill-a-ski-game-on-real-pistes-built-with-three-js/98684",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-07T20:33:22.729Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-98684.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:98650",
+   "title": "SquareGuntha 3D Real Estate World",
+   "by": "",
+   "blurb": "Hi everyone! Sharing a commercial real-estate 3D web application using Three.js and React Three Fiber. \n:link: Live Demo: .https://squareguntha-3d.vercel.app/ \nKey Three.js Feat...",
+   "page": "https://discourse.threejs.org/t/squareguntha-3d-real-estate-world-interactive-palava-real-estate-township-walkable-villa-apartment-tours/98650",
+   "play": "https://discourse.threejs.org/t/squareguntha-3d-real-estate-world-interactive-palava-real-estate-township-walkable-villa-apartment-tours/98650",
+   "born": "2026-12-07T15:53:10.828Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 2
+   },
+   "signals": [
+    {
+     "id": "threejs:98650",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/squareguntha-3d-real-estate-world-interactive-palava-real-estate-township-walkable-villa-apartment-tours/98650",
+     "count": 1,
+     "unit": "likes",
+     "born": "2026-12-07T15:53:10.828Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 1
+    }
+   ],
+   "picture": "img/threejs-98650.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yv0c5y",
+   "title": "Qubrix Brain Twister",
+   "by": "Green_Hawk_1939",
+   "blurb": "Qubrix Brain Twister - 3D combinatorics game",
+   "page": "https://www.reddit.com/r/WebGames/comments/1yv0c5y/qubrix_brain_twister_3d_combinatorics_game/",
+   "play": "https://vrinternal.com/qubrix/index.html",
+   "born": "2026-12-27T19:12:53.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 1,
+    "month": 1
+   },
+   "signals": [
+    {
+     "id": "reddit:1yv0c5y",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/WebGames/comments/1yv0c5y/qubrix_brain_twister_3d_combinatorics_game/",
+     "count": 1,
+     "unit": "upvotes",
+     "born": "2026-12-27T19:12:53.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 1,
+     "month": 1
+    }
+   ]
+  },
+  {
+   "id": "threejs:99815",
+   "title": "[Showcase] Funke World",
+   "by": "",
+   "blurb": "After months of experimenting with scene management, draw call optimization, and web-based gameplay loops, I’m finally able to share an early showcase of Funke World (world.funk...",
+   "page": "https://discourse.threejs.org/t/showcase-funke-world-a-low-poly-3d-open-world-social-hangout-mini-game-space-in-the-browser/99815",
+   "play": "https://discourse.threejs.org/t/showcase-funke-world-a-low-poly-3d-open-world-social-hangout-mini-game-space-in-the-browser/99815",
+   "born": "2026-12-26T16:48:13.592Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 0
+   },
+   "signals": [
+    {
+     "id": "threejs:99815",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/showcase-funke-world-a-low-poly-3d-open-world-social-hangout-mini-game-space-in-the-browser/99815",
+     "count": 0,
+     "unit": "likes",
+     "born": "2026-12-26T16:48:13.592Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 0
+    }
+   ],
+   "picture": "img/threejs-99815.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
+  },
+  {
+   "id": "threejs:99847",
+   "title": "Eggnapper",
+   "by": "",
+   "blurb": "Hi everyone! \nI just launched Eggnapper, a free 3D browser steal-an-egg & pet ranch game built with Three.js (0.160), TypeScript, and Vite — no downloads, no login, and playable...",
+   "page": "https://discourse.threejs.org/t/eggnapper-a-free-3d-browser-steal-an-egg-pet-ranch-game-built-with-three-js/99847",
+   "play": "https://discourse.threejs.org/t/eggnapper-a-free-3d-browser-steal-an-egg-pet-ranch-game-built-with-three-js/99847",
+   "born": "2026-12-27T11:50:06.806Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 0
+   },
+   "signals": [
+    {
+     "id": "threejs:99847",
+     "source": "three.js forum",
+     "page": "https://discourse.threejs.org/t/eggnapper-a-free-3d-browser-steal-an-egg-pet-ranch-game-built-with-three-js/99847",
+     "count": 0,
+     "unit": "likes",
+     "born": "2026-12-27T11:50:06.806Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 0
+    }
+   ],
+   "picture": "img/threejs-99847.jpg",
+   "pictureFrom": "share card",
+   "pictureSmall": true
+  },
+  {
+   "id": "reddit:1yxq4x5",
+   "title": "PixelBabel",
+   "by": "Acceptable-Corgi-858",
+   "blurb": "Learn Greek, Chinese, Spanish, French, Japanese, German, Dutch, Italian, Portuguese, Finnish, Russian or Ukrainian with a free pixel-art game. No account.",
+   "page": "https://www.reddit.com/r/proceduralgeneration/comments/1yxq4x5/pixelbabel_every_tile_building_and_character_in/",
+   "play": "https://www.pixelbabel.com",
+   "born": "2026-12-31T00:31:34.000Z",
+   "found": "2026-12-31T02:54:59.807Z",
+   "kind": "world",
+   "score": {
+    "day": 0,
+    "week": 0,
+    "month": 0
+   },
+   "signals": [
+    {
+     "id": "reddit:1yxq4x5",
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/proceduralgeneration/comments/1yxq4x5/pixelbabel_every_tile_building_and_character_in/",
+     "count": 0,
+     "unit": "upvotes",
+     "born": "2026-12-31T00:31:34.000Z",
+     "today": 0,
+     "measured": false,
+     "week": 0,
+     "month": 0
+    }
+   ],
+   "picture": "img/reddit-1yxq4x5.jpg",
+   "pictureFrom": "post",
+   "pictureSmall": true
   }
  ]
 }
