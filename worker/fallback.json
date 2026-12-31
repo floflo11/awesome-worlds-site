@@ -1,11 +1,11 @@
 {
  "day": "2026-12-30",
- "at": "2026-12-31T01:59:04.278Z",
+ "at": "2026-12-31T02:03:48.920Z",
  "sources": [
   {
    "name": "GitHub",
    "ok": true,
-   "found": 255
+   "found": 256
   },
   {
    "name": "Hacker News",
@@ -42,7 +42,7 @@
     {
      "source": "Reddit",
      "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
-     "count": 287,
+     "count": 288,
      "unit": "upvotes",
      "today": 215,
      "measured": false
@@ -160,7 +160,7 @@
      "measured": false
     }
    ],
-   "picture": "img/reddit-1yx7y1d.png",
+   "picture": "img/reddit-1yx7y1d.jpg",
    "pictureFrom": "post"
   },
   {
@@ -220,9 +220,9 @@
     {
      "source": "Reddit",
      "page": "https://www.reddit.com/r/threejs/comments/1yxodun/built_a_flight_simulator_mapped_the_whole_planet/",
-     "count": 23,
+     "count": 24,
      "unit": "upvotes",
-     "today": 23,
+     "today": 24,
      "measured": false
     }
    ],
