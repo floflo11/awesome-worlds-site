@@ -72,16 +72,19 @@ test('sorts by period or newest', () => {
 });
 test('shows only worlds that open and can be played right away', async (t) => {
   const w = (id, title, more) => ({ ...world, id, title, score: { hot: 9, day: 9, week: 9, month: 9 }, ...more });
-  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Good world'), w('x:2', 'Hidden film', { kind: 'video' }), w('x:3', 'Hidden idea', { kind: 'idea' }), w('x:4', 'Hidden broken', { broken: true }), w('x:5', 'Hidden login', { needs: 'sign-in' }), w('x:6', 'Hidden forum', { play: 'https://discourse.threejs.org/t/x/1' }), w('x:7', 'Hidden none', { play: '' }), w('x:8', 'Desktop world', { needs: 'webgpu' })));
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Good world'), w('x:2', 'Hidden film', { kind: 'video' }), w('x:3', 'Hidden idea', { kind: 'idea' }), w('x:4', 'Hidden broken', { broken: true }), w('x:5', 'Hidden login', { needs: 'sign-in' }), w('x:6', 'Hidden forum', { play: 'https://discourse.threejs.org/t/x/1' }), w('x:7', 'Hidden none', { play: '' }), w('x:9', 'Hidden app', { note: 'Download for Mac or Windows' }), w('x:8', 'Desktop world', { needs: 'webgpu' })));
   const get = (p) => { clock += 36e5; return worker.fetch(new Request(`https://a.test${p}`)); };
   for (const p of ['/', '/?top=day', '/?top=month', '/?top=latest', '/?show=video', '/?q=hidden', '/?q=world', '/w/x-1']) { const html = await (await get(p)).text(); assert.ok(!html.includes('>Hidden '), p); if (p !== '/?q=hidden') assert.ok(html.includes('Good world') && html.includes('Desktop world'), p); }
-  assert.equal((await get('/w/x-2')).headers.get('location'), '/'); assert.equal((await get('/w/nope')).status, 404);
+  assert.equal((await get('/w/x-2')).headers.get('location'), '/'); assert.equal((await get('/w/nope')).headers.get('location'), '/');
 });
 test('sorts like Reddit, and leaves Hot out until its score is ready', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'One', score: { hot: 5, day: 0, week: 7, month: 7 } })); clock += 36e5;
   const text = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text(), home = await text('/');
   assert.ok(home.includes('Top worlds of the last 24 hours') && home.includes('>24 hours</a>') && home.includes('>Latest</a>') && !home.includes('>Hot</a>'));
   assert.ok(!(await text('/?top=latest')).includes('>24 hours</a>')); assert.ok((await text('/?top=hot')).includes('Top worlds of the last 24 hours'));
+  clock += 36e5; t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'One', born: new Date(clock - 3 * 864e5).toISOString(), score: { hot: 5, rising: 0, day: 0, week: 7, month: 70 } }));
+  assert.ok((await text('/')).includes('href="/#worlds" aria-current="true">24 hours'));
+  const on = await text('/?top=hot'); assert.ok(on.includes('Hot worlds') && on.includes('Explore what’s hot') && on.includes('<b>70</b>') && !on.includes('<b>5</b>') && on.includes('3 days ago')); assert.match(await text('/w/x-1'), /Number 1 in Hot[^]*<b>70<\/b>[^]*posted 3 days ago/); assert.ok((await text('/?top=week')).includes('>24 hours</a>'));
   const html = page([{ ...world, title: 'One', pic: '/pic/w/x-1', path: '/w/x-1', born: new Date(clock - 5 * 864e5).toISOString(), score: { hot: 3, day: 0, week: 0, month: 7, total: 40 } }], { top: 'hot', hot: true }, { origin: '' });
   assert.ok(html.includes('Hot worlds') && html.includes('<b>40</b>') && html.includes('5 days ago') && html.includes('href="/?top=hot#worlds" aria-current="true">Hot') && html.includes('href="/#worlds">Top') && !html.includes('>24 hours</a>'));
 });
@@ -123,7 +126,7 @@ test('serves the feed, the bundled copy if GitHub is down, and sends old address
   clock += 36e5; up = true;
   for (const p of ['/', '/?top=month&show=world', '/?top=latest', '/?top=nonsense', '/w/x-1', '/w/x-1?top=week']) assert.ok((await (await get(p)).text()).includes('Fresh find'), p);
   assert.equal((await get('/2026-12-30/x-1')).headers.get('location'), '/w/x-1');
-  for (const p of ['/w/nope', '/pic/w/nope', '/clip/w/nope', '/nope']) assert.equal((await get(p)).status, 404, p);
+  for (const p of ['/pic/w/nope', '/clip/w/nope', '/nope']) assert.equal((await get(p)).status, 404, p);
 });
 
 test('world ids become safe file names', () => assert.equal(slug('github:A/b_c.d'), 'github-a-b-c-d'));

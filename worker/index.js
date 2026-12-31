@@ -18,9 +18,9 @@ export const tidy = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0
 export const web = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 // Only worlds a visitor can open and play right away. The rest stay in the feed, with their comments and votes, but aren't shown.
-const plays = (w) => w.kind === 'world' && Boolean(web(w.play)) && !isPost(w.play) && !w.broken && w.needs !== 'sign-in';
-// Hot fades with age, so it's worth seeing on a quiet day too. The feed works it out. Turn this on when score.hot holds the fading score.
-const HOT = false;
+const plays = (w) => w.kind === 'world' && Boolean(web(w.play)) && !isPost(w.play) && !w.broken && w.needs !== 'sign-in' && !/\b(?:download|install)\b/i.test(w.note ?? '');
+// Hot fades slowly with age, so it's worth seeing on a quiet day too. The feed works it out. Data from before that has another meaning for hot, and no rising score.
+const hasHot = (w) => w.score?.hot > 0 && 'rising' in w.score;
 // Older feeds and the bundled fallback used the same forum logo for these share cards.
 const cover = (w) => w.picture?.trim() && !(w.pictureFrom === 'share card' && /^threejs:(99645|99298|98274|98650|99847)$/.test(w.id));
 let kept = null; // { at, worlds }, kept for five minutes, and longer if GitHub doesn't answer
@@ -33,7 +33,7 @@ async function load() {
     ({ worlds: list, at: stamp } = await r.json());
     if (!Array.isArray(list) || !list.some(plays)) throw new Error('unexpected feed');
   } catch (e) { console.error('feed', String(e)); list = kept?.raw ?? FALLBACK.worlds; stamp = kept?.stamp ?? FALLBACK.at; }
-  kept = { at: Date.now(), raw: list, stamp, hot: HOT && list.some((w) => plays(w) && w.score?.hot > 0 && cover(w)), worlds: list.filter(plays).map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: cover(w) ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
+  kept = { at: Date.now(), raw: list, stamp, hot: list.some((w) => plays(w) && hasHot(w) && cover(w)), worlds: list.filter(plays).map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: cover(w) ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
   return kept.worlds;
 }
 // Open on today’s list. Hot is available only once the feed supports it.
@@ -377,7 +377,7 @@ export default {
     const place = pathname.match(new RegExp(`^/w/([a-z0-9-]{1,160})(/visit|/comments(?:/(${ID})/delete)?)?$`));
     if (place) {
       const [, name, chat, doomed] = place, worlds = chat ? await load() : withVisits(...await Promise.all([load(), visitsOf(env.DB)])), w = worlds.find((x) => slug(x.id) === name);
-      if (!w) return kept.raw.some((x) => slug(x.id) === name) && !chat ? go('/') : missing(); // a video, or a world that doesn't open just now
+      if (!w) return chat ? missing() : go('/'); // it left the list. Its comments and visits are kept, in case it comes back
       if (chat === '/visit') return visit(request, env, at, w.path, w.id);
       if (chat) return chatPost(request, env, at, w.path, w.id, doomed);
       // The list they came from, or the first one this is in.
