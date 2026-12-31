@@ -18,7 +18,7 @@ export const tidy = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0
 export const web = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 // Only worlds a visitor can open and play right away. The rest stay in the feed, with their comments and votes, but aren't shown.
-const plays = (w) => w.kind === 'world' && Boolean(web(w.play)) && !isPost(w.play) && !w.broken && w.needs !== 'sign-in';
+const plays = (w) => w.kind === 'world' && Boolean(web(w.play)) && !isPost(w.play) && !w.broken && w.needs !== 'sign-in' && !/\b(?:download|install)\b/i.test(w.note ?? '');
 // Hot fades with age, so it's worth seeing on a quiet day too. The feed works it out. Turn this on when score.hot holds the fading score.
 const HOT = false;
 let kept = null; // { at, worlds }, kept for five minutes, and longer if GitHub doesn't answer

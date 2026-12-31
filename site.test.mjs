@@ -72,7 +72,7 @@ test('sorts by period or newest', () => {
 });
 test('shows only worlds that open and can be played right away', async (t) => {
   const w = (id, title, more) => ({ ...world, id, title, score: { hot: 9, day: 9, week: 9, month: 9 }, ...more });
-  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Good world'), w('x:2', 'Hidden film', { kind: 'video' }), w('x:3', 'Hidden idea', { kind: 'idea' }), w('x:4', 'Hidden broken', { broken: true }), w('x:5', 'Hidden login', { needs: 'sign-in' }), w('x:6', 'Hidden forum', { play: 'https://discourse.threejs.org/t/x/1' }), w('x:7', 'Hidden none', { play: '' }), w('x:8', 'Desktop world', { needs: 'webgpu' })));
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Good world'), w('x:2', 'Hidden film', { kind: 'video' }), w('x:3', 'Hidden idea', { kind: 'idea' }), w('x:4', 'Hidden broken', { broken: true }), w('x:5', 'Hidden login', { needs: 'sign-in' }), w('x:6', 'Hidden forum', { play: 'https://discourse.threejs.org/t/x/1' }), w('x:7', 'Hidden none', { play: '' }), w('x:9', 'Hidden app', { note: 'Download for Mac or Windows' }), w('x:8', 'Desktop world', { needs: 'webgpu' })));
   const get = (p) => { clock += 36e5; return worker.fetch(new Request(`https://a.test${p}`)); };
   for (const p of ['/', '/?top=day', '/?top=month', '/?top=latest', '/?show=video', '/?q=hidden', '/?q=world', '/w/x-1']) { const html = await (await get(p)).text(); assert.ok(!html.includes('>Hidden '), p); if (p !== '/?q=hidden') assert.ok(html.includes('Good world') && html.includes('Desktop world'), p); }
   assert.equal((await get('/w/x-2')).headers.get('location'), '/'); assert.equal((await get('/w/nope')).status, 404);
