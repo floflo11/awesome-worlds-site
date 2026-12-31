@@ -10,7 +10,7 @@ test('text from the feed is escaped and only web links survive', () => {
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
-  assert.match(html, /\+5 likes today/);
+  assert.match(html, /\+5<\/b> likes today/);
 });
 test('days step across a year end', () => assert.equal(shift('2027-01-01', -1), '2026-12-31'));
 test('serves the newest day in the repo, and the bundled day if GitHub is down', async (t) => {
@@ -28,8 +28,6 @@ test('serves the newest day in the repo, and the bundled day if GitHub is down',
   assert.ok((await (await get('/')).text()).includes(`datetime="${newest}"`));
   assert.equal((await get('/2020-01-01')).status, 404);
   assert.equal((await get('/pic/2020-01-01/0')).status, 404);
-  assert.equal((await get('/art/nothing-here.webp')).status, 404);
-  assert.equal((await get('/art/github-3merillon-mote.webp')).headers.get('content-type'), 'image/webp');
 });
 
 test('world ids become safe file names', () => assert.equal(slug('github:A/b_c.d'), 'github-a-b-c-d'));

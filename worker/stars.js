@@ -1,4 +1,4 @@
-// The arc of star dust behind the title, a few stars that twinkle, and islands that lean with the pointer.
+// The arc of star dust behind the title, a few stars that twinkle, and pictures that lean with the pointer.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('.hero'), dust = document.querySelector('#dust'), twinkle = document.querySelector('#twinkle');
@@ -40,21 +40,8 @@
     }
   }
   paint(); new ResizeObserver(paint).observe(hero);
-  const go = document.querySelector('#surprise'), links = [...document.querySelectorAll('.island')].concat([...document.querySelectorAll('main h3 a')]);
+  const go = document.querySelector('#surprise'), links = [...document.querySelectorAll('.float')].concat([...document.querySelectorAll('main h3 a')]);
   go?.addEventListener('click', (e) => { const l = links[Math.floor(Math.random() * links.length)]; if (l) { e.preventDefault(); location.href = l.href; } });
-  // A dotted path that joins the islands from fourth place down.
-  const trail = document.querySelector('.trail');
-  if (trail) {
-    const NS = 'http://www.w3.org/2000/svg', path = document.createElementNS(NS, 'path'), svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('aria-hidden', 'true'); svg.append(path);
-    const holder = document.createElement('li'); holder.setAttribute('role', 'presentation'); holder.style.cssText = 'position:absolute;inset:0;pointer-events:none'; holder.append(svg); trail.append(holder);
-    const join = () => {
-      const o = trail.getBoundingClientRect();
-      const p = [...trail.querySelectorAll('.spot')].map((e) => { const r = e.getBoundingClientRect(); return [r.x - o.x + r.width / 2, r.y - o.y + r.height / 2]; });
-      path.setAttribute('d', p.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = p[i - 1], m = (b + y) / 2; return `C${a} ${m} ${x} ${m} ${x} ${y}`; }).join(''));
-    };
-    join(); new ResizeObserver(join).observe(trail);
-  }
   if (still) return;
   let seen = true, last = 0;
   const loop = (ms) => { if (!seen) return; if (ms - last > 40) { last = ms; draw(ms); } requestAnimationFrame(loop); };

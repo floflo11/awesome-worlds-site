@@ -1,16 +1,11 @@
 // Inlines the stylesheet, the browser script and a fallback day into one Worker file.
-import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 const out = new URL('../dist/', import.meta.url);
 await rm(out, { recursive: true, force: true });
 await mkdir(new URL('server/', out), { recursive: true });
 await mkdir(new URL('.openai/', out), { recursive: true });
-const art = {};
-for (const f of (await readdir(new URL('../art/', import.meta.url))).filter((f) => f.endsWith('.webp')).sort()) {
-  art[f.slice(0, -5)] = (await readFile(new URL(`../art/${f}`, import.meta.url))).toString('base64');
-}
 const parts = {
-  __ART__: art,
   __CSS__: await read('worker/style.css'),
   __CLIENT__: await read('worker/stars.js'),
   __FALLBACK__: JSON.parse(await read('worker/fallback.json')),

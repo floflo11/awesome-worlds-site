@@ -5,7 +5,6 @@ const REPO = 'https://github.com/andrewsiah/awesome-worlds';
 const CSS = '__CSS__';
 const CLIENT = '__CLIENT__';
 const FALLBACK = '__FALLBACK__';
-const ART = '__ART__'; // island pictures published with the site, by world: { slug: base64 webp }
 const PRIVATE = { 'cache-control': 'private, no-store' };
 const FRESH_MS = 5 * 60 * 1000;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,52 +55,22 @@ function popularity(w) {
   };
 }
 const picture = (d, i) => (d.worlds[i].picture ? `/pic/${d.day}/${i}` : '');
-const hue = (id) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 const to = (d, w) => `/${d.day}/${slug(w.id)}`;
 
-// Islands drawn after the site was published live in the feed's repo under art/.
-const drawn = new Map(); // slug -> { at, ok }
-async function hasArt(name) {
-  if (ART[name]) return true;
-  const kept = drawn.get(name);
-  if (kept && Date.now() - kept.at < FRESH_MS) return kept.ok;
-  const r = await fetch(`${FEED}art/${name}.webp`, { method: 'HEAD', signal: AbortSignal.timeout(4000) }).catch(() => null);
-  const ok = r ? r.ok : (kept?.ok ?? false);
-  if (drawn.size > 300) drawn.clear();
-  drawn.set(name, { at: Date.now(), ok });
-  return ok;
-}
-async function art(name) {
-  const headers = { 'content-type': 'image/webp', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' };
-  if (ART[name]) return new Response(Uint8Array.from(atob(ART[name]), (c) => c.charCodeAt(0)), { headers });
-  const r = await fetch(`${FEED}art/${name}.webp`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-  return r?.ok ? new Response(r.body, { headers }) : new Response('Not found', { status: 404 });
-}
-
-function island(d, i, arts) {
-  const w = d.worlds[i], p = popularity(w), src = picture(d, i);
-  const look = arts[i] ? `<img src="/art/${slug(w.id)}.webp" alt="">` : src ? `<img class="photo" src="${src}" alt="">` : `<span class="orb" style="--hue:${hue(w.id)}"></span>`;
-  return `<a class="island i${i + 1}" href="${to(d, w)}">${look}<b>${esc(w.title)}</b><small>${p.big} ${p.small}</small></a>`;
-}
-const picked = (d, i, arts) => {
+const source = (w) => [...new Set((w.signals ?? []).map((x) => x.source))].join(' and ');
+// The picture the maker chose. A world without one gets its name on a starry card instead.
+const thumb = (d, i, { eager, named } = {}) => {
   const w = d.worlds[i], src = picture(d, i);
-  return { photo: src && `<img class="photo" src="${src}" alt="" loading="lazy">`, isle: arts[i] && `<img class="isle" src="/art/${slug(w.id)}.webp" alt="" loading="lazy">`, orb: `<span class="orb" style="--hue:${hue(w.id)}"></span>` };
+  return `<span class="thumb${src ? '' : ' bare'}"${named ? ` style="view-transition-name:w${i}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
 };
 const credit = (w, p) => `<p class="credit">${p.total}${w.by ? `, by ${esc(w.by)}` : ''}</p>`;
-// The first three get a large window onto the world itself. The rest are a trail of islands.
-function lead(d, i, arts) {
-  const w = d.worlds[i], p = popularity(w), url = to(d, w), k = picked(d, i, arts);
-  return `<li class="lead"><a class="window${k.photo ? '' : ' space'}" href="${url}" tabindex="-1" aria-hidden="true">${k.photo || k.isle || k.orb}</a>
-<div class="say"><span class="rank">${i + 1}</span><div><h3><a href="${url}">${esc(w.title)}</a></h3>${w.blurb ? `<p>${esc(w.blurb)}</p>` : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}${credit(w, p)}</div>
-<p class="votes"><b>${p.big}</b>${p.small}</p></div></li>`;
-}
-function stop(d, i, arts) {
-  const w = d.worlds[i], p = popularity(w), url = to(d, w), k = picked(d, i, arts);
-  return `<li class="stop"><a class="spot" href="${url}" tabindex="-1" aria-hidden="true">${k.isle || k.photo || k.orb}</a><span class="rank">${i + 1}</span>
-<div><h3><a href="${url}">${esc(w.title)}</a></h3>${w.blurb ? `<p>${esc(w.blurb)}</p>` : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}${credit(w, p)}</div>
-<p class="votes"><b>${p.big}</b>${p.small}</p></li>`;
+const floater = (d, i, n) => `<a class="float f${n + 1}" href="${to(d, d.worlds[i])}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
+function video(d, i) {
+  const w = d.worlds[i], p = popularity(w);
+  return `<li class="video"><a href="${to(d, w)}">${thumb(d, i, { named: true })}</a><span class="rank">${i + 1}</span>
+<div><h3><a href="${to(d, w)}">${esc(w.title)}</a></h3><p class="credit">${w.by ? `${esc(w.by)}, on ` : ''}${esc(source(w))}</p><p class="votes"><b>${p.big}</b> ${p.small}</p>${i ? '' : `<p class="blurb">${esc(w.blurb ?? '')}</p>`}</div></li>`;
 }
 
 const head = ({ title, about, image }) => `<!doctype html>
@@ -129,39 +98,37 @@ function talk(path, { comments, user, name, refused }) {
   return `<section class="talk" id="comments"><div><h2>Comments${comments.length ? ` <span>${comments.length}</span>` : ''}</h2>${form}</div>
 ${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.name)}</b> <time datetime="${new Date(c.created_at).toISOString()}">${when(c.created_at)}</time></p><p class="body">${esc(c.body)}</p>${user && (user.owner || user.id === c.user_id) ? `<form method="post" action="${path}/comments/${esc(c.id)}/delete"><button class="quiet">Delete</button></form>` : ''}</li>`).join('')}</ol>` : '<p class="empty">No comments yet. Say what you found in this world.</p>'}</section>`;
 }
-export function worldPage(d, i, { origin, hasIsle, ...chat }) {
+export function worldPage(d, i, { origin, ...chat }) {
   const w = d.worlds[i], p = popularity(w), src = picture(d, i), path = to(d, w), play = esc(web(w.play));
-  const isle = hasIsle ? `<img src="/art/${slug(w.id)}.webp" alt="">` : src ? `<img class="photo" src="${src}" alt="">` : `<span class="orb" style="--hue:${hue(w.id)}"></span>`;
   const near = (n, word) => (d.worlds[n] ? `<a href="${to(d, d.worlds[n])}"><small>${word}</small>${n + 1}. ${esc(d.worlds[n].title)}</a>` : '<span></span>');
-  return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: hasIsle ? `${origin}/art/${slug(w.id)}.webp` : src ? `${origin}${src}` : '' })}
+  return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
 <header class="place"><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/${d.day}#worlds">Top ${d.worlds.length}</a></nav>
-<div class="land"><div class="big">${isle}</div>
+<div class="land"><a class="big" href="${play}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${thumb(d, i, { eager: true, named: true })}</a>
 <div class="tell"><p class="spot-no">Number ${i + 1} on ${fmt(d.day, { month: 'long', day: 'numeric' })}</p><h1>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}
 <p class="tally"><b>${p.big}</b> ${p.small}</p>${credit(w, p)}
 ${play ? `<a class="btn" href="${play}" target="_blank" rel="noopener">Enter this world</a>` : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
-<main class="inside">${src && hasIsle ? `<a class="window" href="${play}" target="_blank" rel="noopener"><img src="${src}" alt="A view inside ${esc(w.title)}"></a>` : ''}
-${talk(path, chat)}
+<main class="inside">${talk(path, chat)}
 <nav class="near" aria-label="Other worlds">${near(i - 1, 'Before')}${near(i + 1, 'Next')}</nav></main></body></html>`;
 }
 
-export function page(d, { prev, next, isLatest, origin, arts = [] }) {
+export function page(d, { prev, next, isLatest, origin }) {
   const read = (d.sources ?? []).filter((s) => s.ok).map((s) => s.name);
   const missed = (d.sources ?? []).filter((s) => !s.ok).map((s) => s.name);
   const list = (a) => new Intl.ListFormat('en').format(a.map(esc));
   const about = `The best 3D worlds the internet built, found daily. ${longDate(d.day)}.`;
   const share = d.worlds.findIndex((w) => w.picture);
-  const top = d.worlds.slice(0, 4);
+  // Only worlds with a picture float on the first screen.
+  const top = d.worlds.map((_, i) => i).filter((i) => picture(d, i)).slice(0, 4);
   return `${head({ title: isLatest ? 'Awesome Worlds' : `Awesome Worlds, ${fmt(d.day, { month: 'long', day: 'numeric' })}`, about, image: share >= 0 ? `${origin}${picture(d, share)}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a>${prev ? `<a href="/${prev}">Day before</a>` : ''}${next ? `<a href="/${next}">Day after</a>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
 <div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds the internet built, found daily.</p><a class="btn" href="#worlds">${isLatest ? `Explore today's ${d.worlds.length}` : `Explore all ${d.worlds.length}`}</a></div>
-${top.map((_, i) => island(d, i, arts)).join('\n')}</header>
+${top.map((i, n) => floater(d, i, n)).join('\n')}</header>
 <main id="worlds"><h2>Top ${d.worlds.length} for <time datetime="${d.day}">${longDate(d.day)}</time></h2>
-<ol class="leads">${d.worlds.slice(0, 3).map((_, i) => lead(d, i, arts)).join('\n')}</ol>
-${d.worlds.length > 3 ? `<ol class="trail" start="4">${d.worlds.slice(3).map((_, i) => stop(d, i + 3, arts)).join('\n')}</ol>` : ''}</main>
+<ol class="grid">${d.worlds.map((_, i) => video(d, i)).join('\n')}</ol></main>
 <footer><nav aria-label="Other days">${prev ? `<a href="/${prev}">${longDate(prev)}</a>` : ''}${next ? `<a href="/${next}">${longDate(next)}</a>` : ''}${isLatest ? '' : '<a href="/">Latest worlds</a>'}</nav>
 <p>We look for worlds launched in the last month and rank them by how many people starred or upvoted them in a day. Some sources count for more than others. Worlds without a reading from the day before use their daily average since launch.</p>
-<p>${read.length ? `Read for this page: ${list(read)}.` : ''}${missed.length ? ` Not available this time: ${list(missed)}.` : ''} Every world and photo belongs to its maker. The floating islands are our own drawings of them, made with AI. <a href="${REPO}">See the code and data</a></p></footer>
+<p>${read.length ? `Read for this page: ${list(read)}.` : ''}${missed.length ? ` Not available this time: ${list(missed)}.` : ''} Every world and picture belongs to its maker. <a href="${REPO}">See the code and data</a></p></footer>
 <script>${CLIENT}</script></body></html>`;
 }
 
@@ -187,8 +154,6 @@ export default {
     const { pathname, origin, searchParams } = new URL(request.url);
     const pic = pathname.match(/^\/pic\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})$/);
     if (pic) return image(pic[1], Number(pic[2]));
-    const isle = pathname.match(/^\/art\/([a-z0-9-]{1,120})\.webp$/);
-    if (isle) return art(isle[1]);
     const place = pathname.match(/^\/(\d{4}-\d{2}-\d{2})\/([a-z0-9-]{1,120})(\/comments(?:\/([0-9a-f-]{36})\/delete)?)?$/);
     if (place) {
       const [, day, name, chat, doomed] = place;
@@ -205,15 +170,14 @@ export default {
         const refused = doomed ? (await removeComment(env.DB, doomed, user), '') : await addComment(env.DB, world, user, await request.formData());
         return new Response(null, { status: 303, headers: { location: `/${day}/${name}${refused ? `?refused=${refused}` : ''}#comments`, ...PRIVATE } });
       }
-      const [comments, last, hasIsle] = await Promise.all([readComments(env.DB, world), lastName(env.DB, user), hasArt(name)]);
-      return new Response(worldPage(d, i, { origin, hasIsle, comments, user, name: last, refused: searchParams.get('refused') }), { headers: { ...HTML, ...PRIVATE } });
+      const [comments, last] = await Promise.all([readComments(env.DB, world), lastName(env.DB, user)]);
+      return new Response(worldPage(d, i, { origin, comments, user, name: last, refused: searchParams.get('refused') }), { headers: { ...HTML, ...PRIVATE } });
     }
     const asked = pathname.slice(1);
     const newest = await latest();
     const d = pathname === '/' ? newest : DAY.test(asked) && !Number.isNaN(Date.parse(asked)) ? await readDay(asked) : null;
     if (!d?.worlds.length) return missing();
     const [before, after] = await Promise.all([readDay(shift(d.day, -1)), d.day < newest.day ? readDay(shift(d.day, 1)) : null]);
-    const arts = await Promise.all(d.worlds.map((w) => hasArt(slug(w.id))));
-    return new Response(page(d, { arts, prev: before?.day, next: after?.day, isLatest: d.day === newest.day, origin }), { headers: HTML });
+    return new Response(page(d, { prev: before?.day, next: after?.day, isLatest: d.day === newest.day, origin }), { headers: HTML });
   },
 };
