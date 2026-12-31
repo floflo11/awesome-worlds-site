@@ -87,6 +87,15 @@ test('sorts like Reddit, and leaves Hot out until its score is ready', async (t)
   const html = page([{ ...world, title: 'One', path: '/w/x-1', born: new Date(clock - 5 * 864e5).toISOString(), score: { hot: 3, day: 0, week: 0, month: 7, total: 40 } }], { top: 'hot', first: 'hot' }, { origin: '' });
   assert.ok(html.includes('Hot worlds') && html.includes('<b>40</b>') && html.includes('5 days ago') && html.includes('href="/#worlds" aria-current="true">Hot') && html.includes('href="/?top=week#worlds">Top') && !html.includes('>24 hours</a>'));
 });
+test('details are closed, show only what is known, and escape it', async (t) => {
+  let more = {};
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'One', by: 'Ada', ...more }));
+  const text = async () => { clock += 36e5; const html = await (await worker.fetch(new Request('https://a.test/w/x-1'))).text(); return html.slice(html.indexOf('<details class="facts"')).split('</details>')[0]; };
+  const plain = await text(); assert.ok(plain.startsWith('<details class="facts"><summary>Details</summary>') && plain.includes('December 19, 2026') && plain.includes('world.example.com') && plain.includes('</a>: 9 likes<') && !plain.includes('What it supports') && !plain.includes('Built with'));
+  more = { details: { stack: ['Three.js', '<b>x</b>'], devices: ['phone', 'desktop'], session: '5 to 20 minutes', gamepad: true, multiplayer: false, login: false, offline: 'maybe' } };
+  const full = await text(); assert.ok(full.includes('Three.js, &#60;b&#62;x') && full.includes('Phone, desktop') && full.includes('5 to 20 minutes') && full.includes('<dt>Gamepad</dt><dd>Yes') && full.includes('class="no"><dt>Multiplayer</dt><dd>No') && full.includes('<dt>No login</dt><dd>Yes') && !full.includes('offline'));
+  more = { by: '', born: '', signals: [], details: {}, play: 'https://w.example.com/' }; assert.ok((await text()).includes('w.example.com'));
+});
 test('the portals up top are the best of the last seven days, whatever the list shows', async (t) => {
   const w = (id, title, day, week, more) => ({ ...world, id, title, picture: 'https://a.test/p.jpg', score: { day, week, month: week }, ...more });
   t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Today only', 90, 90), w('x:2', 'Great week', 0, 5000), w('x:3', 'Great week', 0, 4000), w('x:4', 'Gone', 0, 9000, { broken: true })));
