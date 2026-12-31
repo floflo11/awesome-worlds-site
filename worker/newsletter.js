@@ -40,7 +40,7 @@ export const short = (text) => {
 };
 // The daily email itself. `address` is the sender's postal address, which the law asks for.
 export function compose(worlds, { origin, id, address, day }) {
-  const name = (w) => w.shortTitle ?? w.title, seen = new Set(), top = worlds.filter((w) => !seen.has(name(w)) && seen.add(name(w))).slice(0, 10), // the same thing posted twice goes in once
+  const name = (w) => w.shortTitle ?? w.title, seen = new Set(), top = worlds.filter((w) => (w.kind === 'world' || w.kind === 'video') && !seen.has(name(w)) && seen.add(name(w))).slice(0, 10), // the same thing posted twice goes in once
     stopLink = `${origin}/newsletter/stop?id=${id}`;
   const date = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' }).format(day);
   const row = (w, i) => `<tr><td style="padding:0 0 28px"><a href="${origin}${w.path}" style="color:#0b1430;text-decoration:none">${w.pic ? `<img src="${origin}${w.pic}" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border-radius:14px;margin-bottom:12px">` : ''}<b style="font-size:${i ? 18 : 22}px">${i + 1}. ${esc(name(w))}</b></a><div style="color:#4b5d80;font-size:15px;margin-top:4px">${w.by ? `By ${esc(w.by)}, ` : ''}${Math.round(w.score.day).toLocaleString('en-US')} points today</div>${w.blurb ? `<div style="margin-top:6px">${esc(short(w.blurb))}</div>` : ''}</td></tr>`;

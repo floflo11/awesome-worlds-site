@@ -50,8 +50,8 @@ test('a pasted link needs nothing else, waits for the reviewer, and gets its nam
 });
 test('the daily email lists each project once, says how to stop, and escapes what strangers wrote', async () => {
   const { compose, short } = await import('./worker/newsletter.js');
-  const w = (title, day) => ({ title, by: 'a<b', blurb: '<script>x</script>', path: '/w/x', pic: '/pic/w/x', score: { day } });
-  const m = compose([w('One', 9), w('One', 8), w('Two', 1200)], { origin: 'https://a.test', id: 'k9', address: '1 Main St', day: Date.UTC(2026, 11, 31, 5) });
+  const w = (title, day, kind = 'world') => ({ kind, title, by: 'a<b', blurb: '<script>x</script>', path: '/w/x', pic: '/pic/w/x', score: { day } });
+  const m = compose([w('Zero', 99, 'idea'), w('One', 9), w('One', 8), w('Two', 1200)], { origin: 'https://a.test', id: 'k9', address: '1 Main St', day: Date.UTC(2026, 11, 31, 5) });
   assert.equal(m.subject, 'One, and 1 more'); assert.ok(m.html.includes('December 30') && m.html.includes('1 Main St') && m.html.includes('1,200 points') && m.html.includes('src="https://a.test/pic/w/x"') && !m.html.includes('<script>'));
   assert.equal(m.headers['List-Unsubscribe'], '<https://a.test/newsletter/stop?id=k9>'); assert.ok(m.html.includes('/newsletter/stop?id=k9') && m.text.includes('/newsletter/stop?id=k9'));
   assert.equal(short('PC &amp; phone https://t.co/x #indie'), 'PC & phone'); assert.match(short('word '.repeat(60)), /word…$/);
