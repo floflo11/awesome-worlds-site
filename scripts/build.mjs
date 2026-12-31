@@ -16,7 +16,7 @@ for (const [k, v] of Object.entries(parts)) js = js.replace(`'${k}'`, () => JSON
 // One file only: the other modules go in place of their imports.
 const local = (s) => s.replace(/^import .* from '\.\/.*';\n/gm, '');
 js = local(js);
-for (const f of ['submit-pages', 'submissions', 'comments']) js = `${local(await read(`worker/${f}.js`)).replace(/^export /gm, '')}\n${js}`;
+for (const f of ['submit-pages', 'submissions', 'comments', 'visits']) js = `${local(await read(`worker/${f}.js`)).replace(/^export /gm, '')}\n${js}`;
 await writeFile(new URL('server/index.js', out), js);
 await cp(new URL('../.openai/hosting.json', import.meta.url), new URL('.openai/hosting.json', out));
 await cp(new URL('../drizzle/', import.meta.url), new URL('.openai/drizzle/', out), { recursive: true });

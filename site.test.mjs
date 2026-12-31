@@ -12,7 +12,7 @@ test('text from the feed is escaped and only web links survive', () => {
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
-  assert.match(html, /<b>5<\/b><span class="vh"> likes on X/);
+  assert.match(html, /<b>5<\/b><svg.*?<\/svg><span class="vh"> likes on X/);
 });
 test('sorts by period or newest, and by kind', () => {
   const w = (id, kind, born, day, month) => ({ id, kind, born, score: { day, week: 0, month } });
@@ -143,4 +143,21 @@ test('a world page says what it needs, and prefers the note', async (t) => {
   const both = await get('/w/x-2');
   assert.ok(both.includes('Desktop only') && !both.includes('with WebGPU'));
   assert.ok(!(await get('/w/x-3')).includes('native code'));
+});
+
+test('visits are counted per world, only from our own pages and only for real worlds', async (t) => {
+  const { localDb } = await import('./scripts/local-db.mjs');
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, play: 'https://one.example.com' }, { ...world, id: 'x:2', kind: 'video' }));
+  const env = { DB: localDb() };
+  const post = (p, origin = 'https://a.test') => worker.fetch(new Request(`https://a.test${p}`, { method: 'POST', headers: { origin } }), env);
+  assert.equal((await post('/w/x-1/visit', 'https://evil.test')).status, 403);
+  assert.equal((await post('/w/nope/visit')).status, 404);
+  assert.deepEqual([await (await post('/w/x-1/visit')).json(), await (await post('/w/x-1/visit')).json()], [{ visits: 1 }, { visits: 2 }]);
+  const get = async (p, e = env) => (await worker.fetch(new Request(`https://a.test${p}`), e)).text();
+  const home = await get('/');
+  assert.equal(home.match(/class="sig seen"/g).length, 1);
+  assert.match(home, /<b>2<\/b><svg.*?<\/svg><span class="vh"> visits/);
+  assert.ok(/<\/svg>Video<\/i>/.test(home) && /<\/svg>World<\/i>/.test(home));
+  assert.match(await get('/w/x-1'), /id="enter"[^>]*target="_blank"/);
+  assert.ok(!(await get('/', {})).includes('class="sig seen"'));
 });

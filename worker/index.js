@@ -1,6 +1,7 @@
 import { visitor, readComments, lastName, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
 import { submitPage, claimPage, reviewPage } from './submit-pages.js';
+import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
 const CSS = '__CSS__';
@@ -40,8 +41,13 @@ export function sorted(worlds, { top, show }) {
 }
 const ICONS = {
   github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12', reddit: 'M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z', x: 'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z', hn: 'M0 24V0h24v24H0zM6.951 5.896l4.112 7.708v5.064h1.583v-4.972l4.148-7.799h-1.749l-2.457 4.875c-.372.745-.688 1.434-.688 1.434s-.297-.708-.651-1.434L8.831 5.896h-1.88z', three: 'M.38 0a.268.268 0 0 0-.256.332l2.894 11.716a.268.268 0 0 0 .01.04l2.89 11.708a.268.268 0 0 0 .447.128L23.802 7.15a.268.268 0 0 0-.112-.45l-5.784-1.667a.268.268 0 0 0-.123-.035L6.38 1.715a.268.268 0 0 0-.144-.04L.456.01A.268.268 0 0 0 .38 0zm.374.654L5.71 2.08 1.99 5.664zM6.61 2.34l4.864 1.4-3.65 3.515zm-.522.12l1.217 4.926-4.877-1.4zm6.28 1.538l4.878 1.404-3.662 3.53zm-.52.13l1.208 4.9-4.853-1.392zm6.3 1.534l4.947 1.424-3.715 3.574zm-.524.12l1.215 4.926-4.876-1.398zm-15.432.696l4.964 1.424-3.726 3.586zM8.047 8.15l4.877 1.4-3.66 3.527zm-.518.137l1.236 5.017-4.963-1.432zm6.274 1.535l4.965 1.425-3.73 3.586zm-.52.127l1.235 5.012-4.958-1.43zm-9.63 2.438l4.873 1.406-3.656 3.523zm5.854 1.687l4.863 1.403-3.648 3.51zm-.54.04l1.214 4.927-4.875-1.4zm-3.896 4.02l5.037 1.442-3.782 3.638z',
-  star: 'M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.900l-6.400 3.500 1.400-7.100-5.300-5 7.200-.9z', up: 'M12 2.500 21.500 13H15.500v8.500h-7V13H2.500z', heart: 'M12 21.300 3.300 12.600a5.600 5.600 0 0 1 0-8 5.700 5.700 0 0 1 8 0l.7.7.7-.7a5.700 5.700 0 0 1 8 0 5.600 5.600 0 0 1 0 8z',
+  star: 'M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.900l-6.400 3.500 1.400-7.100-5.300-5 7.200-.9z', up: 'M12 2.500 21.500 13H15.500v8.500h-7V13H2.500z', heart: 'M12 21.300 3.300 12.600a5.600 5.600 0 0 1 0-8 5.700 5.700 0 0 1 8 0l.7.7.7-.7a5.700 5.700 0 0 1 8 0 5.600 5.600 0 0 1 0 8z', play: 'M6 3.200v17.600a1 1 0 0 0 1.500.9l14.600-8.800a1 1 0 0 0 0-1.800L7.500 2.300A1 1 0 0 0 6 3.200z',
 };
+// Drawn as lines rather than filled shapes.
+const LINES = { globe: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19', eye: 'M1.500 12S5.300 5 12 5s10.500 7 10.500 7-3.800 7-10.500 7S1.500 12 1.500 12zM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z' };
+const kindOf = (w) => (w.kind === 'video' ? ['play', 'Video'] : ['globe', 'World']);
+const badge = (w, name = 'kind') => { const [i, word] = kindOf(w); return `<i class="${name}">${icon(i)}${word}</i>`; };
+const seen = (w, always) => (w.visits || always ? `<span class="sig seen"${w.visits ? '' : ' hidden'}><b>${(w.visits ?? 0).toLocaleString('en-US')}</b>${icon('eye')}<span class="vh"> visits</span></span>` : '');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
 const MARK = { GitHub: 'star', Reddit: 'up', 'Hacker News': 'up' };
@@ -51,17 +57,17 @@ function votes(w, top, linked) {
   for (const s of w.signals ?? []) { const at = by.get(s.source) ?? { n: 0, unit: s.unit.replace(' on X', ''), page: s.page }; at.n += (top === 'day' ? s.today : s[top]) ?? s.count; by.set(s.source, at); }
   return [...by].map(([name, { n, unit, page }]) => {
     const logo = LOGO[name] ? icon(LOGO[name]) : esc(name);
-    return `<span class="sig">${icon(MARK[name] ?? 'heart')}<b>${n.toLocaleString('en-US')}</b><span class="vh"> ${esc(unit)} on ${esc(name)}</span>${linked && web(page) ? `<a href="${esc(web(page))}" target="_blank" rel="noopener" aria-label="See it on ${esc(name)}">${logo}</a>` : logo}</span>`;
+    return `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon(MARK[name] ?? 'heart')}<span class="vh"> ${esc(unit)} on ${esc(name)}</span>${linked && web(page) ? `<a href="${esc(web(page))}" target="_blank" rel="noopener" aria-label="See it on ${esc(name)}">${logo}</a>` : logo}</span>`;
   }).join('');
 }
 // A submitted world in the shape the pages use for worlds from the feed.
-const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id });
+const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, visits: s.visits, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id });
 const count = (n) => `<b>${n}</b> ${n === 1 ? 'vote' : 'votes'}`;
 
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = w.pic;
-  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
+  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}${badge(w)}</span>`;
 };
 const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
 // The feed opens every link on each run and marks the ones that fail. They keep their place.
@@ -73,7 +79,7 @@ const posted = (w) => `<time datetime="${esc(w.born)}">${when(Date.parse(w.born)
 function tile(d, i, { big } = {}) {
   const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest';
   return `<li class="video"><a href="${href}">${thumb(d, i)}</a>${latest ? '' : `<span class="rank">${i + 1}</span>`}
-<div><h3><a href="${href}">${esc(w.title)}</a></h3>${w.by || latest || w.kind === 'video' ? `<p class="credit">${[w.kind === 'video' ? 'Video' : '', w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="votes">${votes(w, d.view.top)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
+<div><h3><a href="${href}">${esc(w.title)}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="votes">${votes(w, d.view.top)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
 export const head = ({ title, about, image }) => `<!doctype html>
@@ -83,7 +89,7 @@ export const head = ({ title, about, image }) => `<!doctype html>
 ${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23061a3d'/%3E%3Cpath d='M5 15h22l-6 9-5 4-5-4z' fill='%239cc4ff'/%3E%3Cpath d='M8 15a8 8 0 0 1 16 0z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<style>${CSS}</style></head><body><svg style="display:none">${Object.entries(ICONS).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}"/></symbol>`).join('')}</svg>`;
+<style>${CSS}</style></head><body><svg style="display:none">${Object.entries(ICONS).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}"/></symbol>`).join('')}${Object.entries(LINES).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2"/></symbol>`).join('')}</svg>`;
 
 const REFUSED = {
   name: 'Add a name of up to 40 characters, then post again.',
@@ -116,14 +122,14 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
 <header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a></nav>
-<div class="tell"><div><p class="spot-no">${w.sent ? `Submitted ${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${w.title.length > 60 ? ' class="long"' : ''}>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
-<div class="go">${w.sent ? `<p class="tally" id="vote">${count(w.votes)}</p>` : `<p class="tally">${votes(w, 'latest', true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
+<div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${w.title.length > 60 ? ' class="long"' : ''}>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
+<div class="go">${w.sent ? `<p class="tally" id="vote"><span>${count(w.votes)}</span>${seen(w, true)}</p>` : `<p class="tally">${votes(w, 'latest', true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
-${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main><script>${PORTALS}</script></body></html>`;
+${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
-const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(w.title)}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="votes">${count(w.votes)}</p></div></li>`; };
+const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(w.title)}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="votes"><span>${count(w.votes)}</span>${seen(w)}</p></div></li>`; };
 // Newest approved submissions. Voting happens on each world's own page.
 const fresh = (rows) => { const d = { worlds: rows.map(sentIn) }; return `<section class="fresh" id="new"><div class="lead"><div><h2>Just submitted</h2><p>${rows.length ? 'Sent in by people who made or found them. Step in and vote for the ones you love.' : 'Made a world, or found a great one? Send it in, and people can vote for it here.'}</p></div><a class="btn" href="/submit">Submit a world</a></div>
 ${rows.length ? `<ol class="grid">${d.worlds.map((_, i) => sentTile(d, i)).join('\n')}</ol>` : ''}</section>`; };
@@ -132,7 +138,7 @@ export function page(worlds, view, { origin, sent = [] }) {
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
   const title = latest ? `Latest${kind}` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
   const pictured = d.worlds.map((_, i) => i).filter((i) => d.worlds[i].pic);
-  const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${word}</a>`).join('')}</nav>`;
+  const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${k === 'world' || k === 'video' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
   return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${d.worlds[pictured[0]].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><a id="surprise" href="#worlds">Surprise me</a></nav>
@@ -223,6 +229,16 @@ async function chatPost(request, env, { origin }, path, world, doomed) {
   const refused = doomed ? (await removeComment(env.DB, doomed, user), '') : await addComment(env.DB, world, user, await request.formData());
   return go(`${path}${refused ? `?refused=${refused}` : ''}#comments`);
 }
+// Counts someone opening a world's page, once we know the world exists.
+async function visit(request, env, { origin }, path, world) {
+  if (request.method !== 'POST') return go(path);
+  const bad = badPost(request, origin); if (bad) return bad;
+  if (!env.DB) return new Response('Not counted', { status: 503 });
+  try { return Response.json({ visits: await addVisit(env.DB, world) }, { headers: PRIVATE }); }
+  catch (e) { console.error('visit', String(e)); return new Response('Not counted', { status: 503 }); }
+}
+const withVisits = (list, visits) => list.map((w) => ({ ...w, visits: visits.get(w.id) ?? 0 }));
+const sentVisits = (rows, visits) => rows.map((s) => ({ ...s, visits: visits.get(`site:${s.id}`) ?? 0 }));
 async function talkOf(request, env, world, searchParams) {
   const user = visitor(request);
   const [comments, name, owner] = await Promise.all([readComments(env.DB, world), lastName(env.DB, user), isReviewer(env.DB, user)]);
@@ -239,9 +255,10 @@ async function submitted(request, env, at, id, rest) {
     await vote(env.DB, id, user, (await request.formData()).get('on') === '1');
     return go(path);
   }
+  if (rest === '/visit') return visit(request, env, at, path, `site:${id}`);
   if (rest) return chatPost(request, env, at, path, `site:${id}`, rest.match(new RegExp(`^/comments/(${ID})/delete$`))?.[1]);
   const all = await listSubmissions(env.DB, 'approved', { recent: true, limit: 24 });
-  const rows = all.some((x) => x.id === id) ? all : [s];
+  const rows = sentVisits(all.some((x) => x.id === id) ? all : [s], await visitsOf(env.DB));
   const chat = await talkOf(request, env, `site:${id}`, at.searchParams);
   return show(worldPage({ worlds: rows.map(sentIn), view: pick(new URLSearchParams()) }, rows.findIndex((x) => x.id === id), { origin: at.origin, hasVoted: await voted(env.DB, id, chat.user), ...chat }));
 }
@@ -251,7 +268,7 @@ export default {
     if (pathname === '/submissions.json') return submissionsFeed(request, env);
     if (pathname === '/submit') return submit(request, env, at);
     if (/^\/review(\/|$)/.test(pathname)) return review(request, env, at);
-    const sent = pathname.match(new RegExp(`^/(pic/)?new/(${ID})(/vote|/comments(?:/${ID}/delete)?)?$`));
+    const sent = pathname.match(new RegExp(`^/(pic/)?new/(${ID})(/vote|/visit|/comments(?:/${ID}/delete)?)?$`));
     if (sent?.[1]) {
       const s = await oneSubmission(env.DB, sent[2]);
       if (s?.status === 'approved') return relay(s.image);
@@ -263,10 +280,11 @@ export default {
     // Addresses from before everything was in one list.
     const old = pathname.match(/^\/\d{4}-\d{2}-\d{2}(\/[a-z0-9-]{1,160})?$/);
     if (old) return go(old[1] ? `/w${old[1]}` : '/');
-    const place = pathname.match(new RegExp(`^/w/([a-z0-9-]{1,160})(/comments(?:/(${ID})/delete)?)?$`));
+    const place = pathname.match(new RegExp(`^/w/([a-z0-9-]{1,160})(/visit|/comments(?:/(${ID})/delete)?)?$`));
     if (place) {
-      const [, name, chat, doomed] = place, worlds = await load(), w = worlds.find((x) => slug(x.id) === name);
+      const [, name, chat, doomed] = place, worlds = chat ? await load() : withVisits(...await Promise.all([load(), visitsOf(env.DB)])), w = worlds.find((x) => slug(x.id) === name);
       if (!w) return missing();
+      if (chat === '/visit') return visit(request, env, at, w.path, w.id);
       if (chat) return chatPost(request, env, at, w.path, w.id, doomed);
       // The list they came from, or the first one this is in.
       const asked = pick(searchParams), has = (v) => sorted(worlds, v).includes(w);
@@ -274,7 +292,7 @@ export default {
       return show(worldPage({ worlds: list, view }, list.indexOf(w), { origin, ...await talkOf(request, env, w.id, searchParams) }));
     }
     if (pathname !== '/') return missing();
-    const [worlds, fresh] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 })]);
-    return new Response(page(worlds, pick(searchParams), { origin, sent: fresh }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
+    const [worlds, fresh, visits] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB)]);
+    return new Response(page(withVisits(worlds, visits), pick(searchParams), { origin, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
   },
 };
