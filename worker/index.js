@@ -61,8 +61,8 @@ const badge = (w, name = 'kind') => { const [i, word] = kindOf(w); return `<i cl
 const seen = (w, always) => (w.visits || always ? `<span class="sig seen"${w.visits ? '' : ' hidden'}><b>${(w.visits ?? 0).toLocaleString('en-US')}</b>${icon('eye')}<span class="vh"> visits</span></span>` : '');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
-// The bottom of every page. The Contact us button shows once there is an address to write to.
-const CONTACT = '';
+// The bottom of every page.
+const CONTACT = 'theandrewsiah@gmail.com';
 const FOOT = `<footer class="foot"><p>Follow us <a href="https://x.com/iris_y_meng" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@iris_y_meng<span class="vh"> on X</span></a> <a href="https://x.com/theandrewsiah" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@theandrewsiah<span class="vh"> on X</span></a></p>${CONTACT ? `<a class="btn ghost" href="mailto:${CONTACT}">Contact us</a>` : ''}</footer>`;
 // The one number people see: its points, with a star. Lists are sorted by it, so the order always makes sense.
 const stars = (n) => `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon('star')}<span class="vh"> ${n === 1 ? 'point' : 'points'}</span></span>`;
