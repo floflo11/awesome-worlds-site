@@ -1,14 +1,14 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, sorted, page, slug, short, found, player } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug, short, found, player, topToday } from './dist/server/index.js';
 
-const world = { id: 'x:1', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
+const world = { id: 'x:1', picture: 'img/x-1.jpg', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
 const feed = (...worlds) => Response.json({ worlds });
 let clock = Date.now(); // each test starts after the last one's copy of the feed is out of date
 beforeEach((t) => { clock += 36e5; t.mock.method(Date, 'now', () => clock); });
 
 test('text from the feed is escaped and only web links survive', () => {
-  const html = page([{ ...world, path: '/w/x-1' }], { top: 'day', show: 'all' }, { origin: '' });
+  const html = page([{ ...world, path: '/w/x-1', pic: '/pic/w/x-1' }], { top: 'day', show: 'all' }, { origin: '' });
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
@@ -85,19 +85,46 @@ test('the daily email goes once a day to people on the list, and to nobody witho
   for (let n = 10; n < 130; n++) await add(n, 'on');
   assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'sent to 90'); assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'nobody left today');
 });
-test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
+test('Today stays first when Hot now has its own points', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ at: new Date(clock - 12 * 6e4).toISOString(), worlds: [w('x:1', 'Big all day', 900, 3), w('x:2', 'Rising fast', 40, 31), w('x:3', 'Quiet', 7, 0)] }));
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ at: new Date(clock - 12 * 6e4).toISOString(), worlds: [w('x:1', 'Big all day', 900, 3), w('x:2', 'Rising fast', 40, 31), w('x:3', 'Quiet', 7, 0), ...Array.from({ length: 8 }, (_, i) => w('x:' + (i + 4), 'Daily ' + i, 1, 0))] }));
   const text = async (p) => { clock += 36e5; return (await worker.fetch(new Request(`https://a.test${p}`))).text(); };
   const today = await text('/'); assert.ok(!today.includes('Hot now') && today.indexOf('Big all day') < today.indexOf('Rising fast') && today.includes('12 minutes ago'));
   assert.ok((await text('/?top=hot')).includes('Today’s top'));
   hot = true;
-  const now = await text('/'), list = now.slice(now.indexOf('<main'));
-  assert.ok(now.includes('Explore what’s hot now') && list.indexOf('Rising fast') < list.indexOf('Big all day') && !list.includes('Quiet') && list.includes('<b>31</b>') && now.includes('href="/?top=day#worlds"'));
+  const home = await text('/');
+  assert.ok(home.includes('Explore today’s top 10') && home.includes('<h2>Today’s top 10'));
+  assert.ok(home.includes('href="/#worlds" aria-current="true">Today') && home.includes('href="/?top=hot#worlds">Hot now'));
+  const ten = home.split('<ol class="grid top">')[1].split('</ol>')[0];
+  assert.equal(ten.split('<li').length - 1, 10);
+  assert.ok(ten.indexOf('Big all day') < ten.indexOf('Rising fast') && ten.includes('Quiet'));
+  assert.ok((await text('/?top=unknown')).includes('Explore today’s top 10'));
+  const now = await text('/?top=hot'), list = now.slice(now.indexOf('<main'));
+  assert.ok(now.includes('Explore what’s hot now') && list.indexOf('Rising fast') < list.indexOf('Big all day') && !list.includes('Quiet') && list.includes('<b>31</b>') && now.includes('href="/#worlds">Today'));
   assert.ok((await text('/?top=day')).includes('Quiet'));
-  assert.match(await text('/w/x-2'), /Number 1 right now[\s\S]*in the last 3 hours/);
+  assert.match(await text('/w/x-2'), /Number 2 today/);
+  assert.match(await text('/w/x-2?top=hot'), /Number 1 right now[\s\S]*in the last 3 hours/);
   assert.match(await text('/w/x-3'), /Number 3 today/);
+});
+test('only projects with their own cover can take a featured spot or a rank', async (t) => {
+  const cards = [
+    { ...world, id: 'x:none', picture: null, title: 'Missing cover' },
+    { ...world, id: 'threejs:99298', title: 'Forum logo', picture: 'img/threejs-99298.jpg', pictureFrom: 'share card' },
+    ...Array.from({ length: 11 }, (_, i) => ({ ...world, id: 'x:' + i, title: 'Covered ' + i, picture: 'img/' + i + '.jpg' })),
+  ];
+  t.mock.method(globalThis, 'fetch', async () => feed(...cards));
+  const read = async (p) => (await worker.fetch(new Request('https://a.test' + p))).text();
+  for (const path of ['/', '/?top=week', '/?top=latest']) {
+    const html = await read(path);
+    assert.ok(!html.includes('Missing cover') && !html.includes('Forum logo'));
+    assert.ok(html.split('<ol class="grid top">')[1].split('</ol>')[0].includes('Covered 9'));
+  }
+  assert.equal((await topToday()).length, 11);
+  assert.ok((await read('/w/x-0')).includes('Number 1 today'));
+  const bare = await read('/w/x-none');
+  assert.ok(bare.includes('Missing cover') && !bare.includes('Number 1 today'));
+  assert.ok((await read('/?q=Missing')).includes('Missing cover'));
 });
 test('serves the feed, the bundled copy if GitHub is down, and sends old addresses on', async (t) => {
   let up = false;
@@ -349,4 +376,26 @@ test('on Cloudflare, anyone can look, people sign in by email to comment, and on
   for (const to of ['//evil.test', 'https://evil.test', '/\\evil.test']) assert.equal((await hit(`/signin?return_to=${encodeURIComponent(to)}`, { e: { ...env, AUTH_SECRET: '' } })).headers.get('location'), '/');
   assert.ok((await (await hit('/w/x-1', { e: { ...env, AUTH_SECRET: '' } })).text()).includes('Commenting opens soon'));
   assert.equal((await hit('/submit', { form: {}, e: { ...env, LIMIT: { limit: async () => ({ success: false }) } } })).status, 429);
+});
+
+test('the shared page header points at the planet icon', async () => {
+  const html = page([], { top: 'day', show: 'all' }, { origin: '' });
+  const href = html.match(/<link rel="icon"[^>]+href="([^"]+)"/)[1];
+  assert.match(decodeURIComponent(href), /<ellipse/);
+});
+
+test('unpictured submissions keep direct links without crowding out covered recommendations', async (t) => {
+  const { localDb } = await import('./scripts/local-db.mjs');
+  const DB = localDb();
+  t.mock.method(globalThis, 'fetch', async () => feed(world));
+  const read = async (p) => (await worker.fetch(new Request('https://a.test' + p), { DB })).text();
+  const id = (i) => '12345678-abcd-4321-9876-00000000000' + i;
+  for (let i = 0; i < 8; i++) {
+    await DB.prepare("INSERT INTO submissions (id,url,title,by,blurb,post,image,status,created_at) VALUES (?,?,?,'','','',?,'approved',?)")
+      .bind(id(i), 'https://maker.example/' + i, i ? 'Waiting for art ' + i : 'A real cover', i ? '' : 'https://maker.example/image.jpg', Date.now() - 10 + i).run();
+  }
+  const home = await read('/');
+  assert.ok(home.includes('A real cover') && !home.includes('Waiting for art'));
+  assert.ok(!(await read('/new/' + id(0))).includes('Waiting for art'));
+  assert.ok((await read('/new/' + id(7))).includes('Waiting for art 7'));
 });

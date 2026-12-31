@@ -1,7 +1,7 @@
 import { visitor, readComments, threads, handleOf, takeHandle, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
 import { submitPage, missedBox, claimPage, reviewPage, signInPage, openPage, handlePage, newsBox, newsletterPage } from './submit-pages.js';
-import { visitsOf, addVisit, ARRIVE } from './visits.js';
+import { visitsOf, addVisit, ARRIVE, TRAFFIC, trafficOf, recordTraffic } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
 const CSS = '__CSS__';
@@ -17,6 +17,8 @@ export const tidy = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0
 // The feed carries links written by strangers, so only web addresses get through.
 export const web = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// Older feeds and the bundled fallback used the same forum logo for these share cards.
+const cover = (w) => w.picture?.trim() && !(w.pictureFrom === 'share card' && /^threejs:(99645|99298|98274|98650|99847)$/.test(w.id));
 let kept = null; // { at, worlds }, kept for five minutes, and longer if GitHub doesn't answer
 async function load() {
   if (kept && Date.now() - kept.at < FRESH_MS) return kept.worlds;
@@ -27,19 +29,19 @@ async function load() {
     ({ worlds: list, at: stamp } = await r.json());
     if (!Array.isArray(list) || !(list = list.filter((w) => w.kind !== 'all' && Object.hasOwn(KINDS, w.kind))).length) throw new Error('unexpected feed'); // a kind this site doesn't know yet stays out
   } catch (e) { console.error('feed', String(e)); list = kept?.raw ?? FALLBACK.worlds; stamp = kept?.stamp ?? FALLBACK.at; }
-  kept = { at: Date.now(), raw: list, stamp, hot: list.some((w) => MIXED.includes(w.kind) && w.score?.hot > 0), ideas: list.some((w) => w.kind === 'idea'), worlds: list.map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: w.picture ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
+  kept = { at: Date.now(), raw: list, stamp, hot: list.some((w) => MIXED.includes(w.kind) && w.score?.hot > 0 && cover(w)), ideas: list.some((w) => w.kind === 'idea'), worlds: list.map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: cover(w) ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
   return kept.worlds;
 }
 // What the visitor picked: a period or the newest first, and worlds, videos or both.
-const TOPS = { hot: 'Hot now', day: 'Today', week: 'Week', month: 'Month', latest: 'Latest' };
+const TOPS = { day: 'Today', hot: 'Hot now', week: 'Week', month: 'Month', latest: 'Latest' };
 // The third kind: real things people built, shown working in a video. Change its name here, in the plural and the singular.
 const IDEAS = ['Ideas', 'Idea'];
 const KINDS = { all: 'Everything', world: 'Worlds', video: 'Videos', idea: IDEAS[0] };
 const MIXED = ['world', 'video']; // what the list shows until someone picks a kind. Ideas can have far more likes, so they'd fill it.
 const shown = (ideas, all = KINDS.all) => ({ all: ideas ? all : KINDS.all, world: KINDS.world, video: KINDS.video, ...(ideas && { idea: KINDS.idea }) });
-// Hot now comes first, unless the feed has nothing gaining points at the moment.
-const pick = (q, { hot = false, ideas = false } = {}) => ({ first: hot ? 'hot' : 'day', top: Object.hasOwn(TOPS, q.get('top')) && (hot || q.get('top') !== 'hot') ? q.get('top') : hot ? 'hot' : 'day', show: Object.hasOwn(shown(ideas), q.get('show')) ? q.get('show') : 'all' });
-const query = ({ top, show, first = 'day' }) => { const q = new URLSearchParams(); if (show !== 'all') q.set('show', show); if (top !== first) q.set('top', top); return q.size ? `?${q}` : ''; };
+// The homepage is always today's list. Offer Hot now only when it has results.
+const pick = (q, { hot = false, ideas = false } = {}) => ({ hot, top: Object.hasOwn(TOPS, q.get('top')) && (hot || q.get('top') !== 'hot') ? q.get('top') : 'day', show: Object.hasOwn(shown(ideas), q.get('show')) ? q.get('show') : 'all' });
+const query = ({ top, show }) => { const q = new URLSearchParams(); if (show !== 'all') q.set('show', show); if (top !== 'day') q.set('top', top); return q.size ? `?${q}` : ''; };
 export function sorted(worlds, { top, show }) {
   const some = worlds.filter((w) => (show === 'all' ? MIXED.includes(w.kind) : w.kind === show));
   return top === 'latest' ? some.sort((a, b) => Date.parse(b.born) - Date.parse(a.born)) : some.filter((w) => w.score[top] > 0).sort((a, b) => b.score[top] - a.score[top] || (b.score.day ?? 0) - (a.score.day ?? 0));
@@ -68,7 +70,7 @@ const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></sv
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
 // The bottom of every page.
 const CONTACT = 'theandrewsiah@gmail.com';
-const FOOT = `<footer class="foot"><p>Follow us <a href="https://x.com/iris_y_meng" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@iris_y_meng<span class="vh"> on X</span></a> <a href="https://x.com/theandrewsiah" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@theandrewsiah<span class="vh"> on X</span></a></p>${CONTACT ? `<a class="btn ghost" href="mailto:${CONTACT}">Contact us</a>` : ''}</footer>`;
+const FOOT = `<footer class="foot"><p>Follow us <a href="https://x.com/iris_y_meng" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@iris_y_meng<span class="vh"> on X</span></a> <a href="https://x.com/theandrewsiah" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@theandrewsiah<span class="vh"> on X</span></a></p>${CONTACT ? `<a class="btn ghost" href="mailto:${CONTACT}">Contact us</a>` : ''}</footer>${TRAFFIC}`;
 // The one number people see: its points, with a star. Lists are sorted by it, so the order always makes sense.
 const stars = (n) => `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon('star')}<span class="vh"> ${n === 1 ? 'point' : 'points'}</span></span>`;
 const points = (w, top) => stars(w.sent ? w.votes : w.score?.[top] ?? w.score?.month ?? 0);
@@ -100,7 +102,7 @@ const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = w.pic;
   return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(short(w))}</span>`}${badge(w)}</span>`;
 };
-const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}</b></a>`;
+const floater = (d, i) => `<a class="float f${i + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}</b></a>`;
 // The feed opens every link on each run and marks the ones that fail. They keep their place.
 const BROKEN = '<span class="broken">Link broken</span>';
 // The maker's own words when the feed has them, or what its link test found.
@@ -113,12 +115,24 @@ function tile(d, i, { big } = {}) {
 <div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="points">${points(w, d.view.top)}${places(w)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
+const planet = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs><radialGradient id="sky" cx=".25" cy=".16" r=".88">
+    <stop stop-color="#e7fcff"/><stop offset=".38" stop-color="#6ad7ff"/><stop offset=".78" stop-color="#4284ff"/><stop offset="1" stop-color="#3342c2"/>
+  </radialGradient></defs>
+  <rect width="32" height="32" rx="8" fill="#061633"/>
+  <g transform="rotate(-27 16 16)">
+    <ellipse cx="16" cy="16.5" rx="15" ry="4.3" fill="none" stroke="#b2dbff" stroke-width="1.8"/>
+    <circle cx="16" cy="16.5" r="10" fill="url(#sky)"/>
+    <path d="M1 16.5a15 4.3 0 0 0 30 0" fill="none" stroke="white" stroke-width="2.2"/>
+  </g>
+  <path d="m24.5 1.8 1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1Z" fill="#ffedae"/>
+</svg>`);
 export const head = ({ title, about, image }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
 ${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ''}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23061a3d'/%3E%3Cpath d='M5 15h22l-6 9-5 4-5-4z' fill='%239cc4ff'/%3E%3Cpath d='M8 15a8 8 0 0 1 16 0z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${planet}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>${CSS}</style></head><body><svg style="display:none">${Object.entries(ICONS).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}"/></symbol>`).join('')}${Object.entries(LINES).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2"/></symbol>`).join('')}</svg>`;
 
@@ -198,17 +212,16 @@ ${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile
 }
 const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
 export function page(worlds, view, { origin, sent = [], me = '', stamp, missed, news, ideas }) {
-  const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
+  const d = { worlds: sorted(worlds.filter((w) => w.pic), view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
-  const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
+  const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.hot));
   const title = latest ? `Latest${kind}` : hot ? `Hot${kind} now` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
-  const pictured = d.worlds.map((_, i) => i).filter((i) => d.worlds[i].pic);
   const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${key === 'show' && k !== 'all' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
-  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${d.worlds[pictured[0]].pic}` : '' })}
+  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: ten ? `${origin}${d.worlds[0].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label>${me ? `<span class="me">${esc(me)}</span>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
 <div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : hot ? 'Explore what’s hot now' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
-${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
+${d.worlds.slice(0, 4).map((_, i) => floater(d, i)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(shown(ideas, 'Featured'), 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
@@ -301,7 +314,7 @@ async function review(request, env, { origin, pathname, searchParams }) {
   }
   if (pathname !== '/review') return missing();
   if (!reviewer) return code ? show(claimPage(code)) : missing();
-  return show(reviewPage(...await Promise.all([listSubmissions(env.DB, 'waiting'), listSubmissions(env.DB, 'approved')])));
+  return show(reviewPage(...await Promise.all([listSubmissions(env.DB, 'waiting'), listSubmissions(env.DB, 'approved'), trafficOf(env.DB)])));
 }
 // The reviewer keeps their powers while signed in with their email too.
 const owns = async (env, user) => env.OWNER === true || isReviewer(env.DB, user);
@@ -348,15 +361,19 @@ async function submitted(request, env, at, id, rest) {
   if (rest === '/visit') return visit(request, env, at, path, `site:${id}`);
   if (rest) return chatPost(request, env, at, path, `site:${id}`, rest.match(new RegExp(`^/comments/(${ID})/delete$`))?.[1]);
   const all = await listSubmissions(env.DB, 'approved', { recent: true, limit: 24 });
-  const rows = sentVisits(all.some((x) => x.id === id) ? all : [s], await visitsOf(env.DB));
+  const rows = sentVisits(all.some((x) => x.id === id) ? all.filter((x) => x.image || x.id === id) : [s], await visitsOf(env.DB));
   const chat = await talkOf(request, env, `site:${id}`, at.searchParams);
   return show(worldPage({ worlds: rows.map(sentIn), view: pick(new URLSearchParams()) }, rows.findIndex((x) => x.id === id), { origin: at.origin, hasVoted: await voted(env.DB, id, chat.user), ...chat }));
 }
 // What the daily email is made from.
-export const topToday = async () => sorted(await load(), { top: 'day', show: 'all' }).filter((w) => !w.broken);
+export const topToday = async () => sorted(await load(), { top: 'day', show: 'all' }).filter((w) => w.pic && !w.broken);
 export default {
   async fetch(request, env = {}) {
     const at = new URL(request.url), { pathname, origin, searchParams } = at;
+    if (pathname === '/traffic/visit') {
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
+      return badPost(request, origin) ?? recordTraffic(env.DB, searchParams.get('event'));
+    }
     if (pathname === '/submissions.json') return submissionsFeed(request, env);
     if (pathname === '/signin') return env.SIGN_IN ? show(signInPage(at.searchParams)) : go(`/signin-with-chatgpt${at.search}`);
     if (pathname === '/signin/open' && env.SIGN_IN) return show(openPage(at.searchParams));
@@ -383,8 +400,9 @@ export default {
       if (chat === '/visit') return visit(request, env, at, w.path, w.id);
       if (chat) return chatPost(request, env, at, w.path, w.id, doomed);
       // The list they came from, or the first one this is in.
-      const asked = pick(searchParams, kept), has = (v) => sorted(worlds, v).includes(w);
-      const view = [asked, ...[asked.top, ...Object.keys(TOPS).filter((k) => k !== 'hot' || kept.hot)].map((top) => ({ ...asked, top, show: w.kind === 'idea' ? 'idea' : 'all' }))].find(has), list = sorted(worlds, view);
+      const featured = w.pic ? worlds.filter((x) => x.pic) : [w];
+      const asked = pick(searchParams, kept), has = (v) => (w.pic || v.top === 'latest') && sorted(featured, v).includes(w);
+      const view = [asked, ...[asked.top, ...Object.keys(TOPS).filter((k) => k !== 'hot' || kept.hot)].map((top) => ({ ...asked, top, show: w.kind === 'idea' ? 'idea' : 'all' }))].find(has), list = sorted(featured, view);
       return show(worldPage({ worlds: list, view }, list.indexOf(w), { origin, ...await talkOf(request, env, w.id, searchParams) }));
     }
     if (pathname !== '/') return missing();
@@ -393,7 +411,7 @@ export default {
       const [all, rows, seenBy] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { limit: 200 }), visitsOf(env.DB)]);
       return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams, kept).show, { ideas: kept.ideas, sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
-    const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
+    const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, covered: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
     return new Response(page(withVisits(worlds, visits), pick(searchParams, kept), { ideas: kept.ideas, news: env.SIGN_IN === 'email', origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };

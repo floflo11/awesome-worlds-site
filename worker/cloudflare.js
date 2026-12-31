@@ -55,7 +55,7 @@ async function answer(request, env, ctx) {
   // One address for everyone. The feed can keep reading submissions from either.
   if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json') return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
   const guarded = closed || /^\/review(\/|$)/.test(pathname);
-  if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${/\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
+  if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${pathname === '/traffic/visit' ? ' traffic' : /\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
   let user = null, fresh = null, owner = false; const on = canSignIn(env);
   if (guarded) {
     const who = await readPass(request.headers.get('cf-access-jwt-assertion'), { from: [env.ACCESS_TEAM], aud: env.ACCESS_AUD, keys: `${env.ACCESS_TEAM}/cdn-cgi/access/certs` });

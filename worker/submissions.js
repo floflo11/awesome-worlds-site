@@ -41,10 +41,10 @@ export async function addSubmission(db, form, from = '') {
   await db.prepare("INSERT INTO submissions (id, url, title, by, blurb, post, image, status, created_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting', ?, ?)").bind(crypto.randomUUID(), url, title, by, blurb, post, image, now, from).run();
   return '';
 }
-export async function listSubmissions(db, status, { recent = false, limit = 100 } = {}) {
+export async function listSubmissions(db, status, { recent = false, covered = false, limit = 100 } = {}) {
   if (!db) return [];
   try {
-    return (await db.prepare(`SELECT ${COLUMNS} FROM submissions s WHERE s.status = ? AND s.created_at > ? ORDER BY s.created_at DESC LIMIT ?`).bind(status, recent ? Date.now() - MONTH_MS : 0, limit).all()).results;
+    return (await db.prepare(`SELECT ${COLUMNS} FROM submissions s WHERE s.status = ? AND s.created_at > ?${covered ? " AND s.image <> ''" : ''} ORDER BY s.created_at DESC LIMIT ?`).bind(status, recent ? Date.now() - MONTH_MS : 0, limit).all()).results;
   } catch (e) { console.error('submissions', String(e)); return []; }
 }
 export const oneSubmission = (db, id) => (db ? db.prepare(`SELECT ${COLUMNS} FROM submissions s WHERE s.id = ?`).bind(id).first().catch(() => null) : null);

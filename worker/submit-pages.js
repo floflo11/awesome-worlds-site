@@ -1,6 +1,7 @@
 // The submit form and the reviewer's page.
 import { esc, head, when } from './index.js';
 import { nameless } from './submissions.js';
+import { TRAFFIC } from './visits.js';
 const WHY = {
   url: 'Add the full link to your world, starting with https://.',
   title: 'Add a name of up to 80 characters.',
@@ -25,7 +26,7 @@ ${field('post', 'Link to a post about it', 'type="url" maxlength="500" placehold
 ${field('image', 'Link to a thumbnail', 'type="url" maxlength="500" placeholder="https://"', 'Optional. Without one, we use your site\'s share picture')}
 <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="btn">Submit this world</button></form>`;
-  return `${head({ title: 'Submit a world, Awesome Worlds', about: 'Send us a 3D world people can open in a browser.' })}<header class="plain">${bar}</header><main class="send">${body}</main></body></html>`;
+  return `${head({ title: 'Submit a world, Awesome Worlds', about: 'Send us a 3D world people can open in a browser.' })}<header class="plain">${bar}</header><main class="send">${body}</main>${TRAFFIC}</body></html>`;
 }
 // One link, nothing else. It joins the same review queue.
 const HAVE = { url: 'That doesn\'t look like a full link. It needs to start with https://.', twice: 'Someone already sent us that one. It\'s waiting for review, or already on the site.', busy: WHY.busy, down: 'Your link couldn\'t be saved. Try again in a few minutes.' };
@@ -35,12 +36,19 @@ export function claimPage(code) {
   return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send"><div><h1>Become the reviewer</h1><p>You'll approve or decline submitted worlds, and you can delete any comment. This works for one person only.</p></div>
 <form method="post" action="/review/claim"><input type="hidden" name="code" value="${esc(code)}"><button class="btn">Make me the reviewer</button></form></main></body></html>`;
 }
-export function reviewPage(waiting, approved) {
+function trafficReport(rows) {
+  if (!rows) return '<p>Site traffic is temporarily unavailable.</p>';
+  return `<section class="traffic"><table><caption>Site traffic</caption>
+<thead><tr><th scope="col">Metric</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">30 days</th></tr></thead>
+<tbody>${rows.map(([label, ...counts]) => `<tr><th scope="row">${label}</th>${counts.map(n => `<td>${n.toLocaleString('en-US')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<p>Pacific time, including today. Visits are estimates based on a 30-minute gap between pageviews. Sources show where visits began. Outbound clicks count links to worlds and videos from their detail pages.</p></section>`;
+}
+export function reviewPage(waiting, approved, traffic) {
   const act = (s, what, word, style) => `<form method="post" action="/review/${esc(s.id)}/${what}">${what === 'approve' && !s.title ? '<label>Name<small>Leave empty to use the site\'s own</small><input name="title" maxlength="80"></label>' : ''}<button class="${style}">${word}</button></form>`;
   const row = (s) => `<li>${s.image ? `<img src="/pic/new/${esc(s.id)}" alt="" loading="lazy">` : '<span class="blank">No picture sent</span>'}<div><h3>${esc(s.title || nameless(s.url))}</h3><p class="credit">${s.by ? `Made by ${esc(s.by)}, ` : ''}${s.handle ? `sent in by ${esc(s.handle)}, ` : ''}${when(s.created_at)}</p>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
 <p class="links"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>${s.post ? `<a href="${esc(s.post)}" target="_blank" rel="noopener noreferrer">Their post</a>` : ''}</p>
 <div class="acts">${s.status === 'waiting' ? act(s, 'approve', 'Approve', 'btn') + act(s, 'decline', 'Decline', 'quiet') : `<p class="credit">${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}</p>${act(s, 'decline', 'Take down', 'quiet')}`}</div></div></li>`;
-  return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="review"><h1>Waiting for you${waiting.length ? ` <span>${waiting.length}</span>` : ''}</h1>
+  return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="review">${trafficReport(traffic)}<h1>Waiting for you${waiting.length ? ` <span>${waiting.length}</span>` : ''}</h1>
 ${waiting.length ? `<ol>${waiting.map(row).join('')}</ol>` : '<p>Nothing is waiting. New worlds show up here when someone submits one.</p>'}
 ${approved.length ? `<h2>On the site</h2><ol>${approved.map(row).join('')}</ol>` : ''}</main></body></html>`;
 }
