@@ -159,6 +159,18 @@ const KNOCK = `<script>addEventListener('securitypolicyviolation',()=>{window.ba
 const voteButton = (w, path, user, on, signIns) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
   : signIns === 'off' ? '' : `<a class="btn ghost" target="_top" href="${signIn(path)}">Sign in to vote</a>`);
+// What the feed knows about how a world was made, closed until someone opens it. Anything it doesn't know is left out.
+const CAN = { gamepad: 'Gamepad', multiplayer: 'Multiplayer', mobile: 'Works on phones', offline: 'Works offline', login: 'No login' };
+function facts(w) {
+  const x = w.details ?? {}, list = (v) => (Array.isArray(v) ? v : [v]).map((t) => (typeof t === 'string' ? t.trim() : '')).filter(Boolean), many = (v) => esc(list(v).join(', '));
+  const runs = web(w.play) && new URL(w.play).hostname.replace(/^www\./, ''), born = Date.parse(w.born);
+  const rows = [['Built with', many(x.stack ?? w.tech)], ['License', many(x.license)], ['Made by', esc(w.by ?? '')], ['Launched', born ? `<time datetime="${esc(w.born)}">${new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' }).format(born)}</time>` : ''],
+    ['Runs at', runs ? esc(runs) : ''], ['Best on', many(x.devices).replace(/^./, (c) => c.toUpperCase())], ['Session', many(x.session)]].filter(([, v]) => v);
+  const can = Object.entries(CAN).filter(([k]) => typeof x[k] === 'boolean').map(([k, word]) => [word, k === 'login' ? !x[k] : x[k]]);
+  const talked = (w.signals ?? []).filter((s) => web(s.page) && s.count > 0).map((s) => `<li>${LOGO[s.source] ? icon(LOGO[s.source]) : ''}<span><a href="${esc(web(s.page))}" target="_blank" rel="noopener">${esc(s.source)}</a>: ${s.count.toLocaleString('en-US')} ${esc(String(s.unit ?? 'points').replace(/ on .*/, '')).replace(/s$/, s.count === 1 ? '' : 's')}${s.views > 0 ? ` and ${s.views.toLocaleString('en-US')} views` : ''}</span></li>`);
+  if (!rows.length && !can.length && !talked.length) return '';
+  return `<details class="facts"><summary>Details</summary><div>${rows.length ? `<section><h3>How it was built</h3><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>` : ''}${can.length ? `<section><h3>What it supports</h3><dl>${can.map(([k, yes]) => `<div${yes ? '' : ' class="no"'}><dt>${k}</dt><dd>${yes ? 'Yes' : 'No'}</dd></div>`).join('')}</dl></section>` : ''}${talked.length ? `<section><h3>Where people talked about it</h3><ul>${talked.join('')}</ul></section>` : ''}</div></details>`;
+}
 const RANKED = { hot: 'in Hot', day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last month' };
 export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   const w = d.worlds[i], src = w.pic, path = w.path, play = esc(web(w.play)), name = /(…|\.\.\.)$/.test(w.title) ? short(w) : w.title;
@@ -171,7 +183,7 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
 <div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${d.view.top === 'hot' ? `posted ${ago(Date.parse(w.born))}` : RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `<a class="btn" id="enter" href="${play}" target="_blank" rel="noopener">Enter this world</a><p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
-${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${FOOT}${ARRIVE}<script>${PORTALS}</script></body></html>`;
+${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}${w.sent ? '' : facts(w)}</main>${FOOT}${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
 const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="points">${points(w)}${seen(w)}</p></div></li>`; };
