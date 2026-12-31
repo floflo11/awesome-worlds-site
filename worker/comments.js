@@ -1,11 +1,10 @@
 // Comments on a world. Sites signs people in with ChatGPT and passes who they are in these headers.
 // The database keeps the name a person typed and their Site-only id, never their email.
+import { tidy } from './index.js';
 const MAX = 1000, NAME = 40, BURST = 5, WINDOW_MS = 10 * 60 * 1000;
-export function visitor(request, env) {
+export function visitor(request) {
   const id = request.headers.get('oai-authenticated-user-id');
-  if (!id) return null;
-  const email = request.headers.get('oai-authenticated-user-email')?.toLowerCase();
-  return { id, owner: Boolean(env.OWNER_EMAIL && email === env.OWNER_EMAIL.toLowerCase()) };
+  return id ? { id } : null;
 }
 export async function readComments(db, world) {
   if (!db) return null;
@@ -16,8 +15,7 @@ export async function readComments(db, world) {
 export const lastName = async (db, user) => (db && user ? (await db.prepare('SELECT name FROM comments WHERE user_id = ? ORDER BY created_at DESC LIMIT 1').bind(user.id).first().catch(() => null))?.name ?? '' : '');
 // Returns the reason a comment was refused, or nothing once it is saved.
 export async function addComment(db, world, user, form) {
-  const tidy = (k) => String(form.get(k) ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim();
-  const name = tidy('name').replace(/\s+/g, ' '), body = tidy('body').replace(/\n{3,}/g, '\n\n');
+  const name = tidy(form.get('name')).replace(/\s+/g, ' '), body = tidy(form.get('body')).replace(/\n{3,}/g, '\n\n');
   if (!name || name.length > NAME) return 'name';
   if (!body || body.length > MAX) return 'body';
   const now = Date.now();

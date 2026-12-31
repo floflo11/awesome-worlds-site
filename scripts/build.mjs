@@ -13,9 +13,10 @@ const parts = {
 };
 let js = await read('worker/index.js');
 for (const [k, v] of Object.entries(parts)) js = js.replace(`'${k}'`, () => JSON.stringify(v));
-// One file only: the comments module goes in place of its import.
-js = js.replace(/^import .*comments\.js';\n/m, '');
-js = `${(await read('worker/comments.js')).replace(/^export /gm, '')}\n${js}`;
+// One file only: the other modules go in place of their imports.
+const local = (s) => s.replace(/^import .* from '\.\/.*';\n/gm, '');
+js = local(js);
+for (const f of ['submit-pages', 'submissions', 'comments']) js = `${local(await read(`worker/${f}.js`)).replace(/^export /gm, '')}\n${js}`;
 await writeFile(new URL('server/index.js', out), js);
 await cp(new URL('../.openai/hosting.json', import.meta.url), new URL('.openai/hosting.json', out));
 await cp(new URL('../drizzle/', import.meta.url), new URL('.openai/drizzle/', out), { recursive: true });

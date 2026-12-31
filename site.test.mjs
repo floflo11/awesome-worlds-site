@@ -55,3 +55,54 @@ test('comments need a signed-in visitor, are escaped, and only their writer can 
   for (let i = 0; i < 5; i++) await go('/comments', { form, who: 'c' });
   assert.match((await go('/comments', { form, who: 'c' })).headers.get('location'), /refused=wait/);
 });
+
+test('a submitted world waits for the reviewer, then can be voted on once each and read by the feed', async (t) => {
+  const { localDb } = await import('./scripts/local-db.mjs'), { readFileSync } = await import('node:fs');
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u) === 'https://world.example.com/' ? new Response('<meta property="og:image" content="/cover.jpg?a=1&amp;b=2">', { headers: { 'content-type': 'text/html' } }) : new Response('', { status: 404 })));
+  const env = { DB: localDb(), SUBMISSIONS_KEY: 'k' };
+  const go = (path, { who, form, origin = 'https://a.test', auth } = {}) => worker.fetch(new Request(`https://a.test${path}`, {
+    method: form ? 'POST' : 'GET', body: form && new URLSearchParams(form), headers: { ...(who && { 'oai-authenticated-user-id': who }), ...(form && { origin }), ...(auth && { authorization: auth }) } }), env);
+  const text = async (...a) => (await go(...a)).text();
+  const form = { url: 'https://world.example.com', title: '<i>Orb</i>', by: 'Ada' };
+  assert.equal((await go('/submit', { form, origin: 'https://evil.test' })).status, 403);
+  for (const url of ['http://world.example.com', 'https://127.0.0.1/', 'https://localhost/', 'javascript:alert(1)', 'https://[::1]/']) assert.match(await text('/submit', { form: { ...form, url } }), /role="alert"/, url);
+  assert.equal((await go('/submit', { form })).headers.get('location'), '/submit?sent');
+  assert.match(await text('/submit', { form }), /already sent in/);
+  await go('/submit', { form: { ...form, url: 'https://bot.example.com', website: 'x' } });
+  assert.ok(!(await text('/')).includes('Orb'));
+  // The role goes to whoever has the code first, and to nobody after that.
+  const code = process.env.REVIEW_CODE ?? (() => { try { return readFileSync(new URL('./outputs/review-code.txt', import.meta.url), 'utf8'); } catch { return ''; } })();
+  assert.equal((await go('/review', { who: 'boss' })).status, 404);
+  assert.equal((await go('/review/claim', { who: 'thief', form: { code: 'guess' } })).status, 404);
+  if (code) {
+    assert.equal((await go('/review/claim', { who: 'boss', form: { code } })).status, 303);
+    assert.equal((await go('/review/claim', { who: 'thief', form: { code } })).status, 404);
+  } else await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('reviewer', ?)").bind('boss').run();
+  const list = await text('/review', { who: 'boss' });
+  assert.ok(list.includes('&#60;i&#62;Orb') && !list.includes('bot.example.com'));
+  const id = list.match(/review\/([0-9a-f-]{36})\/approve/)[1];
+  assert.equal((await go(`/new/${id}`)).status, 404);
+  assert.equal((await go(`/review/${id}/approve`, { who: 'thief', form: {} })).status, 404);
+  await go(`/review/${id}/approve`, { who: 'boss', form: {} });
+  assert.ok((await text('/')).includes(`/new/${id}`));
+  const votes = async () => (await (await go('/submissions.json', { auth: 'Bearer k' })).json()).submissions;
+  for (const who of ['a', 'a', 'b']) await go(`/new/${id}/vote`, { who, form: { on: '1' } });
+  await go(`/new/${id}/vote`, { form: { on: '1' } });
+  const [entry] = await votes();
+  assert.equal(entry.votes, 2);
+  assert.equal(entry.image, 'https://world.example.com/cover.jpg?a=1&b=2');
+  assert.ok(entry.url && entry.title && entry.submittedAt && !('user_id' in entry));
+  await go(`/new/${id}/vote`, { who: 'a', form: { on: '' } });
+  assert.equal((await votes())[0].votes, 1);
+  assert.equal((await go('/submissions.json')).status, 404);
+  assert.equal((await go('/submissions.json', { auth: 'Bearer no' })).status, 404);
+  // The reviewer can delete a stranger's comment.
+  await go(`/new/${id}/comments`, { who: 'a', form: { name: 'Al', body: 'rude words' } });
+  const doomed = (await text(`/new/${id}`, { who: 'boss' })).match(/comments\/([0-9a-f-]{36})\/delete/)[1];
+  await go(`/new/${id}/comments/${doomed}/delete`, { who: 'boss', form: {} });
+  assert.ok(!(await text(`/new/${id}`)).includes('rude words'));
+  await go(`/review/${id}/decline`, { who: 'boss', form: {} });
+  assert.equal((await go(`/new/${id}`)).status, 404);
+  assert.equal((await votes()).length, 0);
+});
