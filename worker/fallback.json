@@ -1,6 +1,6 @@
 {
  "day": "2026-12-30",
- "at": "2026-12-31T00:38:46.225Z",
+ "at": "2026-12-31T00:48:31.024Z",
  "sources": [
   {
    "name": "GitHub",
@@ -10,7 +10,7 @@
   {
    "name": "Hacker News",
    "ok": true,
-   "found": 22
+   "found": 21
   },
   {
    "name": "Reddit",
@@ -33,18 +33,18 @@
    "id": "reddit:1ywmen5",
    "title": "Folding a 720 m city into a spiral in three.js",
    "by": "liansk",
-   "blurb": "",
+   "blurb": "A bike ride through a city at night, folded into a spiral so that the road keeps leading into another copy of itself.",
    "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
    "play": "https://ocoboco.co/ride?scene=night-city&utm_source=reddit",
    "born": "2026-12-29T17:52:53.000Z",
-   "score": 112,
+   "score": 111,
    "signals": [
     {
      "source": "Reddit",
      "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
      "count": 286,
      "unit": "upvotes",
-     "today": 223,
+     "today": 222,
      "measured": false
     }
    ]
@@ -139,7 +139,7 @@
    "id": "reddit:1yx7y1d",
    "title": "I turned South Korea’s 633 km cross-country cycling route into a 3D browser game",
    "by": "hongwoogi",
-   "blurb": "",
+   "blurb": "South Korea's 633 km cycling route from Incheon to Busan, as a 3D game in your browser.",
    "page": "https://www.reddit.com/r/threejs/comments/1yx7y1d/i_turned_south_koreas_633_km_crosscountry_cycling/",
    "play": "https://real-tour-korea.vercel.app",
    "born": "2026-12-30T11:27:51.000Z",
@@ -222,7 +222,7 @@
    "id": "reddit:1yxkz5u",
    "title": "FlowerFights",
    "by": "carlhugoxii",
-   "blurb": "",
+   "blurb": "Fight with a bow and a knife on an island that is on fire, and be the last one left.",
    "page": "https://www.reddit.com/r/threejs/comments/1yxkz5u/i_made_a_game_with_threejs_webgpu/",
    "play": "https://www.flowerfights.com/",
    "born": "2026-12-30T20:47:31.000Z",
@@ -237,7 +237,7 @@
      "measured": false
     }
    ],
-   "picture": "img/reddit-1yxkz5u.png"
+   "note": "Needs a computer with WebGPU"
   }
  ]
 }
