@@ -56,6 +56,19 @@ test('the daily email lists each project once, says how to stop, and escapes wha
   assert.equal(m.headers['List-Unsubscribe'], '<https://a.test/newsletter/stop?id=k9>'); assert.ok(m.html.includes('/newsletter/stop?id=k9') && m.text.includes('/newsletter/stop?id=k9'));
   assert.equal(short('PC &amp; phone https://t.co/x #indie'), 'PC & phone'); assert.match(short('word '.repeat(60)), /word…$/);
 });
+test('ideas have their own filter, stay out of the mixed list, and unknown kinds stay out of everything', async (t) => {
+  let more = [];
+  const w = (id, title, kind, day) => ({ ...world, id, title, kind, score: { day, week: day, month: day } });
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Plain world', 'world', 5), ...more));
+  const text = async (p) => { clock += 36e5; return (await worker.fetch(new Request(`https://a.test${p}`))).text(); };
+  const none = await text('/?show=idea'); assert.ok(!none.includes('show=idea') && none.includes('Everything') && none.includes('Plain world'));
+  more = [{ ...w('x:2', 'Paper piano', 'idea', 90000), score: { hot: 50, day: 90000, week: 90000, month: 90000 } }, w('x:3', 'Mystery thing', 'hologram', 99999)];
+  const main = await text('/'); assert.ok(main.includes('href="/?show=idea#worlds"') && main.includes('Plain world') && !main.includes('Paper piano') && !main.includes('Mystery thing') && !main.includes('Hot now'));
+  for (const top of ['week', 'month', 'latest']) assert.ok(!(await text(`/?top=${top}`)).includes('Paper piano'), top);
+  const ideas = await text('/?show=idea'); assert.ok(ideas.includes('Paper piano') && !ideas.includes('Plain world') && ideas.includes('</svg>Idea</i>'));
+  assert.match(await text('/w/x-2'), /Number 1 today/);
+  const hits = await text('/?q=paper'); assert.ok(hits.includes('Paper piano')); assert.ok(!(await text('/?q=mystery')).includes('Mystery thing'));
+});
 test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
