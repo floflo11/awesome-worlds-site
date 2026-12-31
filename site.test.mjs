@@ -69,6 +69,22 @@ test('ideas have their own filter, stay out of the mixed list, and unknown kinds
   assert.match(await text('/w/x-2'), /Number 1 today/);
   const hits = await text('/?q=paper'); assert.ok(hits.includes('Paper piano')); assert.ok(!(await text('/?q=mystery')).includes('Mystery thing'));
 });
+test('the daily email goes once a day to people on the list, and to nobody without a key', async (t) => {
+  const { sendDaily } = await import('./worker/newsletter.js'), { localDb } = await import('./scripts/local-db.mjs'), DB = localDb(), out = []; let ok = true;
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async (u, o) => { out.push([u, o]); return new Response('{}', { status: ok ? 200 : 500 }); });
+  const add = (n, status) => DB.prepare('INSERT INTO readers (email, id, status, asked_at, joined_at) VALUES (?, ?, ?, 1, ?)').bind(`${n}@a.test`, `id${n}`, status, n).run();
+  await add(1, 'on'); await add(2, 'waiting'); await add(3, 'off'); await add(4, 'on');
+  const worlds = [{ kind: 'world', title: 'One', path: '/w/x', score: { day: 3 } }], env = { DB, MAIL_ADDRESS: '1 Main St' }, at = { origin: 'https://a.test', now: Date.UTC(2027, 0, 5, 15) };
+  assert.equal(await sendDaily(env, worlds, at), 'off'); assert.equal(out.length, 0);
+  env.RESEND_KEY = 'k'; ok = false; await assert.rejects(sendDaily(env, worlds, at)); ok = true; out.length = 0;
+  assert.equal(await sendDaily(env, worlds, at), 'sent to 2');
+  const mails = JSON.parse(out[0][1].body); assert.deepEqual(mails.map((m) => m.to), [['1@a.test'], ['4@a.test']]); assert.ok(mails[1].html.includes('stop?id=id4') && !mails[1].html.includes('id1') && mails[0].headers['List-Unsubscribe'].includes('id1'));
+  assert.equal(await sendDaily(env, worlds, at), 'nobody left today'); assert.equal(out.length, 1);
+  assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 864e5 }), 'sent to 2');
+  for (let n = 10; n < 130; n++) await add(n, 'on');
+  assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'sent to 90'); assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'nobody left today');
+});
 test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });

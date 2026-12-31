@@ -352,6 +352,8 @@ async function submitted(request, env, at, id, rest) {
   const chat = await talkOf(request, env, `site:${id}`, at.searchParams);
   return show(worldPage({ worlds: rows.map(sentIn), view: pick(new URLSearchParams()) }, rows.findIndex((x) => x.id === id), { origin: at.origin, hasVoted: await voted(env.DB, id, chat.user), ...chat }));
 }
+// What the daily email is made from.
+export const topToday = async () => sorted(await load(), { top: 'day', show: 'all' }).filter((w) => !w.broken);
 export default {
   async fetch(request, env = {}) {
     const at = new URL(request.url), { pathname, origin, searchParams } = at;

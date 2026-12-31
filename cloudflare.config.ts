@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 
 // Previews get their own database, so trying something never touches real comments, votes or submissions.
 export default defineConfig(({ isPreview }) => ({
@@ -9,6 +9,8 @@ export default defineConfig(({ isPreview }) => ({
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
     // awesomeworlds.com and www are connected in Cloudflare, not here, because the deploy key can't touch domains.
+    // The daily email, at 7 AM Pacific in winter and 8 AM in summer. It does nothing until the Worker has a RESEND_KEY.
+    triggers: isPreview ? [] : [triggers.scheduled({ schedule: '0 15 * * *' })],
     workersDev: true,
     previewUrls: true,
     env: {

@@ -1,8 +1,8 @@
 // The way in on Cloudflare. Anyone can look around. This works out who is signed in and tells the site.
 // - People sign in with a link sent to their email, only to comment or vote. See signin.js.
 // - The review page, and every preview, sit behind Cloudflare Access, which lets in only the people Andrew chose. Its signed pass is checked here too.
-import site from '../dist/server/index.js';
-import { askToJoin, confirm, join, stop } from './newsletter.js';
+import site, { topToday } from '../dist/server/index.js';
+import { askToJoin, confirm, join, sendDaily, stop } from './newsletter.js';
 import { askLink, canSignIn, leave, member, openLink } from './signin.js';
 
 const WHO = 'oai-authenticated-user-id'; // the header the site reads, named by its first host
@@ -111,4 +111,6 @@ export default {
     out.headers.set('strict-transport-security', 'max-age=31536000');
     return out;
   },
+  // Once a day, on the schedule in cloudflare.config.ts.
+  async scheduled(event, env) { console.log('newsletter', await sendDaily(env, await topToday(), { origin: HOME, now: event.scheduledTime })); },
 };
