@@ -8,6 +8,7 @@ await mkdir(new URL('.openai/', out), { recursive: true });
 const parts = {
   __CSS__: await read('worker/style.css'),
   __CLIENT__: await read('worker/stars.js'),
+  __PORTALS__: await read('worker/portals.js'),
   __FALLBACK__: JSON.parse(await read('worker/fallback.json')),
 };
 let js = await read('worker/index.js');

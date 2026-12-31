@@ -4,6 +4,7 @@ const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/'
 const REPO = 'https://github.com/andrewsiah/awesome-worlds';
 const CSS = '__CSS__';
 const CLIENT = '__CLIENT__';
+const PORTALS = '__PORTALS__';
 const FALLBACK = '__FALLBACK__';
 const PRIVATE = { 'cache-control': 'private, no-store' };
 const FRESH_MS = 5 * 60 * 1000;
@@ -61,15 +62,15 @@ const to = (d, w) => `/${d.day}/${slug(w.id)}`;
 
 const source = (w) => [...new Set((w.signals ?? []).map((x) => x.source))].join(' and ');
 // The picture the maker chose. A world without one gets its name on a starry card instead.
-const thumb = (d, i, { eager, named } = {}) => {
+const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = picture(d, i);
-  return `<span class="thumb${src ? '' : ' bare'}"${named ? ` style="view-transition-name:w${i}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
+  return `<span class="thumb${src ? '' : ' bare'}">${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
 };
 const credit = (w, p) => `<p class="credit">${p.total}${w.by ? `, by ${esc(w.by)}` : ''}</p>`;
 const floater = (d, i, n) => `<a class="float f${n + 1}" href="${to(d, d.worlds[i])}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
 function video(d, i) {
   const w = d.worlds[i], p = popularity(w);
-  return `<li class="video"><a href="${to(d, w)}">${thumb(d, i, { named: true })}</a><span class="rank">${i + 1}</span>
+  return `<li class="video"><a href="${to(d, w)}">${thumb(d, i)}</a><span class="rank">${i + 1}</span>
 <div><h3><a href="${to(d, w)}">${esc(w.title)}</a></h3><p class="credit">${w.by ? `${esc(w.by)}, on ` : ''}${esc(source(w))}</p><p class="votes"><b>${p.big}</b> ${p.small}</p>${i ? '' : `<p class="blurb">${esc(w.blurb ?? '')}</p>`}</div></li>`;
 }
 
@@ -100,15 +101,15 @@ ${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.na
 }
 export function worldPage(d, i, { origin, ...chat }) {
   const w = d.worlds[i], p = popularity(w), src = picture(d, i), path = to(d, w), play = esc(web(w.play));
-  const near = (n, word) => (d.worlds[n] ? `<a href="${to(d, d.worlds[n])}"><small>${word}</small>${n + 1}. ${esc(d.worlds[n].title)}</a>` : '<span></span>');
+  const near = (n, word) => (d.worlds[n] ? `<li class="video"><a href="${to(d, d.worlds[n])}">${thumb(d, n)}</a><span class="rank">${n + 1}</span><div><h3><a href="${to(d, d.worlds[n])}">${esc(d.worlds[n].title)}</a></h3><p class="credit">${word}</p></div></li>` : '');
   return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
-<header class="place"><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/${d.day}#worlds">Top ${d.worlds.length}</a></nav>
-<div class="land"><a class="big" href="${play}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${thumb(d, i, { eager: true, named: true })}</a>
-<div class="tell"><p class="spot-no">Number ${i + 1} on ${fmt(d.day, { month: 'long', day: 'numeric' })}</p><h1>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}
-<p class="tally"><b>${p.big}</b> ${p.small}</p>${credit(w, p)}
-${play ? `<a class="btn" href="${play}" target="_blank" rel="noopener">Enter this world</a>` : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
-<main class="inside">${talk(path, chat)}
-<nav class="near" aria-label="Other worlds">${near(i - 1, 'Before')}${near(i + 1, 'Next')}</nav></main></body></html>`;
+<script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
+<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/${d.day}#worlds">All ${d.worlds.length} portals</a></nav>
+<div class="tell"><div><p class="spot-no">Number ${i + 1} on ${fmt(d.day, { month: 'long', day: 'numeric' })}</p><h1>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
+<div class="go"><p class="tally"><b>${p.big}</b> ${p.small}</p>${credit(w, p)}${play ? `<a class="btn" href="${play}" target="_blank" rel="noopener">Enter this world</a>` : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
+<main class="inside">
+${talk(path, chat)}
+<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1, 'One place above')}${near(i + 1, 'One place below')}</ul></section></main><script>${PORTALS}</script></body></html>`;
 }
 
 export function page(d, { prev, next, isLatest, origin }) {
@@ -129,7 +130,7 @@ ${top.map((i, n) => floater(d, i, n)).join('\n')}</header>
 <footer><nav aria-label="Other days">${prev ? `<a href="/${prev}">${longDate(prev)}</a>` : ''}${next ? `<a href="/${next}">${longDate(next)}</a>` : ''}${isLatest ? '' : '<a href="/">Latest worlds</a>'}</nav>
 <p>We look for worlds launched in the last month and rank them by how many people starred or upvoted them in a day. Some sources count for more than others. Worlds without a reading from the day before use their daily average since launch.</p>
 <p>${read.length ? `Read for this page: ${list(read)}.` : ''}${missed.length ? ` Not available this time: ${list(missed)}.` : ''} Every world and picture belongs to its maker. <a href="${REPO}">See the code and data</a></p></footer>
-<script>${CLIENT}</script></body></html>`;
+<script>${CLIENT}</script><script>${PORTALS}</script></body></html>`;
 }
 
 async function image(day, i) {
