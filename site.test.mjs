@@ -1,6 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, sorted, page, slug, short, found } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug, short, found, player } from './dist/server/index.js';
 
 const world = { id: 'x:1', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
 const feed = (...worlds) => Response.json({ worlds });
@@ -183,4 +183,10 @@ test('search looks through everything by word, and shows what was typed safely',
   assert.match(await get('/?q=old'), /1 result for[^]*Old find/);
   const odd = await get(`/?q=${encodeURIComponent('"><script>alert(2)</script>')}`);
   assert.ok(odd.includes('Nothing found') && !odd.includes('<script>alert(2)'));
+});
+
+test('only posts from X and Reddit play on our page, and other videos keep their link', async (t) => {
+  assert.match(player('https://x.com/ada/status/123?s=20'), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=123&/);
+  assert.match(player('https://www.reddit.com/r/threejs/comments/1ab/hello/'), /^https:\/\/embed\.reddit\.com\/r\/threejs\/comments\/1ab\/hello\/\?/);
+  for (const bad of ['https://x.com.evil.test/a/status/1', 'https://example.com/v', 'javascript:alert(1)', '']) assert.equal(player(bad), null);
 });
