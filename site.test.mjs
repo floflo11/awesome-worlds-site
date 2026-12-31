@@ -59,7 +59,7 @@ test('comments need a signed-in visitor, are escaped, and only their writer can 
 test('a submitted world waits for the reviewer, then can be voted on once each and read by the feed', async (t) => {
   const { localDb } = await import('./scripts/local-db.mjs'), { readFileSync } = await import('node:fs');
   t.mock.method(console, 'error', () => {});
-  t.mock.method(globalThis, 'fetch', async (u) => (String(u) === 'https://world.example.com/' ? new Response('<meta property="og:image" content="/cover.jpg?a=1&amp;b=2">', { headers: { 'content-type': 'text/html' } }) : new Response('', { status: 404 })));
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u) === 'https://world.example.com/' ? new Response('<meta property="og:image" content="/cover.jpg?a=1&amp;b=2">', { headers: { 'content-type': 'text/html' } }) : String(u).includes('/cover.jpg') ? new Response('x', { headers: { 'content-type': 'image/jpeg' } }) : new Response('', { status: 404 })));
   const env = { DB: localDb(), SUBMISSIONS_KEY: 'k' };
   const go = (path, { who, form, origin = 'https://a.test', auth } = {}) => worker.fetch(new Request(`https://a.test${path}`, {
     method: form ? 'POST' : 'GET', body: form && new URLSearchParams(form), headers: { ...(who && { 'oai-authenticated-user-id': who }), ...(form && { origin }), ...(auth && { authorization: auth }) } }), env);

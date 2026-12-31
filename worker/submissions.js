@@ -66,7 +66,11 @@ async function sharePicture(url) {
     for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
       if (!/(?:property|name)\s*=\s*["']?(?:og:image|twitter:image)["'\s>]/i.test(tag)) continue;
       const src = tag.match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-      if (src) return link(new URL((src[1] ?? src[2]).replaceAll('&amp;', '&'), r.url || url).href);
+      if (!src) continue;
+      const pic = link(new URL((src[1] ?? src[2]).replaceAll('&amp;', '&'), r.url || url).href);
+      const got = pic && await fetch(pic, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+      got?.body?.cancel().catch(() => {});
+      if (got?.ok && /^image\/(jpeg|png|webp|gif|avif)/.test(got.headers.get('content-type') ?? '')) return pic;
     }
   } catch (e) { console.error('share picture', String(e)); }
   return '';

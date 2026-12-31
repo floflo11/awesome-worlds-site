@@ -262,6 +262,6 @@ export default {
     const d = pathname === '/' ? newest : DAY.test(asked) && !Number.isNaN(Date.parse(asked)) ? await readDay(asked) : null;
     if (!d?.worlds.length) return missing();
     const [before, after] = await Promise.all([readDay(shift(d.day, -1)), d.day < newest.day ? readDay(shift(d.day, 1)) : null]);
-    return new Response(page(d, { prev: before?.day, next: after?.day, isLatest: d.day === newest.day, origin, sent: d.day === newest.day ? await listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }) : [] }), { headers: HTML });
+    return new Response(page(d, { prev: before?.day, next: after?.day, isLatest: d.day === newest.day, origin, sent: d.day === newest.day ? await listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }) : [] }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
   },
 };
