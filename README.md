@@ -47,3 +47,11 @@ The worlds themselves come from [`data/worlds.json`](https://github.com/andrewsi
 - Check your change at desktop and phone width, with no errors in the browser console.
 - Don't change `cloudflare.config.ts`, `.github/` or `drizzle/` unless you were asked to. New tables aren't added by the deploy: Andrew has to apply them first.
 - Never commit keys. Use the `cf` command for Cloudflare, not Wrangler.
+
+## What a push can't do
+
+The deploy key can only change this site. A new database file in `drizzle/`, or a change of web address, needs Andrew or their agent to apply it in Cloudflare first:
+
+```bash
+npx cf d1 migrations apply e1c8a7cc-7f3d-42b7-a228-a805b957bef8 --dir drizzle
+```

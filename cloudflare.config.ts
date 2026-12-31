@@ -8,7 +8,7 @@ export default defineConfig(({ isPreview }) => ({
     entrypoint: './worker/cloudflare.js',
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
-    domains: ['awesomeworlds.com', 'www.awesomeworlds.com'],
+    // awesomeworlds.com and www are connected in Cloudflare, not here, because the deploy key can't touch domains.
     workersDev: true,
     previewUrls: true,
     env: {
