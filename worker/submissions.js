@@ -27,9 +27,10 @@ export async function claimReviewer(db, user, code) {
 export async function addSubmission(db, form, from = '') {
   if (form.get('website')) return ''; // hidden from people, so only a bot fills it in
   const line = (k) => tidy(form.get(k)).replace(/\s+/g, ' ');
-  const url = link(form.get('url')), title = line('title'), by = line('by'), blurb = line('blurb');
+  const quick = form.get('quick') === '1', url = link(form.get('url')), title = quick ? '' : line('title'), // a quick one is only a link, and gets its name when it's approved
+    by = line('by'), blurb = line('blurb');
   if (!url) return 'url';
-  if (!title || title.length > 80) return 'title';
+  if ((!title && !quick) || title.length > 80) return 'title';
   if (by.length > 40 || blurb.length > 200) return 'long';
   const [post, image] = ['post', 'image'].map((k) => (tidy(form.get(k)) ? link(form.get(k)) || null : ''));
   if (post === null || image === null) return 'link';
@@ -51,29 +52,36 @@ export const voted = async (db, id, user) => Boolean(user && await db.prepare('S
 export const vote = (db, id, user, on) => (on
   ? db.prepare('INSERT OR IGNORE INTO votes (submission, user_id, created_at) VALUES (?, ?, ?)').bind(id, user.id, Date.now())
   : db.prepare('DELETE FROM votes WHERE submission = ? AND user_id = ?').bind(id, user.id)).run();
-// Approving also looks up the site's own share picture when none was sent.
-export async function decide(db, s, status) {
-  const image = s.image || (status === 'approved' ? await sharePicture(s.url) : '');
-  await db.prepare('UPDATE submissions SET status = ?, image = ? WHERE id = ?').bind(status, image, s.id).run();
+// What to call a world nobody named yet.
+export const nameless = (url) => { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}`.slice(0, 80); };
+// Approving also looks up the site's own name and share picture when none was sent.
+export async function decide(db, s, status, named = '') {
+  const its = status === 'approved' && !(s.image && (s.title || named)) ? await about(s.url) : {};
+  const title = s.title || tidy(named).replace(/\s+/g, ' ').slice(0, 80) || its.title || (status === 'approved' ? nameless(s.url) : '');
+  await db.prepare('UPDATE submissions SET status = ?, image = ?, title = ? WHERE id = ?').bind(status, s.image || its.image || '', title, s.id).run();
 }
-async function sharePicture(url) {
+const unescape = (t) => t.replace(/&#(x?)([0-9a-f]+);/gi, (_, x, n) => { try { return String.fromCodePoint(parseInt(n, x ? 16 : 10)); } catch { return ''; } }).replace(/&(quot|apos|lt|gt|nbsp|amp);/g, (_, n) => ({ quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', amp: '&' })[n]);
+async function about(url) {
+  let title = '';
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { accept: 'text/html' } });
-    if (!r.ok || !/html/.test(r.headers.get('content-type') ?? '')) return '';
+    if (!r.ok || !/html/.test(r.headers.get('content-type') ?? '')) return {};
     const reader = r.body.getReader(), dec = new TextDecoder(); let html = '';
     while (html.length < 300000) { const { done, value } = await reader.read(); if (done) break; html += dec.decode(value, { stream: true }); }
     reader.cancel().catch(() => {});
-    for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const said = (tag) => { const m = tag.match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i); return m?.[1] ?? m?.[2] ?? ''; }, metas = [...html.matchAll(/<meta\b[^>]*>/gi)];
+    title = tidy(unescape(said(metas.find(([t]) => /(?:property|name)\s*=\s*["']?(?:og:title|twitter:title)["'\s>]/i.test(t))?.[0] ?? '') || (html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? ''))).replace(/\s+/g, ' ').slice(0, 80);
+    for (const [tag] of metas) {
       if (!/(?:property|name)\s*=\s*["']?(?:og:image|twitter:image)["'\s>]/i.test(tag)) continue;
-      const src = tag.match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const src = said(tag);
       if (!src) continue;
-      const pic = link(new URL((src[1] ?? src[2]).replaceAll('&amp;', '&'), r.url || url).href);
+      const pic = link(new URL(src.replaceAll('&amp;', '&'), r.url || url).href);
       const got = pic && await fetch(pic, { signal: AbortSignal.timeout(6000) }).catch(() => null);
       got?.body?.cancel().catch(() => {});
-      if (got?.ok && /^image\/(jpeg|png|webp|gif|avif)/.test(got.headers.get('content-type') ?? '')) return pic;
+      if (got?.ok && /^image\/(jpeg|png|webp|gif|avif)/.test(got.headers.get('content-type') ?? '')) return { title, image: pic };
     }
   } catch (e) { console.error('share picture', String(e)); }
-  return '';
+  return { title };
 }
 // What the daily feed reads. Only approved worlds are in it, and those already show on the site. With a key set, it needs the key.
 export async function submissionsFeed(request, env) {

@@ -75,3 +75,4 @@ footer{padding:28px max(20px,3.8vw,calc(50vw - 640px)) 56px;color:#a9c0e4;font-s
 
 .me{font-weight:600;color:#cfe0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .me{margin-left:auto}.bar .me+#surprise{margin-left:0}@media(max-width:560px){.hero .bar .me{display:none}.talk ol ol{padding-left:14px}}
 .pick h2 small{display:block;font-size:1rem;font-weight:400;letter-spacing:0;color:#a9c0e4;margin-top:8px}
+.missed{margin:96px 0 0}.missed form{max-width:640px}.missed .trap{position:absolute;left:-9999px}.missed p{margin-top:8px;color:#cddcf5}.missed .refused{color:#ffd0a6}.missed form{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.missed input[type=url]{flex:1 1 240px;min-width:0;font:inherit;color:#fff;background:#0a2450;border:1px solid #6d86ad;border-radius:99px;padding:12px 20px}.missed input:focus{outline:3px solid #9cc4ff;outline-offset:2px}

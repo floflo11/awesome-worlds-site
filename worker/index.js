@@ -1,6 +1,6 @@
 import { visitor, readComments, threads, handleOf, takeHandle, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
-import { submitPage, claimPage, reviewPage, signInPage, openPage, handlePage } from './submit-pages.js';
+import { submitPage, missedBox, claimPage, reviewPage, signInPage, openPage, handlePage } from './submit-pages.js';
 import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
@@ -190,10 +190,10 @@ export function searchPage(worlds, q, show, { sent = [] }) {
   return `${head({ title: `${q}, Awesome Worlds`, about: 'Search the best 3D worlds and videos on the internet.', image: '' })}
 <header><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/#worlds">All portals</a></nav></header>
 <main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q, show)}<nav class="tabs" aria-label="Show">${tabs}</nav></div>
-${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
+${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}${missedBox()}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
 const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
-export function page(worlds, view, { origin, sent = [], me = '', stamp }) {
+export function page(worlds, view, { origin, sent = [], me = '', stamp, missed }) {
   const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
   const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
@@ -208,6 +208,7 @@ ${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
+${missedBox(missed)}
 ${rest.length ? `<section class="rest"><h2>${latest ? 'Earlier' : 'And everything else'}</h2><ol class="grid">${rest.map((_, i) => tile(d, i + 10)).join('\n')}</ol></section>` : ''}</main>${FOOT}
 <script>${CLIENT}</script><script>${PORTALS}</script>${at ? `<script>{const ago=${ago},t=document.querySelector('#ago');setInterval(()=>{t.textContent=ago(Date.parse(t.dateTime))},6e4)}</script>` : ''}</body></html>`;
 }
@@ -270,8 +271,14 @@ async function submit(request, env, { origin, searchParams }) {
   const user = visitor(request), me = await handleOf(env.DB, user);
   if (request.method !== 'POST') return show(submitPage({ sent: searchParams.has('sent'), me }));
   const bad = badPost(request, origin); if (bad) return bad;
-  const form = await request.formData();
+  const form = await request.formData(), quick = form.get('quick') === '1';
+  if (quick) { // no need to look at something that's already here
+    const same = (u) => { if (!web(u)) return ''; const x = new URL(u); for (const k of [...x.searchParams.keys()]) if (/^(utm_.*|ref|s|t|si|share_id)$/.test(k)) x.searchParams.delete(k); return `${x.hostname.replace(/^(www|mobile|old|m)\./, '').replace(/^twitter\.com$/, 'x.com')}${x.pathname.replace(/\/$/, '')}${x.search}`.toLowerCase(); }, url = same(String(form.get('url') ?? '').trim());
+    const w = url ? (await load()).find((x) => [x.play, x.page, ...(x.signals ?? []).map((s) => s.page)].some((u) => u && same(u) === url)) : null;
+    if (w) return go(`/?missed=have&w=${slug(w.id)}#missed`);
+  }
   const refused = env.DB ? await addSubmission(env.DB, form, me ? user.id : '').catch((e) => { console.error('submit', String(e)); return 'down'; }) : 'down';
+  if (quick) return go(`/?missed=${refused || 'sent'}#missed`);
   return refused ? show(submitPage({ refused, me, was: Object.fromEntries(form) })) : go('/submit?sent');
 }
 async function review(request, env, { origin, pathname, searchParams }) {
@@ -285,7 +292,7 @@ async function review(request, env, { origin, pathname, searchParams }) {
     const [, id, what] = pathname.match(new RegExp(`^/review/(${ID})/(approve|decline)$`)) ?? [];
     const s = reviewer && id ? await oneSubmission(env.DB, id) : null;
     if (!s) return missing();
-    await decide(env.DB, s, what === 'approve' ? 'approved' : 'declined');
+    await decide(env.DB, s, what === 'approve' ? 'approved' : 'declined', (await request.formData().catch(() => null))?.get('title') ?? '');
     return go('/review');
   }
   if (pathname !== '/review') return missing();
@@ -380,6 +387,6 @@ export default {
       return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams).show, { sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
     const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
-    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept.hot), { origin, me, stamp: kept.stamp, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
+    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept.hot), { origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };

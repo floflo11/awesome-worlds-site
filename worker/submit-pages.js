@@ -1,5 +1,6 @@
 // The submit form and the reviewer's page.
 import { esc, head, when } from './index.js';
+import { nameless } from './submissions.js';
 const WHY = {
   url: 'Add the full link to your world, starting with https://.',
   title: 'Add a name of up to 80 characters.',
@@ -26,13 +27,17 @@ ${field('image', 'Link to a thumbnail', 'type="url" maxlength="500" placeholder=
 <button class="btn">Submit this world</button></form>`;
   return `${head({ title: 'Submit a world, Awesome Worlds', about: 'Send us a 3D world people can open in a browser.' })}<header class="plain">${bar}</header><main class="send">${body}</main></body></html>`;
 }
+// One link, nothing else. It joins the same review queue.
+const HAVE = { url: 'That doesn\'t look like a full link. It needs to start with https://.', twice: 'Someone already sent us that one. It\'s waiting for review, or already on the site.', busy: WHY.busy, down: 'Your link couldn\'t be saved. Try again in a few minutes.' };
+export const missedBox = ({ said = '', have } = {}) => `<section class="missed" id="missed"><h2>Did we miss one?</h2>${said === 'sent' ? '<p role="status">Thanks. We\'ll take a look, and add it if it fits.</p>' : '<p>Paste a link to a 3D world or video, and we\'ll take a look.</p>'}${said === 'have' && have ? `<p class="refused" role="alert">We already have that one. <a href="${have.path}">See ${esc(have.title)}</a></p>` : HAVE[said] ? `<p class="refused" role="alert">${HAVE[said]}</p>` : ''}
+<form method="post" action="/submit"><input type="hidden" name="quick" value="1"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><input type="url" name="url" required maxlength="500" placeholder="https://" aria-label="Link"><button class="btn">Send link</button></form></section>`;
 export function claimPage(code) {
   return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send"><div><h1>Become the reviewer</h1><p>You'll approve or decline submitted worlds, and you can delete any comment. This works for one person only.</p></div>
 <form method="post" action="/review/claim"><input type="hidden" name="code" value="${esc(code)}"><button class="btn">Make me the reviewer</button></form></main></body></html>`;
 }
 export function reviewPage(waiting, approved) {
-  const act = (s, what, word, style) => `<form method="post" action="/review/${esc(s.id)}/${what}"><button class="${style}">${word}</button></form>`;
-  const row = (s) => `<li>${s.image ? `<img src="/pic/new/${esc(s.id)}" alt="" loading="lazy">` : '<span class="blank">No picture sent</span>'}<div><h3>${esc(s.title)}</h3><p class="credit">${s.by ? `Made by ${esc(s.by)}, ` : ''}${s.handle ? `sent in by ${esc(s.handle)}, ` : ''}${when(s.created_at)}</p>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
+  const act = (s, what, word, style) => `<form method="post" action="/review/${esc(s.id)}/${what}">${what === 'approve' && !s.title ? '<label>Name<small>Leave empty to use the site\'s own</small><input name="title" maxlength="80"></label>' : ''}<button class="${style}">${word}</button></form>`;
+  const row = (s) => `<li>${s.image ? `<img src="/pic/new/${esc(s.id)}" alt="" loading="lazy">` : '<span class="blank">No picture sent</span>'}<div><h3>${esc(s.title || nameless(s.url))}</h3><p class="credit">${s.by ? `Made by ${esc(s.by)}, ` : ''}${s.handle ? `sent in by ${esc(s.handle)}, ` : ''}${when(s.created_at)}</p>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
 <p class="links"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>${s.post ? `<a href="${esc(s.post)}" target="_blank" rel="noopener noreferrer">Their post</a>` : ''}</p>
 <div class="acts">${s.status === 'waiting' ? act(s, 'approve', 'Approve', 'btn') + act(s, 'decline', 'Decline', 'quiet') : `<p class="credit">${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}</p>${act(s, 'decline', 'Take down', 'quiet')}`}</div></div></li>`;
   return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="review"><h1>Waiting for you${waiting.length ? ` <span>${waiting.length}</span>` : ''}</h1>

@@ -22,6 +22,32 @@ test('sorts by period or newest, and by kind', () => {
   assert.deepEqual([ids('day'), ids('week'), ids('month'), ids('latest'), ids('month', 'world'), ids('latest', 'video')], ['cb', '', 'acb', 'bca', 'ac', 'b']);
   assert.equal(all.map((x) => x.id).join(''), 'abc');
 });
+test('a pasted link needs nothing else, waits for the reviewer, and gets its name when approved', async (t) => {
+  const { localDb } = await import('./scripts/local-db.mjs'), env = { DB: localDb() };
+  t.mock.method(globalThis, 'fetch', async (u) => (String(u).endsWith('worlds.json') ? feed({ ...world, title: 'Known', play: 'https://known.example.com/play', signals: [{ source: 'X', count: 5, page: 'https://x.com/a/status/9' }, { source: 'YouTube', count: 1, page: 'https://www.youtube.com/watch?v=abc' }] })
+    : String(u).endsWith('.png') ? new Response('x', { headers: { 'content-type': 'image/png' } })
+    : new Response('<title>Plain</title><meta property="og:title" content="Tom &amp; the &lt;Orb&gt;"><meta property="og:image" content="/c.png">', { headers: { 'content-type': 'text/html' } })));
+  clock += 36e5;
+  const hit = (p, form, who) => worker.fetch(new Request(`https://a.test${p}`, { method: form ? 'POST' : 'GET', body: form && new URLSearchParams(form), headers: { origin: 'https://a.test', ...(who && { 'oai-authenticated-user-id': who }) } }), env);
+  const send = async (url, more) => (await hit('/submit', { quick: '1', url, ...more })).headers.get('location');
+  assert.equal(await send('https://new.example.com/orb'), '/?missed=sent#missed');
+  assert.equal(await send('https://new.example.com/orb'), '/?missed=twice#missed');
+  assert.equal(await send('http://plain.example.com'), '/?missed=url#missed');
+  assert.equal(await send('javascript:alert(1)'), '/?missed=url#missed');
+  assert.equal(await send('https://www.known.example.com/play/?ref=1'), '/?missed=have&w=x-1#missed');
+  assert.match(await send('https://twitter.com/A/status/9?s=20'), /missed=have/);
+  assert.match(await send('https://www.youtube.com/watch?v=other'), /missed=sent/);
+  assert.match(await (await hit('/?missed=have&w=x-1')).text(), /We already have that one\. <a href="\/w\/x-1">/);
+  await send('https://bot.example.com/', { website: 'spam' });
+  assert.ok(!(await (await hit('/')).text()).includes('new.example.com'));
+  await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('reviewer', ?)").bind('boss').run();
+  const list = await (await hit('/review', null, 'boss')).text(); assert.ok(list.includes('new.example.com/orb') && !list.includes('bot.example.com'));
+  const id = list.slice(list.indexOf('new.example.com/orb')).match(/review\/([0-9a-f-]{36})\/approve/)[1];
+  await hit(`/review/${id}/approve`, {}, 'boss');
+  const [got] = (await (await hit('/submissions.json')).json()).submissions;
+  assert.deepEqual([got.title, got.image], ['Tom & the <Orb>', 'https://new.example.com/c.png']);
+  assert.ok((await (await hit(`/new/${id}`)).text()).includes('Tom &#38; the &#60;Orb&#62;'));
+});
 test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
