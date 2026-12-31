@@ -16,7 +16,7 @@ export default defineConfig(({ isPreview }) => ({
         ? { name: 'awesome-worlds-site-preview', id: '437ab17e-ce9a-4654-9596-1774e33b37c3' }
         : { name: 'awesome-worlds-site', id: 'e1c8a7cc-7f3d-42b7-a228-a805b957bef8' }),
       // Sends the sign-in links, and only from this address. Previews don't send email.
-      ...(isPreview ? {} : { EMAIL: bindings.sendEmail({ allowedSenderAddresses: ['signin@awesomeworlds.com'] }), MAIL_FROM: bindings.text('signin@awesomeworlds.com'), AUTH_SECRET: bindings.secret() }),
+      ...(isPreview ? {} : { EMAIL: bindings.sendEmail({ allowedSenderAddresses: ['signin@awesomeworlds.com'] }), MAIL_FROM: bindings.text('signin@awesomeworlds.com'), AUTH_SECRET: bindings.secret(), MAIL_ADDRESS: bindings.secret() }),
       // Reviews, and every preview, are only for the people Andrew chose in Cloudflare Access.
       PRIVATE: bindings.text(isPreview ? 'yes' : 'no'),
       ACCESS_TEAM: bindings.text('https://sparkling-cell-58b6.cloudflareaccess.com'),

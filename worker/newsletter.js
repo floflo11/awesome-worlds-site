@@ -38,7 +38,7 @@ export const short = (text) => {
   const cut = t.slice(0, 140), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
   return end > 50 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.-]+$/, '')}…`;
 };
-// The daily email itself. `address` is the sender's postal address, which the law asks for.
+// The daily email itself. `address` is the sender's postal address, which the law asks for. It's kept in the Worker's MAIL_ADDRESS secret, not here.
 export function compose(worlds, { origin, id, address, day }) {
   const name = (w) => w.shortTitle ?? w.title, seen = new Set(), top = worlds.filter((w) => (w.kind === 'world' || w.kind === 'video') && !seen.has(name(w)) && seen.add(name(w))).slice(0, 10), // the same thing posted twice goes in once
     stopLink = `${origin}/newsletter/stop?id=${id}`;
