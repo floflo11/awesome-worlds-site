@@ -64,11 +64,13 @@ const thumb = (d, i, { eager } = {}) => {
   return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
 };
 const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
+// The feed opens every link on each run and marks the ones that fail. They keep their place.
+const BROKEN = '<span class="broken">Link broken</span>';
 const posted = (w) => `<time datetime="${esc(w.born)}">${when(Date.parse(w.born))}</time>`;
 function tile(d, i, { big } = {}) {
   const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest';
   return `<li class="video"><a href="${href}">${thumb(d, i)}</a>${latest ? '' : `<span class="rank">${i + 1}</span>`}
-<div><h3><a href="${href}">${esc(w.title)}</a></h3>${w.by || latest || w.kind === 'video' ? `<p class="credit">${[w.kind === 'video' ? 'Video' : '', w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="votes">${votes(w, d.view.top)}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
+<div><h3><a href="${href}">${esc(w.title)}</a></h3>${w.by || latest || w.kind === 'video' ? `<p class="credit">${[w.kind === 'video' ? 'Video' : '', w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="votes">${votes(w, d.view.top)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
 export const head = ({ title, about, image }) => `<!doctype html>
@@ -98,6 +100,8 @@ ${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.na
 }
 // Plays the video behind a world's page, picking up where the portal left off.
 const ROLL = `<script>(()=>{const v=document.querySelector('.sight video');if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;let t=0;try{t=Number(sessionStorage.getItem('from'))||0;sessionStorage.removeItem('from')}catch{}v.addEventListener('loadedmetadata',()=>{if(t<v.duration)v.currentTime=t},{once:true});v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src=v.dataset.src;v.play().catch(()=>{});new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause()).observe(v)})()</script>`;
+// Some internet providers block new websites, so a world can work for us and not for this visitor. This asks from their side.
+const KNOCK = `<script>addEventListener('securitypolicyviolation',()=>{window.barred=1});fetch(document.querySelector('#enter').href,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then((r)=>r.body?.cancel(),(e)=>{if(e.name==='TypeError'&&navigator.onLine)setTimeout(()=>{if(!window.barred)document.querySelector('#blocked').hidden=false},300)})</script>`;
 const voteButton = (w, path, user, on) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
   : `<a class="btn ghost" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(path)}">Sign in with ChatGPT to vote</a>`);
@@ -110,7 +114,7 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
 <header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a></nav>
 <div class="tell"><div><p class="spot-no">${w.sent ? `Submitted ${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${w.title.length > 60 ? ' class="long"' : ''}>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
-<div class="go">${w.sent ? `<p class="tally" id="vote">${count(w.votes)}</p>` : `<p class="tally">${votes(w, 'latest', true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `<a class="btn" href="${play}" target="_blank" rel="noopener">${film ? 'Watch the video' : 'Enter this world'}</a>` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
+<div class="go">${w.sent ? `<p class="tally" id="vote">${count(w.votes)}</p>` : `<p class="tally">${votes(w, 'latest', true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted) : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
 ${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main><script>${PORTALS}</script></body></html>`;

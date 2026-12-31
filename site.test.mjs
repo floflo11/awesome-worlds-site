@@ -125,3 +125,13 @@ test('a maker\'s video is passed on in pieces, and anything else is refused', as
   assert.equal((await get('/clip/w/x-2')).status, 404);
   assert.match(await (await get('/w/x-1')).text(), /data-src="\/clip\/w\/x-1"/);
 });
+
+test('a world whose link is broken keeps its place and says so', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'Gone', play: 'https://gone.example.com', broken: true, score: { day: 9, week: 9, month: 9 } }, { ...world, id: 'x:2', title: 'Fine', play: 'https://fine.example.com' }));
+  const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
+  const home = (await get('/')).split('id="worlds"')[1];
+  assert.ok(home.indexOf('Gone') < home.indexOf('Fine'));
+  assert.equal(home.split('Link broken').length, 2);
+  assert.match(await get('/w/x-1'), /Try it anyway/);
+  assert.ok(!(await get('/w/x-2')).includes('Try it anyway'));
+});
