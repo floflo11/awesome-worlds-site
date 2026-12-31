@@ -1,0 +1,243 @@
+{
+ "day": "2026-12-30",
+ "at": "2026-12-31T00:38:46.225Z",
+ "sources": [
+  {
+   "name": "GitHub",
+   "ok": true,
+   "found": 255
+  },
+  {
+   "name": "Hacker News",
+   "ok": true,
+   "found": 22
+  },
+  {
+   "name": "Reddit",
+   "ok": true,
+   "found": 64
+  },
+  {
+   "name": "three.js forum",
+   "ok": true,
+   "found": 24
+  },
+  {
+   "name": "X",
+   "ok": true,
+   "found": 9
+  }
+ ],
+ "worlds": [
+  {
+   "id": "reddit:1ywmen5",
+   "title": "Folding a 720 m city into a spiral in three.js",
+   "by": "liansk",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
+   "play": "https://ocoboco.co/ride?scene=night-city&utm_source=reddit",
+   "born": "2026-12-29T17:52:53.000Z",
+   "score": 112,
+   "signals": [
+    {
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1ywmen5/folding_a_720_m_city_into_a_spiral_in_threejs/",
+     "count": 286,
+     "unit": "upvotes",
+     "today": 223,
+     "measured": false
+    }
+   ]
+  },
+  {
+   "id": "github:3merillon/mote",
+   "title": "Mote",
+   "by": "3merillon",
+   "blurb": "An Earth-sized planet with a petrified World Tree. Walk along a branch, or fly from orbit down to a single pebble.",
+   "page": "https://github.com/3merillon/mote",
+   "play": "https://mote.gs",
+   "born": "2026-12-19T16:39:24Z",
+   "score": 42,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/3merillon/mote",
+     "count": 481,
+     "unit": "stars",
+     "today": 42,
+     "measured": false
+    }
+   ],
+   "picture": "img/mote.jpg",
+   "note": "Needs a desktop with Chrome or Edge"
+  },
+  {
+   "id": "github:felixpy/tailfin",
+   "title": "Tailfin",
+   "by": "felixpy",
+   "blurb": "A flight simulator that lets you fly anywhere on Earth, in a Cirrus, an Airbus A350 or on the back of a wyvern.",
+   "page": "https://github.com/felixpy/tailfin",
+   "play": "https://tailfin.felixpy.com",
+   "born": "2026-12-13T13:28:57Z",
+   "score": 40,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/felixpy/tailfin",
+     "count": 701,
+     "unit": "stars",
+     "today": 40,
+     "measured": false
+    }
+   ],
+   "picture": "img/tailfin.jpg",
+   "note": "Download for Mac or Windows, then it opens in your browser"
+  },
+  {
+   "id": "github:william-wei-zhu/opencities",
+   "title": "OpenCities",
+   "by": "william-wei-zhu",
+   "blurb": "Real cities and national parks in 3D, built by anyone who wants to help. Roam on foot, by car or on a magic carpet.",
+   "page": "https://github.com/william-wei-zhu/opencities",
+   "play": "https://opencities.dev",
+   "born": "2026-12-24T01:08:47Z",
+   "score": 32,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/william-wei-zhu/opencities",
+     "count": 222,
+     "unit": "stars",
+     "today": 32,
+     "measured": false
+    }
+   ],
+   "picture": "img/opencities.jpg"
+  },
+  {
+   "id": "github:earthtojake/swingverse",
+   "title": "Swingverse",
+   "by": "earthtojake",
+   "blurb": "Swing between towers through a painted city at sunset. A free browser game in Three.js: explore, or race the clock.",
+   "page": "https://github.com/earthtojake/swingverse",
+   "play": "https://swingverse.app",
+   "born": "2026-12-13T16:09:21Z",
+   "score": 24,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/earthtojake/swingverse",
+     "count": 412,
+     "unit": "stars",
+     "today": 24,
+     "measured": false
+    }
+   ],
+   "picture": "img/swingverse.jpg"
+  },
+  {
+   "id": "reddit:1yx7y1d",
+   "title": "I turned South Korea’s 633 km cross-country cycling route into a 3D browser game",
+   "by": "hongwoogi",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yx7y1d/i_turned_south_koreas_633_km_crosscountry_cycling/",
+   "play": "https://real-tour-korea.vercel.app",
+   "born": "2026-12-30T11:27:51.000Z",
+   "score": 23,
+   "signals": [
+    {
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yx7y1d/i_turned_south_koreas_633_km_crosscountry_cycling/",
+     "count": 45,
+     "unit": "upvotes",
+     "today": 45,
+     "measured": false
+    }
+   ]
+  },
+  {
+   "id": "github:juliannunezbarrero/bogotown",
+   "title": "Bogotown",
+   "by": "juliannunezbarrero",
+   "blurb": "Bogotá in 3D, in your browser. An open source open-world game you can walk, drive and fly through, alone or with friends.",
+   "page": "https://github.com/juliannunezbarrero/bogotown",
+   "play": "https://bogo.town",
+   "born": "2026-12-24T17:55:39Z",
+   "score": 19,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/juliannunezbarrero/bogotown",
+     "count": 117,
+     "unit": "stars",
+     "today": 19,
+     "measured": false
+    }
+   ],
+   "picture": "img/bogotown.jpg"
+  },
+  {
+   "id": "github:waterdolphinkiller/sao-100-floors",
+   "title": "SAO 100 Floors",
+   "by": "waterdolphinkiller",
+   "blurb": "A fan-made, open-source take on Aincrad, the 100-floor castle from Sword Art Online, with 3D demos of its floors.",
+   "page": "https://github.com/waterdolphinkiller/sao-100-floors",
+   "play": "https://waterdolphinkiller.github.io/sao-100-floors/",
+   "born": "2026-12-13T07:32:11Z",
+   "score": 14,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/waterdolphinkiller/sao-100-floors",
+     "count": 249,
+     "unit": "stars",
+     "today": 14,
+     "measured": false
+    }
+   ],
+   "picture": "img/sao.jpg"
+  },
+  {
+   "id": "github:heldeneye/storm-passage",
+   "title": "Storm Passage",
+   "by": "heldeneye",
+   "blurb": "Pilot a small boat through a storm at sea in this 3D browser game built with Three.js and WebGL 2.",
+   "page": "https://github.com/heldeneye/storm-passage",
+   "play": "https://storm-passage.pages.dev/",
+   "born": "2026-12-12T15:33:24Z",
+   "score": 8,
+   "signals": [
+    {
+     "source": "GitHub",
+     "page": "https://github.com/heldeneye/storm-passage",
+     "count": 142,
+     "unit": "stars",
+     "today": 8,
+     "measured": false
+    }
+   ],
+   "picture": "img/storm.jpg"
+  },
+  {
+   "id": "reddit:1yxkz5u",
+   "title": "FlowerFights",
+   "by": "carlhugoxii",
+   "blurb": "",
+   "page": "https://www.reddit.com/r/threejs/comments/1yxkz5u/i_made_a_game_with_threejs_webgpu/",
+   "play": "https://www.flowerfights.com/",
+   "born": "2026-12-30T20:47:31.000Z",
+   "score": 8,
+   "signals": [
+    {
+     "source": "Reddit",
+     "page": "https://www.reddit.com/r/threejs/comments/1yxkz5u/i_made_a_game_with_threejs_webgpu/",
+     "count": 15,
+     "unit": "upvotes",
+     "today": 15,
+     "measured": false
+    }
+   ],
+   "picture": "img/reddit-1yxkz5u.png"
+  }
+ ]
+}
