@@ -12,6 +12,7 @@ test('text from the feed is escaped and only web links survive', () => {
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
+  assert.match(html, /class="points"><b>5<\/b> points/);
   assert.match(html, /<b>5<\/b><svg.*?<\/svg><span class="vh"> likes on X/);
 });
 test('sorts by period or newest, and by kind', () => {
