@@ -10,11 +10,11 @@ const WHY = {
   down: 'Your world couldn\'t be saved. Try again in a few minutes.',
 };
 const bar = '<nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/#worlds">Today\'s portals</a></nav>';
-export function submitPage({ sent, refused, was = {} } = {}) {
+export function submitPage({ sent, refused, me = '', was = {} } = {}) {
   const field = (name, label, more = '', hint = '') => `<label>${label}${hint ? `<small>${hint}</small>` : ''}<input name="${name}" value="${esc(was[name])}" ${more}></label>`;
   const body = sent
     ? `<div class="sent"><h1>Your world is in</h1><p>We look at every world before it goes up. Once it's approved, it shows under Just submitted, where people can vote for it.</p><p><a class="btn" href="/submit">Submit another world</a></p></div>`
-    : `<div><h1>Submit a world</h1><p>Built a 3D world people can open in a browser, or found a great one? Send us the link. The most loved ones can make the daily top 10.</p></div>
+    : `<div><h1>Submit a world</h1><p>Built a 3D world people can open in a browser, or found a great one? Send us the link. The most loved ones can make the daily top 10.</p>${me ? `<p class="note">You're submitting as <b>${esc(me)}</b>.</p>` : ''}</div>
 <form method="post" action="/submit">${WHY[refused] ? `<p class="refused" role="alert">${WHY[refused]}</p>` : ''}
 ${field('url', 'Link to the world', 'type="url" required maxlength="500" placeholder="https://"')}
 ${field('title', 'Name of the world', 'required maxlength="80"')}
@@ -32,7 +32,7 @@ export function claimPage(code) {
 }
 export function reviewPage(waiting, approved) {
   const act = (s, what, word, style) => `<form method="post" action="/review/${esc(s.id)}/${what}"><button class="${style}">${word}</button></form>`;
-  const row = (s) => `<li>${s.image ? `<img src="/pic/new/${esc(s.id)}" alt="" loading="lazy">` : '<span class="blank">No picture sent</span>'}<div><h3>${esc(s.title)}</h3><p class="credit">${s.by ? `${esc(s.by)}, ` : ''}${when(s.created_at)}</p>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
+  const row = (s) => `<li>${s.image ? `<img src="/pic/new/${esc(s.id)}" alt="" loading="lazy">` : '<span class="blank">No picture sent</span>'}<div><h3>${esc(s.title)}</h3><p class="credit">${s.by ? `Made by ${esc(s.by)}, ` : ''}${s.handle ? `sent in by ${esc(s.handle)}, ` : ''}${when(s.created_at)}</p>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}
 <p class="links"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>${s.post ? `<a href="${esc(s.post)}" target="_blank" rel="noopener noreferrer">Their post</a>` : ''}</p>
 <div class="acts">${s.status === 'waiting' ? act(s, 'approve', 'Approve', 'btn') + act(s, 'decline', 'Decline', 'quiet') : `<p class="credit">${s.votes} ${s.votes === 1 ? 'vote' : 'votes'}</p>${act(s, 'decline', 'Take down', 'quiet')}`}</div></div></li>`;
   return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="review"><h1>Waiting for you${waiting.length ? ` <span>${waiting.length}</span>` : ''}</h1>
@@ -53,5 +53,10 @@ export function signInPage(q) {
   return signPage(`<div><h1>Sign in</h1><p>You only need this to comment or vote. We'll email you a link, so there's no password. We use your email only to sign you in, and never show it.</p></div>
 <form method="post" action="/signin?return_to=${back(q)}">${why ? `<p class="refused" role="alert">${NOT_SENT[why]}</p>` : ''}<label>Your email<input type="email" name="email" required maxlength="200" autocomplete="email" autofocus></label><button class="btn">Email me a link</button></form>`);
 }
-export const openPage = (q) => signPage(`<div><h1>Almost there</h1><p>Press the button to finish signing in on this device.</p></div>
-<form method="post" action="/signin/open?return_to=${back(q)}"><input type="hidden" name="token" value="${esc(q.get('token') ?? '')}"><button class="btn">Sign in</button></form>`);
+// Finishes by itself once someone is looking at the page. The button is for browsers without scripts.
+export const openPage = (q) => signPage(`<div><h1>Signing you in</h1><p>This takes a second. If nothing happens, press the button.</p></div>
+<form id="in" method="post" action="/signin/open?return_to=${back(q)}"><input type="hidden" name="token" value="${esc(q.get('token') ?? '')}"><button class="btn">Sign in</button></form>
+<script>(()=>{const f=document.querySelector('#in');let done;const go=()=>{if(!done&&document.visibilityState==='visible'){done=true;f.submit()}};go();document.addEventListener('visibilitychange',go)})()</script>`);
+const NO_HANDLE = { shape: 'Use 3 to 20 letters, numbers, dashes or underscores.', taken: 'That handle is taken. Try another one.' };
+export const handlePage = ({ back, refused, was = '' }) => signPage(`<div><h1>Pick your handle</h1><p>This is the name people see on everything you post here. You can't change it later, and your email is never shown.</p></div>
+<form method="post" action="/handle?return_to=${encodeURIComponent(back)}">${NO_HANDLE[refused] ? `<p class="refused" role="alert">${NO_HANDLE[refused]}</p>` : ''}<label>Handle<small>3 to 20 letters, numbers, dashes or underscores</small><input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus value="${esc(was)}"></label><button class="btn">Use this handle</button></form>`).replace('Sign in, Awesome', 'Pick your handle, Awesome');

@@ -55,7 +55,7 @@ async function answer(request, env, ctx) {
   if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json') return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
   const guarded = closed || /^\/review(\/|$)/.test(pathname);
   if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${/\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
-  let user = null, fresh = null;
+  let user = null, fresh = null, owner = false;
   if (guarded) {
     const who = await readPass(request.headers.get('cf-access-jwt-assertion'), { from: [env.ACCESS_TEAM], aud: env.ACCESS_AUD, keys: `${env.ACCESS_TEAM}/cdn-cgi/access/certs` });
     if (!who) return no('This page is private.');
@@ -73,7 +73,7 @@ async function answer(request, env, ctx) {
         const say = (what) => go(`/signin?${what}=1&return_to=${encodeURIComponent(back)}`);
         if (pathname === '/signin') return say(await askLink(env, request, { origin, back, hash }));
         const cookies = await openLink(env, origin, String((await request.formData()).get('token') ?? ''));
-        return cookies ? go(back, ...cookies) : say('old');
+        return cookies ? go(`/handle?return_to=${encodeURIComponent(back)}`, ...cookies) : await member(env, origin, request) ? go(back) : say('old'); // already in, so an old link does no harm
       }
     }
     if (pathname === '/signout') {
@@ -81,12 +81,15 @@ async function answer(request, env, ctx) {
       await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await hash(cookie(request, COOKIE))).run();
       return go(back, gone(COOKIE), ...(on ? await leave(env, origin, request) : []));
     }
-    user = await current(env.DB, request).then((u) => u ?? member(env, origin, request)).catch((e) => { console.error('session', String(e)); return null; });
+    // Someone signed in with their email posts under that handle, even when they are also the reviewer.
+    const [boss, mail] = await Promise.all([current(env.DB, request), member(env, origin, request)]).catch((e) => { console.error('session', String(e)); return []; });
+    user = mail ?? boss ?? null;
+    owner = Boolean(boss) && (await env.DB.prepare("SELECT value FROM settings WHERE key = 'reviewer'").bind().first())?.value === boss;
   }
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) if (name.startsWith('oai-') || name.startsWith('cf-access-') || name === 'cookie') headers.delete(name);
   if (user) headers.set(WHO, user);
-  const r = await site.fetch(new Request(request, { headers }), { ...env, SIGN_IN: canSignIn(env) || closed ? 'email' : 'off' }, ctx);
+  const r = await site.fetch(new Request(request, { headers }), { ...env, OWNER: owner, SIGN_IN: canSignIn(env) || closed ? 'email' : 'off' }, ctx);
   if (!fresh) return r;
   const out = new Response(r.body, r); out.headers.append('set-cookie', fresh); out.headers.set('cache-control', 'private, no-store');
   return out;

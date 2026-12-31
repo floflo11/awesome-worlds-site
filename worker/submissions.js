@@ -3,7 +3,7 @@ import { web, tidy } from './index.js';
 // The reviewer claims the role once, with a private link. Only the code's fingerprint is kept here.
 const REVIEW_CODE = '6e5c59226ad9862950a9d572c1b6c0e28d895e5f9bbcb1beb9c0de6a9c247c8e';
 const MONTH_MS = 30 * 864e5, WAITING = 200, HOURLY = 30;
-const COLUMNS = 's.id, s.url, s.title, s.by, s.blurb, s.post, s.image, s.status, s.created_at, (SELECT count(*) FROM votes v WHERE v.submission = s.id) AS votes';
+const COLUMNS = 's.id, s.url, s.title, s.by, s.blurb, s.post, s.image, s.status, s.created_at, (SELECT count(*) FROM votes v WHERE v.submission = s.id) AS votes, (SELECT handle FROM handles h WHERE h.user_id = s.user_id) AS handle';
 
 // Only plain https addresses with a real host name, never a machine's own address.
 export const link = (u) => {
@@ -24,7 +24,7 @@ export async function claimReviewer(db, user, code) {
   return isReviewer(db, user);
 }
 // Returns the reason a submission was refused, or nothing once it is waiting for review.
-export async function addSubmission(db, form) {
+export async function addSubmission(db, form, from = '') {
   if (form.get('website')) return ''; // hidden from people, so only a bot fills it in
   const line = (k) => tidy(form.get(k)).replace(/\s+/g, ' ');
   const url = link(form.get('url')), title = line('title'), by = line('by'), blurb = line('blurb');
@@ -37,7 +37,7 @@ export async function addSubmission(db, form) {
   const now = Date.now();
   const busy = await db.prepare("SELECT count(*) AS waiting, coalesce(sum(created_at > ?), 0) AS hour FROM submissions WHERE status = 'waiting'").bind(now - 36e5).first();
   if (busy.waiting >= WAITING || busy.hour >= HOURLY) return 'busy';
-  await db.prepare("INSERT INTO submissions (id, url, title, by, blurb, post, image, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting', ?)").bind(crypto.randomUUID(), url, title, by, blurb, post, image, now).run();
+  await db.prepare("INSERT INTO submissions (id, url, title, by, blurb, post, image, status, created_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting', ?, ?)").bind(crypto.randomUUID(), url, title, by, blurb, post, image, now, from).run();
   return '';
 }
 export async function listSubmissions(db, status, { recent = false, limit = 100 } = {}) {

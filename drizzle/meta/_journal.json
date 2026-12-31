@@ -36,6 +36,13 @@
       "when": 1798693800000,
       "tag": "0004_people",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798694400000,
+      "tag": "0005_handles",
+      "breakpoints": true
     }
   ]
 }

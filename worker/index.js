@@ -1,6 +1,6 @@
-import { visitor, readComments, lastName, addComment, removeComment } from './comments.js';
+import { visitor, readComments, threads, handleOf, takeHandle, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
-import { submitPage, claimPage, reviewPage, signInPage, openPage } from './submit-pages.js';
+import { submitPage, claimPage, reviewPage, signInPage, openPage, handlePage } from './submit-pages.js';
 import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
@@ -88,7 +88,7 @@ export function short(w) {
   return name || w.title;
 }
 // A submitted world in the shape the pages use for worlds from the feed.
-const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, visits: s.visits, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id });
+const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, visits: s.visits, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id, from: s.handle });
 
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
@@ -118,20 +118,25 @@ ${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter
 <style>${CSS}</style></head><body><svg style="display:none">${Object.entries(ICONS).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}"/></symbol>`).join('')}${Object.entries(LINES).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2"/></symbol>`).join('')}</svg>`;
 
 const REFUSED = {
-  name: 'Add a name of up to 40 characters, then post again.',
   body: 'Write a comment of up to 1,000 characters, then post again.',
-  wait: 'You have posted five comments in ten minutes. Wait a few minutes, then post again.',
+  wait: 'You have posted ten comments in ten minutes. Wait a few minutes, then post again.',
+  gone: 'That comment was deleted, so it can\'t be replied to.',
 };
 export const when = (ms) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' }).format(new Date(ms));
-function talk(path, { comments, user, name, refused, signIns }) {
+function talk(path, { comments, user, refused, parent, signIns }) {
   if (!comments) return '<section class="talk" id="comments"><h2>Comments</h2><p class="note">Comments can\'t be loaded right now. Reload the page to try again.</p></section>';
-  const form = user
-    ? `<form method="post" action="${path}/comments">${REFUSED[refused] ? `<p class="refused" role="alert">${REFUSED[refused]}</p>` : ''}
-<label>Name to show<input name="name" maxlength="40" required autocomplete="nickname" value="${esc(name)}"></label>
-<label>Your comment<textarea name="body" maxlength="1000" rows="4" required></textarea></label><button class="btn">Post comment</button></form>${signIns ? `<form method="post" action="/signout?return_to=${encodeURIComponent(`${path}#comments`)}"><button class="quiet">Sign out</button></form>` : ''}`
-    : signIns === 'off' ? '<p class="note">Commenting opens soon.</p>' : `<p><a class="btn" target="_top" href="${signIn(`${path}#comments`)}">Sign in to comment</a></p>`;
-  return `<section class="talk" id="comments"><div><h2>Comments${comments.length ? ` <span>${comments.length}</span>` : ''}</h2>${form}</div>
-${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.name)}</b> <time datetime="${new Date(c.created_at).toISOString()}">${when(c.created_at)}</time></p><p class="body">${esc(c.body)}</p>${user && (user.owner || user.id === c.user_id) ? `<form method="post" action="${path}/comments/${esc(c.id)}/delete"><button class="quiet">Delete</button></form>` : ''}</li>`).join('')}</ol>` : '<p class="empty">No comments yet. Say what you found in this world.</p>'}</section>`;
+  const why = REFUSED[refused] ? `<p class="refused" role="alert">${REFUSED[refused]}</p>` : '', can = user?.handle, here = `${path}#comments`;
+  const box = (label, button, to = '') => `<form method="post" action="${path}/comments">${to === (parent ?? '') ? why : ''}${to ? `<input type="hidden" name="parent" value="${esc(to)}">` : ''}
+<label>${label}<textarea name="body" maxlength="1000" rows="${to ? 3 : 4}" required></textarea></label><button class="btn">${button}</button></form>`;
+  const form = can ? `<p class="note">You're posting as <b>${esc(user.handle)}</b>.</p>${box('Your comment', 'Post comment')}${signIns ? `<form method="post" action="/signout?return_to=${encodeURIComponent(here)}"><button class="quiet">Sign out</button></form>` : ''}`
+    : user ? `<p><a class="btn" href="/handle?return_to=${encodeURIComponent(here)}">Pick a handle to comment</a></p>`
+    : signIns === 'off' ? '<p class="note">Commenting opens soon.</p>' : `<p><a class="btn" target="_top" href="${signIn(here)}">Sign in to comment</a></p>`;
+  const reply = (c) => (can ? `<details${parent === c.id ? ' open' : ''}><summary class="quiet">Reply</summary>${box(`Your reply to ${esc(c.name)}`, 'Post reply', c.id)}</details>`
+    : signIns === 'off' ? '' : `<a class="quiet" target="_top" href="${user ? `/handle?return_to=${encodeURIComponent(`${path}#c-${c.id}`)}` : signIn(`${path}#c-${c.id}`)}">Reply</a>`);
+  const row = (c, deep = 0) => `<li id="c-${esc(c.id)}">${c.user_id ? `<p class="who"><b>${esc(c.name)}</b> <time datetime="${new Date(c.created_at).toISOString()}">${when(c.created_at)}</time></p><p class="body">${esc(c.body)}</p><div class="do">${reply(c)}${user && (user.owner || user.id === c.user_id) ? `<form method="post" action="${path}/comments/${esc(c.id)}/delete"><button class="quiet">Delete</button></form>` : ''}</div>` : '<p class="empty">This comment was deleted.</p>'}${c.replies.length ? `<ol${deep > 4 ? ' class="flat"' : ''}>${c.replies.map((r) => row(r, deep + 1)).join('')}</ol>` : ''}</li>`;
+  const live = comments.filter((c) => c.user_id).length;
+  return `<section class="talk" id="comments"><div><h2>Comments${live ? ` <span>${live}</span>` : ''}</h2>${form}</div>
+${comments.length ? `<ol>${threads(comments).map((c) => row(c)).join('')}</ol>` : '<p class="empty">No comments yet. Say what you found in this world.</p>'}</section>`;
 }
 // Plays the video behind a world's page, picking up where the portal left off.
 const ROLL = `<script>(()=>{const v=document.querySelector('.sight video');if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;let t=0;try{t=Number(sessionStorage.getItem('from'))||0;sessionStorage.removeItem('from')}catch{}v.addEventListener('loadedmetadata',()=>{if(t<v.duration)v.currentTime=t},{once:true});v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src=v.dataset.src;v.play().catch(()=>{});new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause()).observe(v)})()</script>`;
@@ -165,8 +170,8 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   const back = w.sent ? ['/#new', 'All new worlds'] : [`/${query(d.view)}#worlds`, 'All portals'];
   return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
-<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a></nav>${watch ? `<a class="play" id="play" href="${play}" data-player="${esc(watch)}" target="_blank" rel="noopener" aria-label="Play the video"><span>${icon('play')}</span></a>` : ''}
-<div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
+<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a>${chat.user?.handle ? `<span class="me">${esc(chat.user.handle)}</span>` : ''}</nav>${watch ? `<a class="play" id="play" href="${play}" data-player="${esc(watch)}" target="_blank" rel="noopener" aria-label="Play the video"><span>${icon('play')}</span></a>` : ''}
+<div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${w.from ? `by ${esc(w.from)}, ` : ''}${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
 <div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
@@ -186,7 +191,7 @@ export function searchPage(worlds, q, show, { sent = [] }) {
 <main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q, show)}<nav class="tabs" aria-label="Show">${tabs}</nav></div>
 ${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
-export function page(worlds, view, { origin, sent = [] }) {
+export function page(worlds, view, { origin, sent = [], me = '' }) {
   const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
   const title = latest ? `Latest${kind}` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
@@ -194,7 +199,7 @@ export function page(worlds, view, { origin, sent = [] }) {
   const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${k === 'world' || k === 'video' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
   return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${d.worlds[pictured[0]].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
-<nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label><a id="surprise" href="#worlds">Surprise me</a></nav>
+<nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label>${me ? `<span class="me">${esc(me)}</span>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
 <div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
 ${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}</h2>${tabs(TOPS, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
@@ -246,12 +251,25 @@ const badPost = (request, origin) => (request.headers.get('origin') !== origin ?
   : Number(request.headers.get('content-length') ?? 0) > 20000 ? new Response('Too long', { status: 413 }) : null);
 const signIn = (path) => `/signin?return_to=${encodeURIComponent(path)}`;
 
+// Only a page on this site, never another website.
+const inside = (path, origin) => { try { const u = new URL(path || '/', origin); return u.origin === origin && !/^\/(handle|signin)/.test(u.pathname) ? u.pathname + u.search + u.hash : '/'; } catch { return '/'; } };
+async function handle(request, env, { origin, searchParams }) {
+  const user = visitor(request), back = inside(searchParams.get('return_to'), origin);
+  if (!env.DB) return missing();
+  if (!user) return go(signIn(back));
+  if (await handleOf(env.DB, user)) return go(back);
+  if (request.method !== 'POST') return show(handlePage({ back }));
+  const bad = badPost(request, origin); if (bad) return bad;
+  const was = (await request.formData()).get('handle'), refused = await takeHandle(env.DB, user, was);
+  return refused ? show(handlePage({ back, refused, was })) : go(back);
+}
 async function submit(request, env, { origin, searchParams }) {
-  if (request.method !== 'POST') return show(submitPage({ sent: searchParams.has('sent') }));
+  const user = visitor(request), me = await handleOf(env.DB, user);
+  if (request.method !== 'POST') return show(submitPage({ sent: searchParams.has('sent'), me }));
   const bad = badPost(request, origin); if (bad) return bad;
   const form = await request.formData();
-  const refused = env.DB ? await addSubmission(env.DB, form).catch((e) => { console.error('submit', String(e)); return 'down'; }) : 'down';
-  return refused ? show(submitPage({ refused, was: Object.fromEntries(form) })) : go('/submit?sent');
+  const refused = env.DB ? await addSubmission(env.DB, form, me ? user.id : '').catch((e) => { console.error('submit', String(e)); return 'down'; }) : 'down';
+  return refused ? show(submitPage({ refused, me, was: Object.fromEntries(form) })) : go('/submit?sent');
 }
 async function review(request, env, { origin, pathname, searchParams }) {
   const user = visitor(request), code = searchParams.get('code');
@@ -271,6 +289,8 @@ async function review(request, env, { origin, pathname, searchParams }) {
   if (!reviewer) return code ? show(claimPage(code)) : missing();
   return show(reviewPage(...await Promise.all([listSubmissions(env.DB, 'waiting'), listSubmissions(env.DB, 'approved')])));
 }
+// The reviewer keeps their powers while signed in with their email too.
+const owns = async (env, user) => env.OWNER === true || isReviewer(env.DB, user);
 // Posting and deleting comments, for a world from the feed or a submitted one.
 async function chatPost(request, env, { origin }, path, world, doomed) {
   if (request.method !== 'POST') return go(`${path}#comments`);
@@ -278,9 +298,12 @@ async function chatPost(request, env, { origin }, path, world, doomed) {
   const user = visitor(request);
   if (!user) return new Response('Sign in to comment', { status: 401 });
   if (!env.DB) return new Response('Comments are not available', { status: 503 });
-  user.owner = await isReviewer(env.DB, user);
-  const refused = doomed ? (await removeComment(env.DB, doomed, user), '') : await addComment(env.DB, world, user, await request.formData());
-  return go(`${path}${refused ? `?refused=${refused}` : ''}#comments`);
+  [user.owner, user.handle] = await Promise.all([owns(env, user), handleOf(env.DB, user)]);
+  if (doomed) { await removeComment(env.DB, doomed, user); return go(`${path}#comments`); }
+  if (!user.handle) return go(`/handle?return_to=${encodeURIComponent(`${path}#comments`)}`);
+  const form = await request.formData(), { id, refused } = await addComment(env.DB, world, user, form), to = String(form.get('parent') ?? '');
+  if (id) return go(`${path}#c-${id}`);
+  return go(`${path}?refused=${refused}${to && refused !== 'gone' ? `&to=${encodeURIComponent(to)}#c-${encodeURIComponent(to)}` : '#comments'}`);
 }
 // Counts someone opening a world's page, once we know the world exists.
 async function visit(request, env, { origin }, path, world) {
@@ -294,8 +317,8 @@ const withVisits = (list, visits) => list.map((w) => ({ ...w, visits: visits.get
 const sentVisits = (rows, visits) => rows.map((s) => ({ ...s, visits: visits.get(`site:${s.id}`) ?? 0 }));
 async function talkOf(request, env, world, searchParams) {
   const user = visitor(request);
-  const [comments, name, owner] = await Promise.all([readComments(env.DB, world), lastName(env.DB, user), isReviewer(env.DB, user)]);
-  return { comments, name, user: user && { ...user, owner }, signIns: env.SIGN_IN, refused: searchParams.get('refused') };
+  const [comments, handle, owner] = await Promise.all([readComments(env.DB, world), handleOf(env.DB, user), owns(env, user)]);
+  return { comments, parent: searchParams.get('to'), user: user && { ...user, handle, owner }, signIns: env.SIGN_IN, refused: searchParams.get('refused') };
 }
 async function submitted(request, env, at, id, rest) {
   const s = await oneSubmission(env.DB, id), path = `/new/${id}`;
@@ -321,13 +344,14 @@ export default {
     if (pathname === '/submissions.json') return submissionsFeed(request, env);
     if (pathname === '/signin') return env.SIGN_IN ? show(signInPage(at.searchParams)) : go(`/signin-with-chatgpt${at.search}`);
     if (pathname === '/signin/open' && env.SIGN_IN) return show(openPage(at.searchParams));
+    if (pathname === '/handle') return handle(request, env, at);
     if (pathname === '/submit') return submit(request, env, at);
     if (/^\/review(\/|$)/.test(pathname)) return review(request, env, at);
     const sent = pathname.match(new RegExp(`^/(pic/)?new/(${ID})(/vote|/visit|/comments(?:/${ID}/delete)?)?$`));
     if (sent?.[1]) {
       const s = await oneSubmission(env.DB, sent[2]);
       if (s?.status === 'approved') return relay(s.image);
-      return s && await isReviewer(env.DB, visitor(request)) ? relay(s.image, 'private, no-store') : missing();
+      return s && await owns(env, visitor(request)) ? relay(s.image, 'private, no-store') : missing();
     }
     if (sent) return submitted(request, env, at, sent[2], sent[3]);
     const media = pathname.match(/^\/(pic|clip)\/w\/([a-z0-9-]{1,160})$/);
@@ -352,7 +376,7 @@ export default {
       const [all, rows, seenBy] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { limit: 200 }), visitsOf(env.DB)]);
       return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams).show, { sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
-    const [worlds, fresh, visits] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB)]);
-    return new Response(page(withVisits(worlds, visits), pick(searchParams), { origin, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
+    const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
+    return new Response(page(withVisits(worlds, visits), pick(searchParams), { origin, me, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };

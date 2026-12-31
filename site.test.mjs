@@ -46,7 +46,14 @@ test('comments need a signed-in visitor, are escaped, and only their writer can 
   const form = { name: 'Ada', body: '<b>hi</b>' };
   assert.equal((await go('/comments', { form })).status, 401);
   assert.equal((await go('/comments', { form, who: 'a', origin: 'https://evil.test' })).status, 403);
-  assert.equal((await go('/comments', { form, who: 'a' })).status, 303);
+  // Everyone picks one handle first. It's unique in any mix of capitals, and can't be changed.
+  const pick = async (who, handle) => (await worker.fetch(new Request('https://a.test/handle?return_to=/w/x-1', { method: 'POST', body: new URLSearchParams({ handle }), headers: { origin: 'https://a.test', 'oai-authenticated-user-id': who } }), env));
+  assert.match((await go('/comments', { form, who: 'a' })).headers.get('location'), /^\/handle/);
+  for (const no of ['ab', 'has space', 'x'.repeat(21), 'Admin', '<b>']) assert.equal((await pick('a', no)).status, 200);
+  assert.equal((await pick('a', 'Ada_1')).headers.get('location'), '/w/x-1');
+  assert.match(await (await pick('b', 'ADA_1')).text(), /taken/);
+  await pick('a', 'Other'); await pick('b', 'Bob'); await pick('c', 'Cy-9');
+  assert.match((await go('/comments', { form, who: 'a' })).headers.get('location'), /#c-/);
   assert.match((await go('/comments', { form: { name: 'Ada', body: 'x'.repeat(1001) }, who: 'a' })).headers.get('location'), /refused=body/);
   const seen = async (who) => (await go('', { who })).text();
   const mine = await seen('a');
@@ -55,9 +62,21 @@ test('comments need a signed-in visitor, are escaped, and only their writer can 
   const id = mine.match(/comments\/([0-9a-f-]{36})\/delete/)[1];
   await go(`/comments/${id}/delete`, { form: {}, who: 'b' });
   assert.ok((await seen('a')).includes('&#60;b&#62;hi'));
+  assert.ok(mine.includes('<b>Ada_1</b>') && !mine.includes('Other'));
+  // Replies sit under the comment they answer, however deep, and survive it being deleted.
+  const say = async (who, body, parent) => (await go('/comments', { who, form: { body, parent } })).headers.get('location');
+  const r1 = (await say('b', 'first reply', id)).split('#c-')[1], r2 = (await say('a', 'reply to the reply', r1)).split('#c-')[1];
+  await say('b', 'second reply', id);
+  const tree = await seen(), at1 = (w) => tree.indexOf(w);
+  assert.ok(at1('first reply') < at1('reply to the reply') && at1('reply to the reply') < at1('second reply'));
+  assert.ok(tree.indexOf(`id="c-${r2}"`) > tree.indexOf('<ol>', tree.indexOf(`id="c-${r1}"`)));
+  assert.match(await say('b', 'lost', '00000000-0000-0000-0000-000000000000'), /refused=gone/);
+  assert.match(await say('b', '', id), new RegExp(`refused=body&to=${id}#c-${id}`));
   await go(`/comments/${id}/delete`, { form: {}, who: 'a' });
-  assert.ok(!(await seen('a')).includes('&#60;b&#62;hi'));
-  for (let i = 0; i < 5; i++) await go('/comments', { form, who: 'c' });
+  const after = await seen('a');
+  assert.ok(!after.includes('&#60;b&#62;hi') && after.includes('This comment was deleted') && after.includes('first reply'));
+  assert.match(await say('b', 'too late', id), /refused=gone/);
+  for (let i = 0; i < 10; i++) await go('/comments', { form, who: 'c' });
   assert.match((await go('/comments', { form, who: 'c' })).headers.get('location'), /refused=wait/);
 });
 
@@ -103,7 +122,8 @@ test('a submitted world waits for the reviewer, then can be voted on once each a
   assert.equal((await go('/submissions.json')).status, 404);
   assert.equal((await go('/submissions.json', { auth: 'Bearer no' })).status, 404);
   // The reviewer can delete a stranger's comment.
-  await go(`/new/${id}/comments`, { who: 'a', form: { name: 'Al', body: 'rude words' } });
+  await go('/handle', { who: 'a', form: { handle: 'Al_1' } });
+  await go(`/new/${id}/comments`, { who: 'a', form: { body: 'rude words' } });
   const doomed = (await text(`/new/${id}`, { who: 'boss' })).match(/comments\/([0-9a-f-]{36})\/delete/)[1];
   await go(`/new/${id}/comments/${doomed}/delete`, { who: 'boss', form: {} });
   assert.ok(!(await text(`/new/${id}`)).includes('rude words'));
@@ -212,21 +232,24 @@ test('on Cloudflare, anyone can look, people sign in by email to comment, and on
   assert.match((await ask('Ada@a.test')).headers.get('location'), /sent=1/);
   assert.equal(mail[0].to, 'ada@a.test'); assert.ok(!JSON.stringify(env.DB.dump()).includes(mail[0].text.match(/token=([^&]+)/)[1]));
   const token = decodeURIComponent(mail[0].text.match(/token=([^&]+)/)[1]);
-  assert.match(await (await hit(`/signin/open?token=${token}`)).text(), /Almost there/);
+  assert.match(await (await hit(`/signin/open?token=${token}`)).text(), /Signing you in/);
   assert.match((await open1('made-up')).headers.get('location'), /old=1/);
-  const inn = await open1(token); assert.equal(inn.headers.get('location'), '/w/x-1#comments');
+  const inn = await open1(token); assert.equal(inn.headers.get('location'), `/handle?return_to=${encodeURIComponent('/w/x-1#comments')}`);
   assert.match((await open1(token)).headers.get('location'), /old=1/);
   const me = inn.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
   assert.match((await ask('not an email')).headers.get('location'), /bad=1/);
   assert.equal((await ask('b@a.test', { headers: { origin: 'https://evil.test' } })).status, 403);
   await ask('ada@a.test'); await ask('ada@a.test'); assert.match((await ask('ada@a.test')).headers.get('location'), /busy=1/);
   for (let n = 0; n < 7; n++) await ask(`p${n}@a.test`); assert.match((await ask('q@a.test')).headers.get('location'), /busy=1/); assert.equal(mail.length, 10);
-  assert.equal((await hit('/w/x-1/comments', { headers: { cookie: me }, form: { name: 'Ada', body: 'lovely' } })).status, 303);
+  assert.equal((await hit('/handle?return_to=%2Fw%2Fx-1%23comments', { headers: { cookie: me }, form: { handle: 'Ada' } })).headers.get('location'), '/w/x-1#comments');
+  assert.match((await hit('/w/x-1/comments', { headers: { cookie: me }, form: { body: 'lovely' } })).headers.get('location'), /#c-/);
   const mine = await (await hit('/w/x-1', { headers: { cookie: me } })).text(); assert.ok(mine.includes('lovely') && mine.includes('/delete') && mine.includes('Sign out'));
   assert.equal((await hit('/review', { headers: { cookie: me } })).status, 403);
   // The reviewer stays signed in elsewhere, and can delete anyone's comment.
   const rev = await hit('/review', { headers: { 'cf-access-jwt-assertion': await pass() } }); assert.equal(rev.status, 200);
   const boss = rev.headers.getSetCookie()[0].split(';')[0]; assert.ok((await (await hit('/w/x-1', { headers: { cookie: boss } })).text()).includes('/delete'));
+  // Signed in both ways, the reviewer posts under their own handle and can still delete.
+  const both = await (await hit('/w/x-1', { headers: { cookie: `${me}; ${boss}` } })).text(); assert.ok(both.includes('posting as <b>Ada</b>') && both.includes('/delete'));
   // Signing out ends it, and sign-in never sends people to another website.
   await hit('/signout', { headers: { cookie: me }, form: {} }); assert.equal((await hit('/w/x-1/comments', { headers: { cookie: me }, form: { name: 'A', body: 'x' } })).status, 401);
   for (const to of ['//evil.test', 'https://evil.test', '/\\evil.test']) assert.equal((await hit(`/signin?return_to=${encodeURIComponent(to)}`, { e: { ...env, AUTH_SECRET: '' } })).headers.get('location'), '/');
