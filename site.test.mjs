@@ -65,7 +65,7 @@ test('ideas have their own filter, stay out of the mixed list, and unknown kinds
   more = [{ ...w('x:2', 'Paper piano', 'idea', 90000), score: { hot: 50, day: 90000, week: 90000, month: 90000 } }, w('x:3', 'Mystery thing', 'hologram', 99999)];
   const main = await text('/'); assert.ok(main.includes('href="/?show=idea#worlds"') && main.includes('Plain world') && !main.includes('Paper piano') && !main.includes('Mystery thing') && !main.includes('Hot now'));
   for (const top of ['week', 'month', 'latest']) assert.ok(!(await text(`/?top=${top}`)).includes('Paper piano'), top);
-  const ideas = await text('/?show=idea'); assert.ok(ideas.includes('Paper piano') && !ideas.includes('Plain world') && ideas.includes('</svg>Idea</i>'));
+  const ideas = (await text('/?show=idea')).split('<main')[1]; assert.ok(ideas.includes('Paper piano') && !ideas.includes('Plain world') && ideas.includes('</svg>Idea</i>'));
   assert.match(await text('/w/x-2'), /Number 1 today/);
   const hits = await text('/?q=paper'); assert.ok(hits.includes('Paper piano')); assert.ok(!(await text('/?q=mystery')).includes('Mystery thing'));
 });
@@ -84,6 +84,13 @@ test('the daily email goes once a day to people on the list, and to nobody witho
   assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 864e5 }), 'sent to 2');
   for (let n = 10; n < 130; n++) await add(n, 'on');
   assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'sent to 90'); assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'nobody left today');
+});
+test('the portals up top are the best of the last seven days, whatever the list shows', async (t) => {
+  const w = (id, title, day, week, more) => ({ ...world, id, title, picture: 'https://a.test/p.jpg', score: { day, week, month: week }, ...more });
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Today only', 90, 90), w('x:2', 'Great week', 0, 5000), w('x:3', 'Great week', 0, 4000), w('x:4', 'Gone', 0, 9000, { broken: true })));
+  const top = async (p) => { clock += 36e5; const html = await (await worker.fetch(new Request(`https://a.test${p}`))).text(); return [html.slice(0, html.indexOf('<main')).split('class="float').slice(1), html.slice(html.indexOf('<main'))]; };
+  for (const p of ['/', '/?top=latest', '/?show=video']) { const [up] = await top(p); assert.equal(up.length, 2, p); assert.ok(up[0].includes('Great week') && up[0].includes('<b>5,000</b>') && up[0].includes('this week') && up[1].includes('Today only')); }
+  const [up, list] = await top('/'); assert.ok(up[0].includes('href="/w/x-2?top=week"') && !list.includes('Great week'));
 });
 test('Today stays first when Hot now has its own points', async (t) => {
   let hot = false;
@@ -134,7 +141,7 @@ test('serves the feed, the bundled copy if GitHub is down, and sends old address
   assert.equal((await get('/')).status, 200);
   clock += 36e5; up = true;
   for (const p of ['/', '/?top=month&show=world', '/?top=latest', '/?top=nonsense', '/w/x-1', '/w/x-1?top=week']) assert.ok((await (await get(p)).text()).includes('Fresh find'), p);
-  assert.ok(!(await (await get('/?show=video')).text()).includes('Fresh find'));
+  assert.ok(!(await (await get('/?show=video')).text()).split('<main')[1].includes('Fresh find'));
   assert.equal((await get('/2026-12-30/x-1')).headers.get('location'), '/w/x-1');
   for (const p of ['/w/nope', '/pic/w/nope', '/clip/w/nope', '/nope']) assert.equal((await get(p)).status, 404, p);
 });
