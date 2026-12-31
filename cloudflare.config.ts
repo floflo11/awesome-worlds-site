@@ -13,8 +13,14 @@ export default defineConfig(({ isPreview }) => ({
       DB: bindings.d1(isPreview
         ? { name: 'awesome-worlds-site-preview', id: '437ab17e-ce9a-4654-9596-1774e33b37c3' }
         : { name: 'awesome-worlds-site', id: 'e1c8a7cc-7f3d-42b7-a228-a805b957bef8' }),
+      // Google's id for our sign-in. It's public. Empty means commenting and voting aren't open yet.
+      GOOGLE_CLIENT: bindings.text(''),
+      // Reviews, and every preview, are only for the people Andrew chose in Cloudflare Access.
+      PRIVATE: bindings.text(isPreview ? 'yes' : 'no'),
       ACCESS_TEAM: bindings.text('https://sparkling-cell-58b6.cloudflareaccess.com'),
-      ACCESS_AUD: bindings.text('99e289c35f666dbc69a3a0a0c9c037a8ac54928f88fb1ad6caf0cf836bac22e9'),
+      ACCESS_AUD: bindings.text(isPreview ? '99e289c35f666dbc69a3a0a0c9c037a8ac54928f88fb1ad6caf0cf836bac22e9' : '07524fcc5a443c52fc5407ec857d2f53f7ea775d625505895351028b4f19e6b4'),
+      // How often one address can post, so nobody can flood the site.
+      LIMIT: bindings.rateLimit({ namespace: '713001', simple: { limit: 20, period: 60 } }),
     },
   },
 }));

@@ -39,3 +39,6 @@ export function reviewPage(waiting, approved) {
 ${waiting.length ? `<ol>${waiting.map(row).join('')}</ol>` : '<p>Nothing is waiting. New worlds show up here when someone submits one.</p>'}
 ${approved.length ? `<h2>On the site</h2><ol>${approved.map(row).join('')}</ol>` : ''}</main></body></html>`;
 }
+// Google draws its own button here. It sends a signed note back to /signin/google, which checks it.
+export const signInPage = (client, origin) => `${head({ title: 'Sign in, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send"><div><h1>Sign in</h1><p>You only need this to comment or vote. We don't keep your email, and comments show only the name you type.</p></div>
+<div><div id="g_id_onload" data-client_id="${esc(client)}" data-ux_mode="redirect" data-login_uri="${esc(origin)}/signin/google" data-auto_prompt="false"></div><div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_blue" data-shape="pill" data-text="continue_with"></div><script src="https://accounts.google.com/gsi/client" async></script></div></main></body></html>`;

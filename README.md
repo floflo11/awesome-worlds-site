@@ -2,7 +2,7 @@
 
 The website for [Awesome Worlds](https://github.com/andrewsiah/awesome-worlds): the best 3D worlds and videos people post on the internet, sorted by points.
 
-Live at https://awesome-worlds-site.andrew-4ad.workers.dev. It's private for now, so ask Andrew to invite the Google account you use.
+Live at https://awesome-worlds-site.andrew-4ad.workers.dev. Anyone can look around, and people sign in with Google only to comment or vote.
 
 ## Change it
 
@@ -19,7 +19,7 @@ Open http://localhost:4173. It has its own empty database, so nothing you do the
 ## Ship it
 
 1. Make a branch, change something, and run `npm run build && npm test`.
-2. Push it and open a pull request. The checks run, and a comment gives you a preview link with its own test database.
+2. Push it and open a pull request. The checks run, and a comment gives you a preview link with its own test database. Previews are private, so ask Andrew to invite the Google account you use.
 3. Merge it. Every push to `main` goes live by itself in a minute or two. If a check fails, nothing goes live and the old version stays up.
 
 To undo a change, revert it on `main`.
@@ -33,7 +33,7 @@ To undo a change, revert it on `main`.
 | `worker/portals.js` | The portals, their videos, and the flight into a world |
 | `worker/stars.js` | The stars on the first screen |
 | `worker/comments.js`, `submissions.js`, `submit-pages.js`, `visits.js` | Comments, submitted worlds with votes and reviews, and visit counts |
-| `worker/cloudflare.js` | Checks who is signed in before showing anything |
+| `worker/cloudflare.js` | Google sign-in, limits on posting, and keeping reviews and previews private |
 | `drizzle/` | The database tables |
 | `cloudflare.config.ts` | The Cloudflare setup |
 

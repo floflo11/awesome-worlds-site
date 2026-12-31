@@ -29,10 +29,13 @@ jobs:
       - run: npm run validate
       - run: npm test
       - name: Go live
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
         run: |
           npx cf build
           npx cf deploy --prebuilt --no-provision
+      - name: Not live
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::Nothing went live, because the CLOUDFLARE_API_TOKEN secret is missing."
       - name: Make a preview
         if: github.event_name == 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
         env:

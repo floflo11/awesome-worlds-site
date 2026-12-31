@@ -75,9 +75,9 @@ async function sharePicture(url) {
   } catch (e) { console.error('share picture', String(e)); }
   return '';
 }
-// What the daily feed reads. It needs the key, and only approved worlds are in it.
+// What the daily feed reads. Only approved worlds are in it, and those already show on the site. With a key set, it needs the key.
 export async function submissionsFeed(request, env) {
-  if (!env.SUBMISSIONS_KEY || request.headers.get('authorization') !== `Bearer ${env.SUBMISSIONS_KEY}`) return new Response('Not found', { status: 404 });
+  if (env.SUBMISSIONS_KEY && request.headers.get('authorization') !== `Bearer ${env.SUBMISSIONS_KEY}`) return new Response('Not found', { status: 404 });
   const rows = await listSubmissions(env.DB, 'approved', { recent: true, limit: 200 });
   return Response.json({ submissions: rows.map(({ id, url, title, by, blurb, post, image, votes, created_at }) => ({ id, url, title, by, blurb, post, image, votes, submittedAt: new Date(created_at).toISOString() })) }, { headers: { 'cache-control': 'private, no-store' } });
 }
