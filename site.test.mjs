@@ -1,6 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, sorted, page, slug } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug, short } from './dist/server/index.js';
 
 const world = { id: 'x:1', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
 const feed = (...worlds) => Response.json({ worlds });
@@ -161,4 +161,14 @@ test('visits are counted per world, only from our own pages and only for real wo
   assert.ok(/<\/svg>Video<\/i>/.test(home) && /<\/svg>World<\/i>/.test(home));
   assert.match(await get('/w/x-1'), /id="enter"[^>]*target="_blank"/);
   assert.ok(!(await get('/', {})).includes('class="sig seen"'));
+});
+
+test('long titles are shortened at a sentence or a word, never with dots', () => {
+  const name = (title, more) => short({ title, ...more });
+  assert.equal(name('Mote'), 'Mote');
+  assert.equal(name('Anything at all, however long it happens to be, and then some more words', { shortTitle: 'Short' }), 'Short');
+  assert.equal(name('Rick and Morty is my favourite TV show. So I spent 2 days with GPT-6.3 Astra,...'), 'Rick and Morty is my favourite TV show');
+  assert.equal(name('What if GTA was set in Mexico City? I built a 3D open world with 65,907...'), 'What if GTA was set in Mexico City?');
+  const cut = name('I turned an anime video into an in-game 3D cutscene using individual Gaussian splats as animation frames');
+  assert.ok(cut.length <= 60 && !/\.\.|…| using$/.test(cut));
 });

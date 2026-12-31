@@ -62,6 +62,18 @@ function votes(w, top, linked) {
 }
 // The number the list is sorted by, so the order always makes sense. The newest list has no score.
 const points = (w, top) => (top === 'latest' ? '' : `<b>${w.score[top].toLocaleString('en-US')}</b> ${w.score[top] === 1 ? 'point' : 'points'}`);
+// A name short enough to show whole on a portal: the feed's short one, or the first sentence, or as many whole words as fit.
+const LOOSE = /[\s,;:&+(\-–—]+$|\s+(?:a|an|the|and|or|of|in|on|to|with|for|from|by|at|into|using|that|this|so|is|was|are|be|my|i|it|your|his|her|their|now|just|than|make|full)$/i;
+export function short(w) {
+  if (w.shortTitle) return w.shortTitle;
+  const whole = w.title.replace(/\s*(?:\.{3}|…)$/, ''), first = whole.match(/^.{12,64}?[.?!:](?=\s)/u)?.[0].replace(/[.:]$/, '');
+  if (first) return first;
+  if (whole.length <= 64 && whole === w.title) return whole;
+  let name = whole.length <= 60 ? whole : whole.slice(0, 61).replace(/\s+\S*$/, '');
+  if (name.lastIndexOf('(') > name.lastIndexOf(')')) name = name.slice(0, name.lastIndexOf('('));
+  while (LOOSE.test(name)) name = name.replace(LOOSE, '');
+  return name || w.title;
+}
 // A submitted world in the shape the pages use for worlds from the feed.
 const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, pic: s.image ? `/pic/new/${s.id}` : '', title: s.title, visits: s.visits, by: s.by, blurb: s.blurb, play: s.url, post: s.post, votes: s.votes, at: s.created_at, sid: s.id });
 const count = (n) => `<b>${n}</b> ${n === 1 ? 'vote' : 'votes'}`;
@@ -69,9 +81,9 @@ const count = (n) => `<b>${n}</b> ${n === 1 ? 'vote' : 'votes'}`;
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = w.pic;
-  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}${badge(w)}</span>`;
+  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(short(w))}</span>`}${badge(w)}</span>`;
 };
-const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
+const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}</b></a>`;
 // The feed opens every link on each run and marks the ones that fail. They keep their place.
 const BROKEN = '<span class="broken">Link broken</span>';
 // The maker's own words when the feed has them, or what its link test found.
@@ -81,7 +93,7 @@ const posted = (w) => `<time datetime="${esc(w.born)}">${when(Date.parse(w.born)
 function tile(d, i, { big } = {}) {
   const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest';
   return `<li class="video"><a href="${href}">${thumb(d, i)}</a>${latest ? '' : `<span class="rank">${i + 1}</span>`}
-<div><h3><a href="${href}">${esc(w.title)}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}${latest ? '' : `<p class="points">${points(w, d.view.top)}</p>`}<p class="votes">${votes(w, d.view.top)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
+<div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}${latest ? '' : `<p class="points">${points(w, d.view.top)}</p>`}<p class="votes">${votes(w, d.view.top)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
 export const head = ({ title, about, image }) => `<!doctype html>
@@ -131,7 +143,7 @@ ${talk(path, chat)}
 ${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
-const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(w.title)}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="votes"><span>${count(w.votes)}</span>${seen(w)}</p></div></li>`; };
+const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="votes"><span>${count(w.votes)}</span>${seen(w)}</p></div></li>`; };
 // Newest approved submissions. Voting happens on each world's own page.
 const fresh = (rows) => { const d = { worlds: rows.map(sentIn) }; return `<section class="fresh" id="new"><div class="lead"><div><h2>Just submitted</h2><p>${rows.length ? 'Sent in by people who made or found them. Step in and vote for the ones you love.' : 'Made a world, or found a great one? Send it in, and people can vote for it here.'}</p></div><a class="btn" href="/submit">Submit a world</a></div>
 ${rows.length ? `<ol class="grid">${d.worlds.map((_, i) => sentTile(d, i)).join('\n')}</ol>` : ''}</section>`; };
