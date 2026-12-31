@@ -21,8 +21,11 @@ const auth = (env, origin, back = '/') => betterAuth({
 });
 export const canSignIn = (env) => Boolean(env.EMAIL && env.AUTH_SECRET);
 
-async function tooMany(db, asks) {
-  const now = Date.now();
+export const goodEmail = (email) => email.length <= 200 && /^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[a-z0-9-]{2,}$/.test(email);
+// Only fingerprints are kept here.
+export async function tooMany(env, request, hash, email) {
+  const db = env.DB, now = Date.now();
+  const asks = [['mail', await hash(`mail ${env.AUTH_SECRET} ${email}`)], ['from', await hash(`from ${env.AUTH_SECRET} ${request.headers.get('cf-connecting-ip')}`)], ['all', 'all']];
   await db.prepare('DELETE FROM link_asks WHERE at < ?').bind(now - KEEP).run();
   for (const [kind, who] of asks) {
     const [most, span] = CAPS[kind];
@@ -34,11 +37,9 @@ async function tooMany(db, asks) {
 // Says what happened, for the page to show: sent, bad, busy or down.
 export async function askLink(env, request, { origin, back, hash }) {
   const email = String((await request.formData()).get('email') ?? '').trim().toLowerCase();
-  if (email.length > 200 || !/^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[a-z0-9-]{2,}$/.test(email)) return 'bad';
+  if (!goodEmail(email)) return 'bad';
   try {
-    // Only fingerprints are kept here.
-    const asks = [['mail', await hash(`mail ${env.AUTH_SECRET} ${email}`)], ['from', await hash(`from ${env.AUTH_SECRET} ${request.headers.get('cf-connecting-ip')}`)], ['all', 'all']];
-    if (await tooMany(env.DB, asks)) return 'busy';
+    if (await tooMany(env, request, hash, email)) return 'busy';
     await auth(env, origin, back).api.signInMagicLink({ body: { email }, headers: new Headers({ origin }) });
     return 'sent';
   } catch (e) { console.error('sign-in email', e?.code ?? '', String(e?.message ?? e).replace(/\S+@\S+/g, '(email)')); return 'down'; }
@@ -49,10 +50,10 @@ export async function openLink(env, origin, token) {
   const cookies = r.headers.getSetCookie();
   return cookies.some((c) => /session_token=[^;]/.test(c)) ? cookies : null;
 }
-export async function member(env, origin, request) {
+export async function member(env, origin, request, what = (u) => `mail:${u.id}`) {
   if (!canSignIn(env) || !/better-auth\.session_token=/.test(request.headers.get('cookie') ?? '')) return null;
   const s = await auth(env, origin).api.getSession({ headers: new Headers({ cookie: request.headers.get('cookie') }) });
-  return s ? `mail:${s.user.id}` : null;
+  return s ? what(s.user) : null;
 }
 export async function leave(env, origin, request) {
   const r = await auth(env, origin).api.signOut({ headers: new Headers({ cookie: request.headers.get('cookie') ?? '', origin }), asResponse: true });

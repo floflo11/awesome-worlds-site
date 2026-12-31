@@ -55,13 +55,30 @@ const signPage = (body) => `${head({ title: 'Sign in, Awesome Worlds', about: ''
 export function signInPage(q) {
   if (q.has('sent')) return signPage(`<div class="sent"><h1>Check your email</h1><p>We sent you a link to sign in. It works once, for 15 minutes. If you don't see it, look in your spam folder.</p><p><a class="btn ghost" href="/signin?return_to=${back(q)}">Use another email</a></p></div>`);
   const why = Object.keys(NOT_SENT).find((k) => q.has(k));
-  return signPage(`<div><h1>Sign in</h1><p>You only need this to comment or vote. We'll email you a link, so there's no password. We use your email only to sign you in, and never show it.</p></div>
+  return signPage(`<div><h1>Sign in</h1><p>You only need this to comment or vote. We'll email you a link, so there's no password. We never show your email.</p></div>
 <form method="post" action="/signin?return_to=${back(q)}">${why ? `<p class="refused" role="alert">${NOT_SENT[why]}</p>` : ''}<label>Your email<input type="email" name="email" required maxlength="200" autocomplete="email" autofocus></label><button class="btn">Email me a link</button></form>`);
 }
+const FINISH = `<script>(()=>{const f=document.querySelector('#in');let done;const go=()=>{if(!done&&document.visibilityState==='visible'){done=true;f.submit()}};go();document.addEventListener('visibilitychange',go)})()</script>`;
 // Finishes by itself once someone is looking at the page. The button is for browsers without scripts.
 export const openPage = (q) => signPage(`<div><h1>Signing you in</h1><p>This takes a second. If nothing happens, press the button.</p></div>
 <form id="in" method="post" action="/signin/open?return_to=${back(q)}"><input type="hidden" name="token" value="${esc(q.get('token') ?? '')}"><button class="btn">Sign in</button></form>
-<script>(()=>{const f=document.querySelector('#in');let done;const go=()=>{if(!done&&document.visibilityState==='visible'){done=true;f.submit()}};go();document.addEventListener('visibilitychange',go)})()</script>`);
+${FINISH}`);
 const NO_HANDLE = { shape: 'Use 3 to 20 letters, numbers, dashes or underscores.', taken: 'That handle is taken. Try another one.' };
-export const handlePage = ({ back, refused, was = '' }) => signPage(`<div><h1>Pick your handle</h1><p>This is the name people see on everything you post here. You can't change it later, and your email is never shown.</p></div>
-<form method="post" action="/handle?return_to=${encodeURIComponent(back)}">${NO_HANDLE[refused] ? `<p class="refused" role="alert">${NO_HANDLE[refused]}</p>` : ''}<label>Handle<small>3 to 20 letters, numbers, dashes or underscores</small><input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus value="${esc(was)}"></label><button class="btn">Use this handle</button></form>`).replace('Sign in, Awesome', 'Pick your handle, Awesome');
+export const handlePage = ({ back, refused, was = '', mail, news }) => signPage(`<div><h1>Pick your handle</h1><p>This is the name people see on everything you post here. You can't change it later, and your email is never shown.</p></div>
+<form method="post" action="/handle?return_to=${encodeURIComponent(back)}">${NO_HANDLE[refused] ? `<p class="refused" role="alert">${NO_HANDLE[refused]}</p>` : ''}<label>Handle<small>3 to 20 letters, numbers, dashes or underscores</small><input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus value="${esc(was)}"></label>${mail ? `<label class="tick"><input type="checkbox" name="news" value="1"${news ? ' checked' : ''}><span>Email me the day's top projects. You can unsubscribe any time.</span></label>` : ''}<button class="btn">Use this handle</button></form>`).replace('Sign in, Awesome', 'Pick your handle, Awesome');
+// The daily email: the box to ask for it, and the pages its links open.
+export const newsBox = () => `<section class="missed"><h2>Get the top projects by email</h2><p>The day's best 3D worlds and videos, once a day.</p>
+<form method="post" action="/newsletter"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="you@example.com" aria-label="Your email"><button class="btn">Sign me up</button></form></section>`;
+const NEWS = {
+  sent: ['Check your email', 'We sent you a link to confirm. Once you open it, you\'re on the list.'],
+  joined: ['You\'re on the list', 'The daily email starts soon. Every one has a link to unsubscribe.'],
+  bad: ['Check that address', NOT_SENT.bad], busy: ['Wait a little', 'Too many links were asked for. Try again in 15 minutes.'], down: ['That didn\'t work', 'We couldn\'t send the email. Try again in a few minutes.'],
+  old: ['That link is out of date', 'It was already used, or it\'s more than a day old. Sign up again to get a new one.'],
+};
+const newsPage = (title, words, more = '') => signPage(`<div${more ? '' : ' class="sent"'}><h1>${title}</h1><p>${words}</p>${more ? '' : '<p><a class="btn" href="/">See today\'s portals</a></p>'}</div>${more}`).replace('Sign in, Awesome', 'Daily email, Awesome');
+export function newsletterPage(path, q) {
+  if (path === '/newsletter/confirm') return newsPage('Adding you to the list', 'This takes a second. If nothing happens, press the button.', `<form id="in" method="post" action="/newsletter/confirm"><input type="hidden" name="token" value="${esc(q.get('token') ?? '')}"><button class="btn">Send me the daily email</button></form>${FINISH}`);
+  if (path === '/newsletter/stop') return q.has('done') ? newsPage('You\'re unsubscribed', 'We won\'t send you the daily email any more.') : newsPage('Stop the daily email?', 'You won\'t get any more of them. If you have an account, it stays.', `<form method="post" action="/newsletter/stop?id=${encodeURIComponent(q.get('id') ?? '')}"><button class="btn">Unsubscribe</button></form>`);
+  const said = NEWS[Object.keys(NEWS).find((k) => q.has(k))];
+  return said ? newsPage(...said) : signPage(newsBox()).replace('Sign in, Awesome', 'Daily email, Awesome');
+}

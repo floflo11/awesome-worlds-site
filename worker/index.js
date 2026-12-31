@@ -1,6 +1,6 @@
 import { visitor, readComments, threads, handleOf, takeHandle, addComment, removeComment } from './comments.js';
 import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
-import { submitPage, missedBox, claimPage, reviewPage, signInPage, openPage, handlePage } from './submit-pages.js';
+import { submitPage, missedBox, claimPage, reviewPage, signInPage, openPage, handlePage, newsBox, newsletterPage } from './submit-pages.js';
 import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
 const FEED = 'https://raw.githubusercontent.com/andrewsiah/awesome-worlds/main/';
@@ -193,7 +193,7 @@ export function searchPage(worlds, q, show, { sent = [] }) {
 ${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}${missedBox()}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
 const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
-export function page(worlds, view, { origin, sent = [], me = '', stamp, missed }) {
+export function page(worlds, view, { origin, sent = [], me = '', stamp, missed, news }) {
   const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
   const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
@@ -208,7 +208,7 @@ ${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(KINDS, 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
-${missedBox(missed)}
+<div class="asks">${missedBox(missed)}${news ? newsBox() : ''}</div>
 ${rest.length ? `<section class="rest"><h2>${latest ? 'Earlier' : 'And everything else'}</h2><ol class="grid">${rest.map((_, i) => tile(d, i + 10)).join('\n')}</ol></section>` : ''}</main>${FOOT}
 <script>${CLIENT}</script><script>${PORTALS}</script>${at ? `<script>{const ago=${ago},t=document.querySelector('#ago');setInterval(()=>{t.textContent=ago(Date.parse(t.dateTime))},6e4)}</script>` : ''}</body></html>`;
 }
@@ -262,10 +262,10 @@ async function handle(request, env, { origin, searchParams }) {
   if (!env.DB) return missing();
   if (!user) return go(signIn(back));
   if (await handleOf(env.DB, user)) return go(back);
-  if (request.method !== 'POST') return show(handlePage({ back }));
+  if (request.method !== 'POST') return show(handlePage({ back, mail: user.id.startsWith('mail:') }));
   const bad = badPost(request, origin); if (bad) return bad;
-  const was = (await request.formData()).get('handle'), refused = await takeHandle(env.DB, user, was);
-  return refused ? show(handlePage({ back, refused, was })) : go(back);
+  const form = await request.formData(), was = form.get('handle'), refused = await takeHandle(env.DB, user, was);
+  return refused ? show(handlePage({ back, refused, was, mail: user.id.startsWith('mail:'), news: form.has('news') })) : go(back);
 }
 async function submit(request, env, { origin, searchParams }) {
   const user = visitor(request), me = await handleOf(env.DB, user);
@@ -354,6 +354,7 @@ export default {
     if (pathname === '/submissions.json') return submissionsFeed(request, env);
     if (pathname === '/signin') return env.SIGN_IN ? show(signInPage(at.searchParams)) : go(`/signin-with-chatgpt${at.search}`);
     if (pathname === '/signin/open' && env.SIGN_IN) return show(openPage(at.searchParams));
+    if (/^\/newsletter(\/confirm|\/stop)?$/.test(pathname) && env.SIGN_IN === 'email') return show(newsletterPage(pathname, searchParams));
     if (pathname === '/handle') return handle(request, env, at);
     if (pathname === '/submit') return submit(request, env, at);
     if (/^\/review(\/|$)/.test(pathname)) return review(request, env, at);
@@ -387,6 +388,6 @@ export default {
       return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams).show, { sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
     const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
-    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept.hot), { origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
+    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept.hot), { news: env.SIGN_IN === 'email', origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };

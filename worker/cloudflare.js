@@ -2,6 +2,7 @@
 // - People sign in with a link sent to their email, only to comment or vote. See signin.js.
 // - The review page, and every preview, sit behind Cloudflare Access, which lets in only the people Andrew chose. Its signed pass is checked here too.
 import site from '../dist/server/index.js';
+import { askToJoin, confirm, join, stop } from './newsletter.js';
 import { askLink, canSignIn, leave, member, openLink } from './signin.js';
 
 const WHO = 'oai-authenticated-user-id'; // the header the site reads, named by its first host
@@ -55,7 +56,7 @@ async function answer(request, env, ctx) {
   if (!closed && !post && OLD.includes(hostname) && pathname !== '/submissions.json') return new Response(null, { status: 301, headers: { location: `${HOME}${pathname}${search}` } });
   const guarded = closed || /^\/review(\/|$)/.test(pathname);
   if (post && env.LIMIT && !(await env.LIMIT.limit({ key: `${request.headers.get('cf-connecting-ip')}${/\/visit$/.test(pathname) ? ' visit' : ''}` })).success) return no('Too many at once. Wait a minute and try again.', 429);
-  let user = null, fresh = null, owner = false;
+  let user = null, fresh = null, owner = false; const on = canSignIn(env);
   if (guarded) {
     const who = await readPass(request.headers.get('cf-access-jwt-assertion'), { from: [env.ACCESS_TEAM], aud: env.ACCESS_AUD, keys: `${env.ACCESS_TEAM}/cdn-cgi/access/certs` });
     if (!who) return no('This page is private.');
@@ -65,7 +66,7 @@ async function answer(request, env, ctx) {
       if (await current(env.DB, request) !== user) fresh = await start(env.DB, user);
     }
   } else {
-    const back = local(searchParams.get('return_to'), origin), on = canSignIn(env);
+    const back = local(searchParams.get('return_to'), origin);
     if (/^\/signin(\/open)?$/.test(pathname)) {
       if (!on) return go(back);
       if (post) {
@@ -75,6 +76,12 @@ async function answer(request, env, ctx) {
         const cookies = await openLink(env, origin, String((await request.formData()).get('token') ?? ''));
         return cookies ? go(`/handle?return_to=${encodeURIComponent(back)}`, ...cookies) : await member(env, origin, request) ? go(back) : say('old'); // already in, so an old link does no harm
       }
+    }
+    if (post && pathname === '/newsletter/stop') { await stop(env.DB, searchParams.get('id')); return go('/newsletter/stop?done=1'); } // mail apps press this for people, so it can come from anywhere
+    if (post && /^\/newsletter(\/confirm)?$/.test(pathname)) {
+      if (request.headers.get('origin') !== origin) return no('Not allowed');
+      if (pathname === '/newsletter') return go(`/newsletter?${on ? await askToJoin(env, request, { origin, hash }) : 'down'}=1`);
+      return go(`/newsletter?${await confirm(env.DB, (await request.formData()).get('token'), hash) ? 'joined' : 'old'}=1`);
     }
     if (pathname === '/signout') {
       if (!post || request.headers.get('origin') !== origin) return no('Not allowed');
@@ -86,10 +93,13 @@ async function answer(request, env, ctx) {
     user = mail ?? boss ?? null;
     owner = Boolean(boss) && (await env.DB.prepare("SELECT value FROM settings WHERE key = 'reviewer'").bind().first())?.value === boss;
   }
+  // Someone picking their handle can also ask for the daily email. Their sign-in link already proved the address.
+  const news = post && pathname === '/handle' && on && (await request.clone().formData().catch(() => null))?.get('news') === '1' ? await member(env, origin, request, (u) => u.email) : null;
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) if (name.startsWith('oai-') || name.startsWith('cf-access-') || name === 'cookie') headers.delete(name);
   if (user) headers.set(WHO, user);
   const r = await site.fetch(new Request(request, { headers }), { ...env, OWNER: owner, SIGN_IN: canSignIn(env) || closed ? 'email' : 'off' }, ctx);
+  if (news && r.status === 303) await join(env.DB, news).catch((e) => console.error('newsletter', String(e)));
   if (!fresh) return r;
   const out = new Response(r.body, r); out.headers.append('set-cookie', fresh); out.headers.set('cache-control', 'private, no-store');
   return out;

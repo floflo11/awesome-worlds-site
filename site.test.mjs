@@ -48,6 +48,14 @@ test('a pasted link needs nothing else, waits for the reviewer, and gets its nam
   assert.deepEqual([got.title, got.image], ['Tom & the <Orb>', 'https://new.example.com/c.png']);
   assert.ok((await (await hit(`/new/${id}`)).text()).includes('Tom &#38; the &#60;Orb&#62;'));
 });
+test('the daily email lists each project once, says how to stop, and escapes what strangers wrote', async () => {
+  const { compose, short } = await import('./worker/newsletter.js');
+  const w = (title, day) => ({ title, by: 'a<b', blurb: '<script>x</script>', path: '/w/x', pic: '/pic/w/x', score: { day } });
+  const m = compose([w('One', 9), w('One', 8), w('Two', 1200)], { origin: 'https://a.test', id: 'k9', address: '1 Main St', day: Date.UTC(2026, 11, 31, 5) });
+  assert.equal(m.subject, 'One, and 1 more'); assert.ok(m.html.includes('December 30') && m.html.includes('1 Main St') && m.html.includes('1,200 points') && m.html.includes('src="https://a.test/pic/w/x"') && !m.html.includes('<script>'));
+  assert.equal(m.headers['List-Unsubscribe'], '<https://a.test/newsletter/stop?id=k9>'); assert.ok(m.html.includes('/newsletter/stop?id=k9') && m.text.includes('/newsletter/stop?id=k9'));
+  assert.equal(short('PC &amp; phone https://t.co/x #indie'), 'PC & phone'); assert.match(short('word '.repeat(60)), /word…$/);
+});
 test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
@@ -288,6 +296,23 @@ test('on Cloudflare, anyone can look, people sign in by email to comment, and on
   // The reviewer stays signed in elsewhere, and can delete anyone's comment.
   const rev = await hit('/review', { headers: { 'cf-access-jwt-assertion': await pass() } }); assert.equal(rev.status, 200);
   const boss = rev.headers.getSetCookie()[0].split(';')[0]; assert.ok((await (await hit('/w/x-1', { headers: { cookie: boss } })).text()).includes('/delete'));
+  // The daily email: only by asking, only after opening the link, and one press stops it.
+  mail.length = 0; clock += 864e5 + 1e3; const readers = async () => (await env.DB.prepare('SELECT email, status, id FROM readers ORDER BY email').all()).results;
+  assert.equal((await readers()).length, 0);
+  const want = (email, more) => hit('/newsletter', { form: { email, ...more } }).then((r) => r.headers.get('location'));
+  assert.match(await want('Fan@a.test'), /sent=1/); assert.match(await want('nope'), /bad=1/); await want('bot@a.test', { website: 'x' });
+  assert.deepEqual((await readers()).map((r) => [r.email, r.status]), [['fan@a.test', 'waiting']]); assert.equal(mail.length, 1);
+  const seal = mail[0].text.match(/token=(\w+)/)[1]; assert.ok(!JSON.stringify(env.DB.dump()).includes(seal));
+  assert.match((await hit('/newsletter/confirm', { form: { token: 'made-up' } })).headers.get('location'), /old=1/);
+  assert.match((await hit('/newsletter/confirm', { form: { token: '' } })).headers.get('location'), /old=1/);
+  assert.match((await hit('/newsletter/confirm', { form: { token: seal } })).headers.get('location'), /joined=1/);
+  const [fan] = await readers(); assert.equal(fan.status, 'on'); await want('fan@a.test'); assert.equal(mail.length, 1);
+  await hit(`/newsletter/stop?id=${fan.id}`, { headers: { origin: 'https://mail.test' }, form: { 'List-Unsubscribe': 'One-Click' } }); assert.equal((await readers())[0].status, 'off');
+  assert.match(await (await hit('/newsletter/stop?done=1')).text(), /unsubscribed/);
+  await ask('new@a.test'); const nu = (await open1(decodeURIComponent(mail.at(-1).text.match(/token=([^&]+)/)[1]))).headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  assert.match(await (await hit('/handle', { headers: { cookie: nu } })).text(), /name="news" value="1">/); // not ticked for them
+  assert.match(await (await hit('/handle', { headers: { cookie: nu }, form: { handle: 'ADA', news: '1' } })).text(), /name="news" value="1" checked>/); assert.equal((await readers()).length, 1);
+  await hit('/handle', { headers: { cookie: nu }, form: { handle: 'Nu_1', news: '1' } }); assert.deepEqual((await readers()).map((r) => r.status), ['off', 'on']);
   // Signed in both ways, the reviewer posts under their own handle and can still delete.
   const both = await (await hit('/w/x-1', { headers: { cookie: `${me}; ${boss}` } })).text(); assert.ok(both.includes('posting as <b>Ada</b>') && both.includes('/delete'));
   // Signing out ends it, and sign-in never sends people to another website.
