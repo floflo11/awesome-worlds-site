@@ -1,6 +1,6 @@
 # Awesome Worlds site
 
-The website for [Awesome Worlds](https://github.com/andrewsiah/awesome-worlds): the best 3D worlds and videos people post on the internet, sorted by points.
+The website for [Awesome Worlds](https://github.com/andrewsiah/awesome-worlds): the best 3D worlds people post on the internet, for anyone to open and play.
 
 Live at https://awesomeworlds.com. Anyone can look around, and people sign in with a link sent to their email, only to comment or vote.
 

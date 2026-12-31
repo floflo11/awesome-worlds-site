@@ -73,7 +73,6 @@ test('public pages count once when visible, separate visits after 30 minutes, an
   listeners.click({ button: 0, target });
   listeners.auxclick({ button: 2, target });
   listeners.auxclick({ button: 1, target });
-  listeners.click({ target: { closest: (selectors) => selectors.includes('#player') } });
   listeners.click({ target, defaultPrevented: true });
   listeners.click({ target: { closest: () => null } });
   now += 31 * 60000;
@@ -82,7 +81,7 @@ test('public pages count once when visible, separate visits after 30 minutes, an
   render({ doNotTrack: '1' });
   localStorage.getItem = () => { throw Error('blocked'); };
   render();
-  assert.deepEqual(calls.map(([url]) => url), ['x', 'view', 'reddit', 'open', 'open', 'open', 'direct', 'view'].map(e => '/traffic/visit?event=' + e));
+  assert.deepEqual(calls.map(([url]) => url), ['x', 'view', 'reddit', 'open', 'open', 'direct', 'view'].map(e => '/traffic/visit?event=' + e));
   for (const [, options] of calls) {
     assert.equal(options.method, 'POST');
     assert.equal(options.credentials, 'omit');

@@ -77,9 +77,8 @@ export const TRAFFIC = String.raw`<script data-traffic>(()=>{
   document.addEventListener('visibilitychange',view);
   addEventListener('pageshow',e=>{if(e.persisted){restored=true;pending=true;view()}});
   view();
-  // Delegation includes the link inside the video dialog, parsed after this script.
   function outbound(e){
-    if(!e.defaultPrevented && e.target.closest?.('a#enter,a#play,#player .under a'))send('open');
+    if(!e.defaultPrevented && e.target.closest?.('a#enter'))send('open');
   }
   document.addEventListener('click',outbound);
   document.addEventListener('auxclick',e=>{if(e.button===1)outbound(e)});

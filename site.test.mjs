@@ -1,26 +1,19 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { esc, web, sorted, page, slug, short, found, player, topToday } from './dist/server/index.js';
+import worker, { esc, web, sorted, page, slug, short, found, topToday } from './dist/server/index.js';
 
-const world = { id: 'x:1', picture: 'img/x-1.jpg', kind: 'world', title: '<script>alert(1)</script>', play: 'javascript:alert(1)', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
+const world = { id: 'x:1', picture: 'img/x-1.jpg', kind: 'world', title: '<script>alert(1)</script>', play: 'https://world.example.com/', born: '2026-12-20T00:00:00Z', score: { day: 5, week: 5, month: 5 }, signals: [{ source: 'X', page: 'https://x.com/1', count: 9, unit: 'likes on X', today: 5, week: 7, month: 9 }] };
 const feed = (...worlds) => Response.json({ worlds });
 let clock = Date.now(); // each test starts after the last one's copy of the feed is out of date
 beforeEach((t) => { clock += 36e5; t.mock.method(Date, 'now', () => clock); });
 
 test('text from the feed is escaped and only web links survive', () => {
-  const html = page([{ ...world, path: '/w/x-1', pic: '/pic/w/x-1' }], { top: 'day', show: 'all' }, { origin: '' });
+  const html = page([{ ...world, play: 'javascript:alert(1)', pic: '/pic/w/x-1', path: '/w/x-1' }], { top: 'day' }, { origin: '' });
   assert.ok(!html.includes('<script>alert') && !html.includes('javascript:'));
   assert.equal(esc('"'), '&#34;');
   assert.equal(web('data:text/html,x'), '');
   assert.match(html, /class="points"><span class="sig"><b>5<\/b><svg.*?<\/svg><span class="vh"> points/);
   assert.ok(!html.includes('likes') && html.includes('#i-x'));
-});
-test('sorts by period or newest, and by kind', () => {
-  const w = (id, kind, born, day, month) => ({ id, kind, born, score: { day, week: 0, month } });
-  const all = [w('a', 'world', '2026-12-01', 0, 9), w('b', 'video', '2026-12-30', 3, 3), w('c', 'world', '2026-12-29', 5, 5)];
-  const ids = (top, show = 'all') => sorted(all, { top, show }).map((x) => x.id).join('');
-  assert.deepEqual([ids('day'), ids('week'), ids('month'), ids('latest'), ids('month', 'world'), ids('latest', 'video')], ['cb', '', 'acb', 'bca', 'ac', 'b']);
-  assert.equal(all.map((x) => x.id).join(''), 'abc');
 });
 test('a pasted link needs nothing else, waits for the reviewer, and gets its name when approved', async (t) => {
   const { localDb } = await import('./scripts/local-db.mjs'), env = { DB: localDb() };
@@ -36,7 +29,7 @@ test('a pasted link needs nothing else, waits for the reviewer, and gets its nam
   assert.equal(await send('javascript:alert(1)'), '/?missed=url#missed');
   assert.equal(await send('https://www.known.example.com/play/?ref=1'), '/?missed=have&w=x-1#missed');
   assert.match(await send('https://twitter.com/A/status/9?s=20'), /missed=have/);
-  assert.match(await send('https://www.youtube.com/watch?v=other'), /missed=sent/);
+  assert.match(await send('https://www.youtube.com/watch?v=other'), /missed=post/);
   assert.match(await (await hit('/?missed=have&w=x-1')).text(), /We already have that one\. <a href="\/w\/x-1">/);
   await send('https://bot.example.com/', { website: 'spam' });
   assert.ok(!(await (await hit('/')).text()).includes('new.example.com'));
@@ -51,23 +44,10 @@ test('a pasted link needs nothing else, waits for the reviewer, and gets its nam
 test('the daily email lists each project once, says how to stop, and escapes what strangers wrote', async () => {
   const { compose, short } = await import('./worker/newsletter.js');
   const w = (title, day, kind = 'world') => ({ kind, title, by: 'a<b', blurb: '<script>x</script>', path: '/w/x', pic: '/pic/w/x', score: { day } });
-  const m = compose([w('Zero', 99, 'idea'), w('One', 9), w('One', 8), w('Two', 1200)], { origin: 'https://a.test', id: 'k9', address: '1 Main St', day: Date.UTC(2026, 11, 31, 5) });
+  const m = compose([w('Zero', 99, 'video'), w('One', 9), w('One', 8), w('Two', 1200)], { origin: 'https://a.test', id: 'k9', address: '1 Main St', day: Date.UTC(2026, 11, 31, 5) });
   assert.equal(m.subject, 'One, and 1 more'); assert.ok(m.html.includes('December 30') && m.html.includes('1 Main St') && m.html.includes('1,200 points') && m.html.includes('src="https://a.test/pic/w/x"') && !m.html.includes('<script>'));
   assert.equal(m.headers['List-Unsubscribe'], '<https://a.test/newsletter/stop?id=k9>'); assert.ok(m.html.includes('/newsletter/stop?id=k9') && m.text.includes('/newsletter/stop?id=k9'));
   assert.equal(short('PC &amp; phone https://t.co/x #indie'), 'PC & phone'); assert.match(short('word '.repeat(60)), /word…$/);
-});
-test('ideas have their own filter, stay out of the mixed list, and unknown kinds stay out of everything', async (t) => {
-  let more = [];
-  const w = (id, title, kind, day) => ({ ...world, id, title, kind, score: { day, week: day, month: day } });
-  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Plain world', 'world', 5), ...more));
-  const text = async (p) => { clock += 36e5; return (await worker.fetch(new Request(`https://a.test${p}`))).text(); };
-  const none = await text('/?show=idea'); assert.ok(!none.includes('show=idea') && none.includes('Everything') && none.includes('Plain world'));
-  more = [{ ...w('x:2', 'Paper piano', 'idea', 90000), score: { hot: 50, day: 90000, week: 90000, month: 90000 } }, w('x:3', 'Mystery thing', 'hologram', 99999)];
-  const main = await text('/'); assert.ok(main.includes('href="/?show=idea#worlds"') && main.includes('Plain world') && !main.includes('Paper piano') && !main.includes('Mystery thing') && !main.includes('Hot now'));
-  for (const top of ['week', 'month', 'latest']) assert.ok(!(await text(`/?top=${top}`)).includes('Paper piano'), top);
-  const ideas = (await text('/?show=idea')).split('<main')[1]; assert.ok(ideas.includes('Paper piano') && !ideas.includes('Plain world') && ideas.includes('</svg>Idea</i>'));
-  assert.match(await text('/w/x-2'), /Number 1 today/);
-  const hits = await text('/?q=paper'); assert.ok(hits.includes('Paper piano')); assert.ok(!(await text('/?q=mystery')).includes('Mystery thing'));
 });
 test('the daily email goes once a day to people on the list, and to nobody without a key', async (t) => {
   const { sendDaily } = await import('./worker/newsletter.js'), { localDb } = await import('./scripts/local-db.mjs'), DB = localDb(), out = []; let ok = true;
@@ -85,34 +65,32 @@ test('the daily email goes once a day to people on the list, and to nobody witho
   for (let n = 10; n < 130; n++) await add(n, 'on');
   assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'sent to 90'); assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'nobody left today');
 });
+test('sorts by period or newest', () => {
+  const w = (id, born, day, month) => ({ id, born, score: { day, week: 0, month } }), all = [w('a', '2026-12-01', 0, 9), w('b', '2026-12-30', 3, 3), w('c', '2026-12-29', 5, 5)];
+  assert.deepEqual(['day', 'week', 'month', 'latest'].map((top) => sorted(all, { top }).map((x) => x.id).join('')), ['cb', '', 'acb', 'bca']);
+  assert.equal(all.map((x) => x.id).join(''), 'abc');
+});
+test('shows only worlds that open and can be played right away', async (t) => {
+  const w = (id, title, more) => ({ ...world, id, title, score: { hot: 9, day: 9, week: 9, month: 9 }, ...more });
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Good world'), w('x:2', 'Hidden film', { kind: 'video' }), w('x:3', 'Hidden idea', { kind: 'idea' }), w('x:4', 'Hidden broken', { broken: true }), w('x:5', 'Hidden login', { needs: 'sign-in' }), w('x:6', 'Hidden forum', { play: 'https://discourse.threejs.org/t/x/1' }), w('x:7', 'Hidden none', { play: '' }), w('x:8', 'Desktop world', { needs: 'webgpu' })));
+  const get = (p) => { clock += 36e5; return worker.fetch(new Request(`https://a.test${p}`)); };
+  for (const p of ['/', '/?top=day', '/?top=month', '/?top=latest', '/?show=video', '/?q=hidden', '/?q=world', '/w/x-1']) { const html = await (await get(p)).text(); assert.ok(!html.includes('>Hidden '), p); if (p !== '/?q=hidden') assert.ok(html.includes('Good world') && html.includes('Desktop world'), p); }
+  assert.equal((await get('/w/x-2')).headers.get('location'), '/'); assert.equal((await get('/w/nope')).status, 404);
+});
+test('sorts like Reddit, and leaves Hot out until its score is ready', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'One', score: { hot: 5, day: 0, week: 7, month: 7 } })); clock += 36e5;
+  const text = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text(), home = await text('/');
+  assert.ok(home.includes('Top worlds of the last 24 hours') && home.includes('>24 hours</a>') && home.includes('>Latest</a>') && !home.includes('>Hot</a>'));
+  assert.ok(!(await text('/?top=latest')).includes('>24 hours</a>')); assert.ok((await text('/?top=hot')).includes('Top worlds of the last 24 hours'));
+  const html = page([{ ...world, title: 'One', pic: '/pic/w/x-1', path: '/w/x-1', born: new Date(clock - 5 * 864e5).toISOString(), score: { hot: 3, day: 0, week: 0, month: 7, total: 40 } }], { top: 'hot', hot: true }, { origin: '' });
+  assert.ok(html.includes('Hot worlds') && html.includes('<b>40</b>') && html.includes('5 days ago') && html.includes('href="/?top=hot#worlds" aria-current="true">Hot') && html.includes('href="/#worlds">Top') && !html.includes('>24 hours</a>'));
+});
 test('the portals up top are the best of the last seven days, whatever the list shows', async (t) => {
   const w = (id, title, day, week, more) => ({ ...world, id, title, picture: 'https://a.test/p.jpg', score: { day, week, month: week }, ...more });
   t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Today only', 90, 90), w('x:2', 'Great week', 0, 5000), w('x:3', 'Great week', 0, 4000), w('x:4', 'Gone', 0, 9000, { broken: true })));
   const top = async (p) => { clock += 36e5; const html = await (await worker.fetch(new Request(`https://a.test${p}`))).text(); return [html.slice(0, html.indexOf('<main')).split('class="float').slice(1), html.slice(html.indexOf('<main'))]; };
-  for (const p of ['/', '/?top=latest', '/?show=video']) { const [up] = await top(p); assert.equal(up.length, 2, p); assert.ok(up[0].includes('Great week') && up[0].includes('<b>5,000</b>') && up[0].includes('this week') && up[1].includes('Today only')); }
-  const [up, list] = await top('/'); assert.ok(up[0].includes('href="/w/x-2?top=week"') && !list.includes('Great week'));
-});
-test('Today stays first when Hot now has its own points', async (t) => {
-  let hot = false;
-  const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ at: new Date(clock - 12 * 6e4).toISOString(), worlds: [w('x:1', 'Big all day', 900, 3), w('x:2', 'Rising fast', 40, 31), w('x:3', 'Quiet', 7, 0), ...Array.from({ length: 8 }, (_, i) => w('x:' + (i + 4), 'Daily ' + i, 1, 0))] }));
-  const text = async (p) => { clock += 36e5; return (await worker.fetch(new Request(`https://a.test${p}`))).text(); };
-  const today = await text('/'); assert.ok(!today.includes('Hot now') && today.indexOf('Big all day') < today.indexOf('Rising fast') && today.includes('12 minutes ago'));
-  assert.ok((await text('/?top=hot')).includes('Today’s top'));
-  hot = true;
-  const home = await text('/');
-  assert.ok(home.includes('Explore today’s top 10') && home.includes('<h2>Today’s top 10'));
-  assert.ok(home.includes('href="/#worlds" aria-current="true">Today') && home.includes('href="/?top=hot#worlds">Hot now'));
-  const ten = home.split('<ol class="grid top">')[1].split('</ol>')[0];
-  assert.equal(ten.split('<li').length - 1, 10);
-  assert.ok(ten.indexOf('Big all day') < ten.indexOf('Rising fast') && ten.includes('Quiet'));
-  assert.ok((await text('/?top=unknown')).includes('Explore today’s top 10'));
-  const now = await text('/?top=hot'), list = now.slice(now.indexOf('<main'));
-  assert.ok(now.includes('Explore what’s hot now') && list.indexOf('Rising fast') < list.indexOf('Big all day') && !list.includes('Quiet') && list.includes('<b>31</b>') && now.includes('href="/#worlds">Today'));
-  assert.ok((await text('/?top=day')).includes('Quiet'));
-  assert.match(await text('/w/x-2'), /Number 2 today/);
-  assert.match(await text('/w/x-2?top=hot'), /Number 1 right now[\s\S]*in the last 3 hours/);
-  assert.match(await text('/w/x-3'), /Number 3 today/);
+  for (const p of ['/', '/?top=latest', '/?top=month']) { const [up] = await top(p); assert.equal(up.length, 2, p); assert.ok(up[0].includes('Great week') && up[0].includes('<b>5,000</b>') && up[0].includes('this week') && up[1].includes('Today only')); }
+  const [up, list] = await top('/'); assert.ok(up[0].includes('href="/w/x-2?top=week"') && list.includes('Today only'));
 });
 test('only projects with their own cover can take a featured spot or a rank', async (t) => {
   const cards = [
@@ -127,10 +105,13 @@ test('only projects with their own cover can take a featured spot or a rank', as
     assert.ok(!html.includes('Missing cover') && !html.includes('Forum logo'));
     assert.ok(html.split('<ol class="grid top">')[1].split('</ol>')[0].includes('Covered 9'));
   }
+  const home = await read('/');
+  assert.ok(home.includes('Explore today’s top 10') && home.includes('href="/#worlds" aria-current="true">24 hours'));
+  assert.equal(home.split('<ol class="grid top">')[1].split('</ol>')[0].match(/<li class="video">/g).length, 10);
   assert.equal((await topToday()).length, 11);
-  assert.ok((await read('/w/x-0')).includes('Number 1 today'));
+  assert.ok((await read('/w/x-0')).includes('Number 1 in the last 24 hours'));
   const bare = await read('/w/x-none');
-  assert.ok(bare.includes('Missing cover') && !bare.includes('Number 1 today'));
+  assert.ok(bare.includes('Missing cover') && !bare.includes('Number 1 in the last 24 hours'));
   assert.ok((await read('/?q=Missing')).includes('Missing cover'));
 });
 test('serves the feed, the bundled copy if GitHub is down, and sends old addresses on', async (t) => {
@@ -141,7 +122,6 @@ test('serves the feed, the bundled copy if GitHub is down, and sends old address
   assert.equal((await get('/')).status, 200);
   clock += 36e5; up = true;
   for (const p of ['/', '/?top=month&show=world', '/?top=latest', '/?top=nonsense', '/w/x-1', '/w/x-1?top=week']) assert.ok((await (await get(p)).text()).includes('Fresh find'), p);
-  assert.ok(!(await (await get('/?show=video')).text()).split('<main')[1].includes('Fresh find'));
   assert.equal((await get('/2026-12-30/x-1')).headers.get('location'), '/w/x-1');
   for (const p of ['/w/nope', '/pic/w/nope', '/clip/w/nope', '/nope']) assert.equal((await get(p)).status, 404, p);
 });
@@ -258,20 +238,10 @@ test('a maker\'s video is passed on in pieces, and anything else is refused', as
   assert.match(await (await get('/w/x-1')).text(), /data-src="\/clip\/w\/x-1"/);
 });
 
-test('a world whose link is broken keeps its place and says so', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'Gone', play: 'https://gone.example.com', broken: true, score: { day: 9, week: 9, month: 9 } }, { ...world, id: 'x:2', title: 'Fine', play: 'https://fine.example.com' }));
-  const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
-  const home = (await get('/')).split('id="worlds"')[1];
-  assert.ok(home.indexOf('Gone') < home.indexOf('Fine'));
-  assert.equal(home.split('Link broken').length, 2);
-  assert.match(await get('/w/x-1'), /Try it anyway/);
-  assert.ok(!(await get('/w/x-2')).includes('Try it anyway'));
-});
-
 test('a world page says what it needs, and prefers the note', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, needs: 'sign-in' }, { ...world, id: 'x:2', needs: 'webgpu', note: 'Desktop only' }, { ...world, id: 'x:3', needs: 'constructor' }));
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, needs: 'webgpu' }, { ...world, id: 'x:2', needs: 'webgpu', note: 'Desktop only' }, { ...world, id: 'x:3', needs: 'constructor' }));
   const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
-  assert.match(await get('/w/x-1'), /class="note">Needs a sign-in</);
+  assert.match(await get('/w/x-1'), /class="note">Needs a desktop browser with WebGPU</);
   const both = await get('/w/x-2');
   assert.ok(both.includes('Desktop only') && !both.includes('with WebGPU'));
   assert.ok(!(await get('/w/x-3')).includes('native code'));
@@ -279,7 +249,7 @@ test('a world page says what it needs, and prefers the note', async (t) => {
 
 test('visits are counted per world, only from our own pages and only for real worlds', async (t) => {
   const { localDb } = await import('./scripts/local-db.mjs');
-  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, play: 'https://one.example.com' }, { ...world, id: 'x:2', kind: 'video' }));
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, play: 'https://one.example.com' }, { ...world, id: 'x:2' }));
   const env = { DB: localDb() };
   const post = (p, origin = 'https://a.test') => worker.fetch(new Request(`https://a.test${p}`, { method: 'POST', headers: { origin } }), env);
   assert.equal((await post('/w/x-1/visit', 'https://evil.test')).status, 403);
@@ -289,7 +259,6 @@ test('visits are counted per world, only from our own pages and only for real wo
   const home = await get('/');
   assert.equal(home.match(/class="sig seen"/g).length, 1);
   assert.match(home, /<b>2<\/b><svg.*?<\/svg><span class="vh"> visits/);
-  assert.ok(/<\/svg>Video<\/i>/.test(home) && /<\/svg>World<\/i>/.test(home));
   assert.match(await get('/w/x-1'), /id="enter"[^>]*target="_blank"/);
   assert.ok(!(await get('/', {})).includes('class="sig seen"'));
 });
@@ -306,20 +275,14 @@ test('long titles are shortened at a sentence or a word, never with dots', () =>
 
 test('search looks through everything by word, and shows what was typed safely', async (t) => {
   const w = (id, title, more) => ({ id, kind: 'world', title, score: { day: 0, week: 0, month: 1 }, ...more });
-  const all = [w('a', 'Indicate'), w('b', 'My cat in 3D', { kind: 'video' }), w('c', 'Fence', { blurb: 'A cat walks' }), w('d', 'Café Three.js', { by: 'Ada' }), w('e', '战双世界地图')];
-  const ids = (q, show) => found(all, q, show).map((x) => x.id).join('');
-  assert.deepEqual([ids('CAT'), ids('cat', 'world'), ids('cafe three.js ada'), ids('世界'), ids('dog'), ids('  .')], ['bc', 'c', 'd', 'e', '', '']);
+  const all = [w('a', 'Indicate'), w('b', 'My cat in 3D'), w('c', 'Fence', { blurb: 'A cat walks' }), w('d', 'Café Three.js', { by: 'Ada' }), w('e', '战双世界地图')];
+  const ids = (q) => found(all, q).map((x) => x.id).join('');
+  assert.deepEqual([ids('CAT'), ids('cafe three.js ada'), ids('世界'), ids('dog'), ids('  .')], ['bc', 'd', 'e', '', '']);
   t.mock.method(globalThis, 'fetch', async () => feed({ ...world, title: 'Old find', score: { day: 0, week: 0, month: 0 } }));
   const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
   assert.match(await get('/?q=old'), /1 result for[^]*Old find/);
   const odd = await get(`/?q=${encodeURIComponent('"><script>alert(2)</script>')}`);
   assert.ok(odd.includes('Nothing found') && !odd.includes('<script>alert(2)'));
-});
-
-test('only posts from X and Reddit play on our page, and other videos keep their link', async (t) => {
-  assert.match(player('https://x.com/ada/status/123?s=20'), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=123&/);
-  assert.match(player('https://www.reddit.com/r/threejs/comments/1ab/hello/'), /^https:\/\/embed\.reddit\.com\/r\/threejs\/comments\/1ab\/hello\/\?/);
-  for (const bad of ['https://x.com.evil.test/a/status/1', 'https://example.com/v', 'javascript:alert(1)', '']) assert.equal(player(bad), null);
 });
 
 test('on Cloudflare, anyone can look, people sign in by email to comment, and only the reviewer sees reviews', async (t) => {
