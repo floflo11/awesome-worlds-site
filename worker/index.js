@@ -59,6 +59,8 @@ function popularity(w) {
     total: signals.map((s) => `${s.count.toLocaleString('en-US')} ${esc(s.unit.replace(' on X', ''))} on <a href="${esc(web(s.page))}">${esc(s.source)}</a>`).join(', '),
   };
 }
+// The video from the maker's post, passed on by this site so a portal can draw it.
+const film = (d, i) => (d.worlds[i].video ? `/clip/${d.day}/${i}` : '');
 const picture = (d, i) => (d.worlds[i].pic ?? d.worlds[i].picture ? d.worlds[i].pic ?? `/pic/${d.day}/${i}` : '');
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -71,7 +73,7 @@ const source = (w) => [...new Set((w.signals ?? []).map((x) => x.source))].join(
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = picture(d, i);
-  return `<span class="thumb${src ? '' : ' bare'}">${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
+  return `<span class="thumb${src ? '' : ' bare'}"${film(d, i) ? ` data-video="${film(d, i)}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(w.title)}</span>`}</span>`;
 };
 const credit = (w, p) => `<p class="credit">${p.total}${w.by ? `, by ${esc(w.by)}` : ''}</p>`;
 const floater = (d, i, n) => `<a class="float f${n + 1}" href="${to(d, d.worlds[i])}">${thumb(d, i, { eager: true })}<b>${esc(d.worlds[i].title)}</b></a>`;
@@ -106,6 +108,8 @@ function talk(path, { comments, user, name, refused }) {
   return `<section class="talk" id="comments"><div><h2>Comments${comments.length ? ` <span>${comments.length}</span>` : ''}</h2>${form}</div>
 ${comments.length ? `<ol>${comments.map((c) => `<li><p class="who"><b>${esc(c.name)}</b> <time datetime="${new Date(c.created_at).toISOString()}">${when(c.created_at)}</time></p><p class="body">${esc(c.body)}</p>${user && (user.owner || user.id === c.user_id) ? `<form method="post" action="${path}/comments/${esc(c.id)}/delete"><button class="quiet">Delete</button></form>` : ''}</li>`).join('')}</ol>` : '<p class="empty">No comments yet. Say what you found in this world.</p>'}</section>`;
 }
+// Plays the video behind a world's page, picking up where the portal left off.
+const ROLL = `<script>(()=>{const v=document.querySelector('.sight video');if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;let t=0;try{t=Number(sessionStorage.getItem('from'))||0;sessionStorage.removeItem('from')}catch{}v.addEventListener('loadedmetadata',()=>{if(t<v.duration)v.currentTime=t},{once:true});v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src=v.dataset.src;v.play().catch(()=>{});new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause()).observe(v)})()</script>`;
 const voteButton = (w, path, user, on) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
   : `<a class="btn ghost" target="_top" href="/signin-with-chatgpt?return_to=${encodeURIComponent(path)}">Sign in with ChatGPT to vote</a>`);
@@ -114,7 +118,7 @@ export function worldPage(d, i, { origin, hasVoted, ...chat }) {
   const near = (n, word) => (d.worlds[n] ? `<li class="video"><a href="${to(d, d.worlds[n])}">${thumb(d, n)}</a>${mine ? '' : `<span class="rank">${n + 1}</span>`}<div><h3><a href="${to(d, d.worlds[n])}">${esc(d.worlds[n].title)}</a></h3><p class="credit">${word}</p></div></li>` : '');
   return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
-<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${mine ? '/#new' : `/${d.day}#worlds`}">${mine ? 'All new worlds' : `All ${d.worlds.length} portals`}</a></nav>
+<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${film(d, i) ? `<video data-src="${film(d, i)}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${mine ? '/#new' : `/${d.day}#worlds`}">${mine ? 'All new worlds' : `All ${d.worlds.length} portals`}</a></nav>
 <div class="tell"><div><p class="spot-no">${mine ? `Submitted ${when(w.at)}` : `Number ${i + 1} on ${fmt(d.day, { month: 'long', day: 'numeric' })}`}</p><h1>${esc(w.title)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
 <div class="go">${mine ? `<p class="tally" id="vote">${count(w.votes)}</p>${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}` : `<p class="tally"><b>${p.big}</b> ${p.small}</p>${credit(w, p)}`}${play ? `<a class="btn" href="${play}" target="_blank" rel="noopener">Enter this world</a>` : ''}${mine ? voteButton(w, path, chat.user, hasVoted) : ''}${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}</div></div></header>
 <main class="inside">
@@ -157,6 +161,20 @@ async function relay(url, cache = 'public, max-age=3600') {
   const type = r?.headers.get('content-type') ?? '';
   if (!r?.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(type) || Number(r.headers.get('content-length') ?? 0) > 8e6) return new Response('Not found', { status: 404 });
   return new Response(r.body, { headers: { 'content-type': type, 'cache-control': cache, 'x-content-type-options': 'nosniff' } });
+}
+
+async function clip(request, day, i) {
+  const src = (await readDay(day))?.worlds[i]?.video;
+  const url = src && (web(src) || new URL(src, `${FEED}site/`).href), range = request.headers.get('range');
+  const none = () => new Response('Not found', { status: 404 });
+  if (!url) return none();
+  // Phones ask for a video in pieces, so pass the piece they want along.
+  const r = await fetch(url, { headers: range ? { range } : {} }).catch(() => null);
+  const kind = r?.headers.get('content-type') ?? '', type = /^video\/(mp4|webm|quicktime)/.test(kind) ? kind : /octet-stream/.test(kind) && /\.(mp4|webm)(\?|$)/i.exec(url) ? `video/${/\.webm/i.test(url) ? 'webm' : 'mp4'}` : '';
+  if (!r || ![200, 206].includes(r.status) || !type) return none();
+  const headers = { 'content-type': type, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes' };
+  for (const h of ['content-length', 'content-range']) if (r.headers.has(h)) headers[h] = r.headers.get(h);
+  return new Response(r.body, { status: r.status, headers });
 }
 
 const HTML = {
@@ -247,6 +265,8 @@ export default {
     if (sent) return submitted(request, env, at, sent[2], sent[3]);
     const pic = pathname.match(/^\/pic\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})$/);
     if (pic) return image(pic[1], Number(pic[2]));
+    const reel = pathname.match(/^\/clip\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})$/);
+    if (reel) return clip(request, reel[1], Number(reel[2]));
     const place = pathname.match(/^\/(\d{4}-\d{2}-\d{2})\/([a-z0-9-]{1,120})(\/comments(?:\/([0-9a-f-]{36})\/delete)?)?$/);
     if (place) {
       const [, day, name, chat, doomed] = place;

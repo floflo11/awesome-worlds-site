@@ -106,3 +106,18 @@ test('a submitted world waits for the reviewer, then can be voted on once each a
   assert.equal((await go(`/new/${id}`)).status, 404);
   assert.equal((await votes()).length, 0);
 });
+
+test('a maker\'s video is passed on in pieces, and anything else is refused', async (t) => {
+  let kind = 'video/mp4', asked;
+  t.mock.method(globalThis, 'fetch', async (u, o) => {
+    if (String(u).includes('2026-12-21.json')) return Response.json({ ...day('2026-12-21'), worlds: [{ ...world, video: 'https://v.example.com/a.mp4' }, world] });
+    if (!String(u).startsWith('https://v.example.com')) return new Response('', { status: 404 });
+    asked = o.headers.range; return new Response('ab', { status: 206, headers: { 'content-type': kind, 'content-range': 'bytes 0-1/9' } });
+  });
+  const get = (p) => worker.fetch(new Request(`https://a.test${p}`, { headers: { range: 'bytes=0-1' } }));
+  const r = await get('/clip/2026-12-21/0');
+  assert.deepEqual([r.status, asked, r.headers.get('content-range')], [206, 'bytes=0-1', 'bytes 0-1/9']);
+  kind = 'text/html'; assert.equal((await get('/clip/2026-12-21/0')).status, 404);
+  assert.equal((await get('/clip/2026-12-21/1')).status, 404);
+  assert.match(await (await get('/2026-12-21/x-1')).text(), /data-src="\/clip\/2026-12-21\/0"/);
+});
