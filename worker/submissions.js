@@ -24,12 +24,16 @@ export async function claimReviewer(db, user, code) {
   return isReviewer(db, user);
 }
 // Returns the reason a submission was refused, or nothing once it is waiting for review.
+// A post, a video or a page of code isn't something people can open and play.
+const POSTS = /^(?:[\w-]+\.)*(?:x\.com|twitter\.com|reddit\.com|redd\.it|youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|facebook\.com|threads\.(?:net|com)|linkedin\.com|bsky\.app|github\.com|news\.ycombinator\.com|discourse\.threejs\.org)$/;
+export const isPost = (u) => { try { return POSTS.test(new URL(u).hostname); } catch { return false; } };
 export async function addSubmission(db, form, from = '') {
   if (form.get('website')) return ''; // hidden from people, so only a bot fills it in
   const line = (k) => tidy(form.get(k)).replace(/\s+/g, ' ');
   const quick = form.get('quick') === '1', url = link(form.get('url')), title = quick ? '' : line('title'), // a quick one is only a link, and gets its name when it's approved
     by = line('by'), blurb = line('blurb');
   if (!url) return 'url';
+  if (isPost(url)) return 'post';
   if ((!title && !quick) || title.length > 80) return 'title';
   if (by.length > 40 || blurb.length > 200) return 'long';
   const [post, image] = ['post', 'image'].map((k) => (tidy(form.get(k)) ? link(form.get(k)) || null : ''));

@@ -3,6 +3,7 @@ import { esc, head, when } from './index.js';
 import { nameless } from './submissions.js';
 const WHY = {
   url: 'Add the full link to your world, starting with https://.',
+  post: 'That link opens a post, a video or code. Add the link that opens the world itself, so people can play it right away.',
   title: 'Add a name of up to 80 characters.',
   long: 'Keep your name under 40 characters and the description under 200.',
   link: 'The post and picture links need to start with https://. You can also leave them empty.',
@@ -15,9 +16,9 @@ export function submitPage({ sent, refused, me = '', was = {} } = {}) {
   const field = (name, label, more = '', hint = '') => `<label>${label}${hint ? `<small>${hint}</small>` : ''}<input name="${name}" value="${esc(was[name])}" ${more}></label>`;
   const body = sent
     ? `<div class="sent"><h1>Your world is in</h1><p>We look at every world before it goes up. Once it's approved, it shows under Just submitted, where people can vote for it.</p><p><a class="btn" href="/submit">Submit another world</a></p></div>`
-    : `<div><h1>Submit a world</h1><p>Built a 3D world people can open in a browser, or found a great one? Send us the link. The most loved ones can make the daily top 10.</p>${me ? `<p class="note">You're submitting as <b>${esc(me)}</b>.</p>` : ''}</div>
+    : `<div><h1>Submit a world</h1><p>Built a 3D world people can open and play in a browser, or found a great one? Send us the link that opens it. The most loved ones can make the top 10.</p>${me ? `<p class="note">You're submitting as <b>${esc(me)}</b>.</p>` : ''}</div>
 <form method="post" action="/submit">${WHY[refused] ? `<p class="refused" role="alert">${WHY[refused]}</p>` : ''}
-${field('url', 'Link to the world', 'type="url" required maxlength="500" placeholder="https://"')}
+${field('url', 'Link that opens the world', 'type="url" required maxlength="500" placeholder="https://"', 'People should be able to play it right away, without signing in')}
 ${field('title', 'Name of the world', 'required maxlength="80"')}
 ${field('by', 'Who made it', 'maxlength="40"', 'Optional')}
 <label>What is it like in there?<small>Optional, one sentence</small><textarea name="blurb" maxlength="200" rows="2">${esc(was.blurb)}</textarea></label>
@@ -28,8 +29,8 @@ ${field('image', 'Link to a thumbnail', 'type="url" maxlength="500" placeholder=
   return `${head({ title: 'Submit a world, Awesome Worlds', about: 'Send us a 3D world people can open in a browser.' })}<header class="plain">${bar}</header><main class="send">${body}</main></body></html>`;
 }
 // One link, nothing else. It joins the same review queue.
-const HAVE = { url: 'That doesn\'t look like a full link. It needs to start with https://.', twice: 'Someone already sent us that one. It\'s waiting for review, or already on the site.', busy: WHY.busy, down: 'Your link couldn\'t be saved. Try again in a few minutes.' };
-export const missedBox = ({ said = '', have } = {}) => `<section class="missed" id="missed"><h2>Did we miss one?</h2>${said === 'sent' ? '<p role="status">Thanks. We\'ll take a look, and add it if it fits.</p>' : '<p>Paste a link to a 3D world or video, and we\'ll take a look.</p>'}${said === 'have' && have ? `<p class="refused" role="alert">We already have that one. <a href="${have.path}">See ${esc(have.title)}</a></p>` : HAVE[said] ? `<p class="refused" role="alert">${HAVE[said]}</p>` : ''}
+const HAVE = { url: 'That doesn\'t look like a full link. It needs to start with https://.', post: WHY.post, twice: 'Someone already sent us that one. It\'s waiting for review, or already on the site.', busy: WHY.busy, down: 'Your link couldn\'t be saved. Try again in a few minutes.' };
+export const missedBox = ({ said = '', have } = {}) => `<section class="missed" id="missed"><h2>Did we miss one?</h2>${said === 'sent' ? '<p role="status">Thanks. We\'ll take a look, and add it if it fits.</p>' : '<p>Paste the link to a 3D world people can open and play, and we\'ll take a look.</p>'}${said === 'have' && have ? `<p class="refused" role="alert">We already have that one. <a href="${have.path}">See ${esc(have.title)}</a></p>` : HAVE[said] ? `<p class="refused" role="alert">${HAVE[said]}</p>` : ''}
 <form method="post" action="/submit"><input type="hidden" name="quick" value="1"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><input type="url" name="url" required maxlength="500" placeholder="https://" aria-label="Link"><button class="btn">Send link</button></form></section>`;
 export function claimPage(code) {
   return `${head({ title: 'Review, Awesome Worlds', about: '' })}<header class="plain">${bar}</header><main class="send"><div><h1>Become the reviewer</h1><p>You'll approve or decline submitted worlds, and you can delete any comment. This works for one person only.</p></div>
@@ -65,9 +66,9 @@ export const openPage = (q) => signPage(`<div><h1>Signing you in</h1><p>This tak
 ${FINISH}`);
 const NO_HANDLE = { shape: 'Use 3 to 20 letters, numbers, dashes or underscores.', taken: 'That handle is taken. Try another one.' };
 export const handlePage = ({ back, refused, was = '', mail, news }) => signPage(`<div><h1>Pick your handle</h1><p>This is the name people see on everything you post here. You can't change it later, and your email is never shown.</p></div>
-<form method="post" action="/handle?return_to=${encodeURIComponent(back)}">${NO_HANDLE[refused] ? `<p class="refused" role="alert">${NO_HANDLE[refused]}</p>` : ''}<label>Handle<small>3 to 20 letters, numbers, dashes or underscores</small><input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus value="${esc(was)}"></label>${mail ? `<label class="tick"><input type="checkbox" name="news" value="1"${news ? ' checked' : ''}><span>Email me the day's top projects. You can unsubscribe any time.</span></label>` : ''}<button class="btn">Use this handle</button></form>`).replace('Sign in, Awesome', 'Pick your handle, Awesome');
+<form method="post" action="/handle?return_to=${encodeURIComponent(back)}">${NO_HANDLE[refused] ? `<p class="refused" role="alert">${NO_HANDLE[refused]}</p>` : ''}<label>Handle<small>3 to 20 letters, numbers, dashes or underscores</small><input name="handle" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus value="${esc(was)}"></label>${mail ? `<label class="tick"><input type="checkbox" name="news" value="1"${news ? ' checked' : ''}><span>Email me the day's top worlds. You can unsubscribe any time.</span></label>` : ''}<button class="btn">Use this handle</button></form>`).replace('Sign in, Awesome', 'Pick your handle, Awesome');
 // The daily email: the box to ask for it, and the pages its links open.
-export const newsBox = () => `<section class="missed"><h2>Get the top projects by email</h2><p>The day's best 3D worlds and videos, once a day.</p>
+export const newsBox = () => `<section class="missed"><h2>Get the top worlds by email</h2><p>The day's best 3D worlds, once a day.</p>
 <form method="post" action="/newsletter"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="you@example.com" aria-label="Your email"><button class="btn">Sign me up</button></form></section>`;
 const NEWS = {
   sent: ['Check your email', 'We sent you a link to confirm. Once you open it, you\'re on the list.'],

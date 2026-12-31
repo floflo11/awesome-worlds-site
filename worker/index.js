@@ -1,5 +1,5 @@
 import { visitor, readComments, threads, handleOf, takeHandle, addComment, removeComment } from './comments.js';
-import { isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
+import { isPost, isReviewer, claimReviewer, addSubmission, listSubmissions, oneSubmission, voted, vote, decide, submissionsFeed } from './submissions.js';
 import { submitPage, missedBox, claimPage, reviewPage, signInPage, openPage, handlePage, newsBox, newsletterPage } from './submit-pages.js';
 import { visitsOf, addVisit, ARRIVE } from './visits.js';
 // Awesome Worlds. Reads the feed from GitHub on request, so new finds appear without publishing again.
@@ -17,6 +17,10 @@ export const tidy = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0
 // The feed carries links written by strangers, so only web addresses get through.
 export const web = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 export const slug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// Only worlds a visitor can open and play right away. The rest stay in the feed, with their comments and votes, but aren't shown.
+const plays = (w) => w.kind === 'world' && Boolean(web(w.play)) && !isPost(w.play) && !w.broken && w.needs !== 'sign-in';
+// Hot fades with age, so it's worth seeing on a quiet day too. The feed works it out. Turn this on when score.hot holds the fading score.
+const HOT = false;
 let kept = null; // { at, worlds }, kept for five minutes, and longer if GitHub doesn't answer
 async function load() {
   if (kept && Date.now() - kept.at < FRESH_MS) return kept.worlds;
@@ -25,33 +29,27 @@ async function load() {
     const r = await fetch(`${FEED}data/worlds.json`, { signal: AbortSignal.timeout(6000) });
     if (!r.ok) throw new Error(`feed ${r.status}`);
     ({ worlds: list, at: stamp } = await r.json());
-    if (!Array.isArray(list) || !(list = list.filter((w) => w.kind !== 'all' && Object.hasOwn(KINDS, w.kind))).length) throw new Error('unexpected feed'); // a kind this site doesn't know yet stays out
+    if (!Array.isArray(list) || !list.some(plays)) throw new Error('unexpected feed');
   } catch (e) { console.error('feed', String(e)); list = kept?.raw ?? FALLBACK.worlds; stamp = kept?.stamp ?? FALLBACK.at; }
-  kept = { at: Date.now(), raw: list, stamp, hot: list.some((w) => MIXED.includes(w.kind) && w.score?.hot > 0), ideas: list.some((w) => w.kind === 'idea'), worlds: list.map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: w.picture ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
+  kept = { at: Date.now(), raw: list, stamp, hot: HOT && list.some((w) => plays(w) && w.score?.hot > 0), worlds: list.filter(plays).map((w) => { const name = slug(w.id); return { ...w, path: `/w/${name}`, pic: w.picture ? `/pic/w/${name}` : '', clip: w.video ? `/clip/w/${name}` : '' }; }) };
   return kept.worlds;
 }
-// What the visitor picked: a period or the newest first, and worlds, videos or both.
-const TOPS = { hot: 'Hot now', day: 'Today', week: 'Week', month: 'Month', latest: 'Latest' };
-// The third kind: real things people built, shown working in a video. Change its name here, in the plural and the singular.
-const IDEAS = ['Ideas', 'Idea'];
-const KINDS = { all: 'Everything', world: 'Worlds', video: 'Videos', idea: IDEAS[0] };
-const MIXED = ['world', 'video']; // what the list shows until someone picks a kind. Ideas can have far more likes, so they'd fill it.
-const shown = (ideas, all = KINDS.all) => ({ all: ideas ? all : KINDS.all, world: KINDS.world, video: KINDS.video, ...(ideas && { idea: KINDS.idea }) });
-// Hot now comes first, unless the feed has nothing gaining points at the moment.
-const pick = (q, { hot = false, ideas = false } = {}) => ({ first: hot ? 'hot' : 'day', top: Object.hasOwn(TOPS, q.get('top')) && (hot || q.get('top') !== 'hot') ? q.get('top') : hot ? 'hot' : 'day', show: Object.hasOwn(shown(ideas), q.get('show')) ? q.get('show') : 'all' });
-const query = ({ top, show, first = 'day' }) => { const q = new URLSearchParams(); if (show !== 'all') q.set('show', show); if (top !== first) q.set('top', top); return q.size ? `?${q}` : ''; };
-export function sorted(worlds, { top, show }) {
-  const some = worlds.filter((w) => (show === 'all' ? MIXED.includes(w.kind) : w.kind === show));
-  return top === 'latest' ? some.sort((a, b) => Date.parse(b.born) - Date.parse(a.born)) : some.filter((w) => w.score[top] > 0).sort((a, b) => b.score[top] - a.score[top] || (b.score.day ?? 0) - (a.score.day ?? 0));
+// What the visitor picked. Hot comes first, then the top of a period, then the newest.
+const PERIODS = { day: '24 hours', week: '7 days', month: 'Month' };
+const TOPS = { hot: 'Hot', ...PERIODS, latest: 'Latest' };
+const pick = (q, { hot = false } = {}) => { const first = hot ? 'hot' : 'week', top = q.get('top'); return { first, top: Object.hasOwn(TOPS, top) && (hot || top !== 'hot') ? top : first }; };
+const query = ({ top, first = 'week' }) => (top === first ? '' : `?top=${top}`);
+export function sorted(worlds, { top }) {
+  return top === 'latest' ? [...worlds].sort((a, b) => Date.parse(b.born) - Date.parse(a.born)) : worlds.filter((w) => w.score[top] > 0).sort((a, b) => b.score[top] - a.score[top] || (b.score.month ?? 0) - (a.score.month ?? 0));
 }
 // Search looks through everything, whatever the period. Every word has to match the start of a word.
 const plain = (s) => ` ${String(s ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 const asked = (q) => tidy(q.get('q')).replace(/\s+/g, ' ').slice(0, 80);
-export function found(worlds, words, show = 'all') {
+export function found(worlds, words) {
   const terms = plain(words).trim().split(' ').filter(Boolean), has = (text, t) => text.includes(/[^\x00-\x7f]/.test(t) ? t : ` ${t}`);
   if (!terms.length) return [];
-  return worlds.filter((w) => show === 'all' || (w.kind ?? 'world') === show).map((w) => {
-    const name = plain(`${w.title} ${w.shortTitle ?? ''}`), all = `${name}${plain(`${w.by ?? ''} ${w.blurb ?? ''} ${(w.signals ?? []).map((s) => s.source).join(' ')} ${w.kind ?? 'world'}`)}`;
+  return worlds.map((w) => {
+    const name = plain(`${w.title} ${w.shortTitle ?? ''}`), all = `${name}${plain(`${w.by ?? ''} ${w.blurb ?? ''} ${(w.signals ?? []).map((s) => s.source).join(' ')}`)}`;
     return { w, hit: terms.every((t) => has(all, t)), named: terms.filter((t) => has(name, t)).length, score: w.score?.month ?? 0 };
   }).filter((x) => x.hit).sort((a, b) => b.named - a.named || b.score - a.score).map((x) => x.w);
 }
@@ -60,9 +58,7 @@ const ICONS = {
   star: 'M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.900l-6.400 3.500 1.400-7.100-5.300-5 7.200-.9z', up: 'M12 2.500 21.500 13H15.500v8.500h-7V13H2.500z', heart: 'M12 21.300 3.300 12.600a5.600 5.600 0 0 1 0-8 5.700 5.700 0 0 1 8 0l.7.7.7-.7a5.700 5.700 0 0 1 8 0 5.600 5.600 0 0 1 0 8z', play: 'M6 3.200v17.600a1 1 0 0 0 1.500.9l14.600-8.800a1 1 0 0 0 0-1.800L7.500 2.300A1 1 0 0 0 6 3.200z',
 };
 // Drawn as lines rather than filled shapes.
-const LINES = { bulb: 'M9 18h6M10 21.500h4M8.700 15.200a6.500 6.500 0 1 1 6.600 0c-.500.400-.800 1-.800 1.600V18h-5v-1.200c0-.600-.300-1.200-.800-1.600z', globe: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19', search: 'M10.500 3.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM15.700 15.700 21 21', eye: 'M1.500 12S5.300 5 12 5s10.500 7 10.500 7-3.800 7-10.500 7S1.500 12 1.500 12zM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z' };
-const kindOf = (w) => (w.kind === 'idea' ? ['bulb', IDEAS[1]] : w.kind === 'video' ? ['play', 'Video'] : ['globe', 'World']);
-const badge = (w, name = 'kind') => { const [i, word] = kindOf(w); return `<i class="${name}">${icon(i)}${word}</i>`; };
+const LINES = { globe: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19', search: 'M10.500 3.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM15.700 15.700 21 21', eye: 'M1.500 12S5.300 5 12 5s10.500 7 10.500 7-3.800 7-10.500 7S1.500 12 1.500 12zM12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z' };
 const seen = (w, always) => (w.visits || always ? `<span class="sig seen"${w.visits ? '' : ' hidden'}><b>${(w.visits ?? 0).toLocaleString('en-US')}</b>${icon('eye')}<span class="vh"> visits</span></span>` : '');
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const LOGO = { GitHub: 'github', Reddit: 'reddit', X: 'x', 'Hacker News': 'hn', 'three.js forum': 'three' };
@@ -71,7 +67,8 @@ const CONTACT = 'theandrewsiah@gmail.com';
 const FOOT = `<footer class="foot"><p>Follow us <a href="https://x.com/iris_y_meng" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@iris_y_meng<span class="vh"> on X</span></a> <a href="https://x.com/theandrewsiah" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>@theandrewsiah<span class="vh"> on X</span></a></p>${CONTACT ? `<a class="btn ghost" href="mailto:${CONTACT}">Contact us</a>` : ''}</footer>`;
 // The one number people see: its points, with a star. Lists are sorted by it, so the order always makes sense.
 const stars = (n) => `<span class="sig"><b>${n.toLocaleString('en-US')}</b>${icon('star')}<span class="vh"> ${n === 1 ? 'point' : 'points'}</span></span>`;
-const points = (w, top) => stars(w.sent ? w.votes : w.score?.[top] ?? w.score?.month ?? 0);
+// Hot and Latest show everything it has earned.
+const points = (w, top) => stars(w.sent ? w.votes : w.score?.[Object.hasOwn(PERIODS, top) ? top : 'total'] ?? w.score?.month ?? 0);
 // The logos of the places it was posted.
 function places(w, linked) {
   const by = new Map((w.signals ?? []).map((s) => [s.source, s.page]));
@@ -98,19 +95,17 @@ const sentIn = (s) => ({ sent: true, id: `site:${s.id}`, path: `/new/${s.id}`, p
 // The picture the maker chose. A world without one gets its name on a starry card instead.
 const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = w.pic;
-  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(short(w))}</span>`}${badge(w)}</span>`;
+  return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(short(w))}</span>`}</span>`;
 };
 const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}<small>${points(d.worlds[i], d.view.top)} this week</small></b></a>`;
-// The feed opens every link on each run and marks the ones that fail. They keep their place.
-const BROKEN = '<span class="broken">Link broken</span>';
 // The maker's own words when the feed has them, or what its link test found.
-const NEEDS = { webgpu: 'Needs a desktop browser with WebGPU', 'sign-in': 'Needs a sign-in' };
+const NEEDS = { webgpu: 'Needs a desktop browser with WebGPU' };
 const needs = (w) => w.note || (Object.hasOwn(NEEDS, w.needs) ? NEEDS[w.needs] : '');
 const posted = (w) => `<time datetime="${esc(w.born)}">${when(Date.parse(w.born))}</time>`;
 function tile(d, i, { big } = {}) {
-  const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest';
+  const w = d.worlds[i], href = `${w.path}${query(d.view)}`, latest = d.view.top === 'latest', age = latest ? posted(w) : d.view.top === 'hot' ? ago(Date.parse(w.born)) : '';
   return `<li class="video"><a href="${href}">${thumb(d, i)}</a>${latest ? '' : `<span class="rank">${i + 1}</span>`}
-<div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || latest ? `<p class="credit">${[w.by ? esc(w.by) : '', latest ? posted(w) : ''].filter(Boolean).join(', ')}</p>` : ''}<p class="points">${points(w, d.view.top)}${places(w)}${seen(w)}${w.broken ? BROKEN : ''}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
+<div><h3><a href="${href}">${esc(short(w))}</a></h3>${w.by || age ? `<p class="credit">${[w.by ? esc(w.by) : '', age].filter(Boolean).join(', ')}</p>` : ''}<p class="points">${points(w, d.view.top)}${places(w)}${seen(w)}</p>${big && w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div></li>`;
 }
 
 export const head = ({ title, about, image }) => `<!doctype html>
@@ -146,72 +141,55 @@ ${comments.length ? `<ol>${threads(comments).map((c) => row(c)).join('')}</ol>` 
 // Plays the video behind a world's page, picking up where the portal left off.
 const ROLL = `<script>(()=>{const v=document.querySelector('.sight video');if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;let t=0;try{t=Number(sessionStorage.getItem('from'))||0;sessionStorage.removeItem('from')}catch{}v.addEventListener('loadedmetadata',()=>{if(t<v.duration)v.currentTime=t},{once:true});v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src=v.dataset.src;v.play().catch(()=>{});new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause()).observe(v)})()</script>`;
 // Some internet providers block new websites, so a world can work for us and not for this visitor. This asks from their side.
-// The maker's own post, played on our page, so they keep the credit and the views. Null when the site has no player we can use.
-export function player(link) {
-  let u; try { u = new URL(link); } catch { return null; }
-  const x = /^(?:www\.|mobile\.)?(?:x|twitter)\.com$/.test(u.hostname) && u.pathname.match(/^\/\w+\/status\/(\d+)/);
-  if (x) return `https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&theme=dark&dnt=true`;
-  const r = /^(?:www\.|old\.)?reddit\.com$/.test(u.hostname) && u.pathname.match(/^\/r\/\w+\/comments\/\w+(?:\/[^/]*)?/);
-  return r ? `https://embed.reddit.com${r[0]}/?embed=true&theme=dark&showmedia=true` : null;
-}
-// The link opens the post by itself. With scripts, it opens the player instead, which gets ready as soon as someone points at it.
-const PLAYER = `<dialog id="player" aria-label="Video"><div class="frame"><p role="status">Opening the video</p></div><div class="under"><a target="_blank" rel="noopener">Open the original post</a><button class="btn" autofocus>Close</button></div></dialog>
-<script>(()=>{const a=document.querySelector('#play'),d=document.querySelector('#player'),box=d.querySelector('.frame'),say=box.querySelector('p'),bg=document.querySelector('.sight video');if(!d.showModal)return;d.querySelector('a').href=a.href;let f,t,ok=false;
-const ready=()=>{if(f)return;ok=false;f=document.createElement('iframe');f.title='The original post';f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=a.dataset.player;box.append(f)};
-const late=()=>{if(!ok&&d.open){f?.remove();f=null;say.textContent="The video didn't load here. You can watch it on the original post."}};
-addEventListener('message',(e)=>{if(!f||e.source!==f.contentWindow||e.origin!==new URL(f.src).origin)return;let m=e.data;try{if(typeof m==='string')m=JSON.parse(m)}catch{return}const c=m?.['twttr.embed'],h=c?(c.method==='twttr.private.resize'?c.params?.[0]?.height:0):m?.type==='resize.embed'?m.data:0;if(h>0){ok=true;f.style.height=Math.min(Math.ceil(h),2000)+'px';f.classList.add('on')}});
-a.addEventListener('pointerenter',ready);a.addEventListener('focus',ready);
-a.addEventListener('click',(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();say.textContent='Opening the video';ready();d.showModal();bg?.pause();clearTimeout(t);t=setTimeout(late,8000)});
-d.querySelector('button').addEventListener('click',()=>d.close());d.addEventListener('click',(e)=>{if(e.target===d)d.close()});
-d.addEventListener('close',()=>{clearTimeout(t);f?.remove();f=null;if(bg?.classList.contains('on'))bg.play().catch(()=>{})})})()</script>`;
 const KNOCK = `<script>addEventListener('securitypolicyviolation',()=>{window.barred=1});fetch(document.querySelector('#enter').href,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then((r)=>r.body?.cancel(),(e)=>{if(e.name==='TypeError'&&navigator.onLine)setTimeout(()=>{if(!window.barred)document.querySelector('#blocked').hidden=false},300)})</script>`;
 const voteButton = (w, path, user, on, signIns) => (user
   ? `<form method="post" action="${path}/vote"><input type="hidden" name="on" value="${on ? '' : '1'}"><button class="btn ghost">${on ? 'Take back your vote' : 'Vote for this world'}</button></form>`
   : signIns === 'off' ? '' : `<a class="btn ghost" target="_top" href="${signIn(path)}">Sign in to vote</a>`);
-const RANKED = { hot: 'right now', day: 'today', week: 'last week', month: 'last month' };
+const RANKED = { hot: 'in Hot', day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last month' };
 export function worldPage(d, i, { origin, hasVoted, ...chat }) {
-  const w = d.worlds[i], src = w.pic, path = w.path, play = esc(web(w.play)), film = w.kind !== 'world' && !w.sent, name = /(…|\.\.\.)$/.test(w.title) ? short(w) : w.title, watch = film && !w.broken && player(w.play);
+  const w = d.worlds[i], src = w.pic, path = w.path, play = esc(web(w.play)), name = /(…|\.\.\.)$/.test(w.title) ? short(w) : w.title;
   const near = (n) => { const x = d.worlds[n]; return x ? (x.sent ? sentTile(d, n) : tile(d, n)) : ''; };
   const back = w.sent ? ['/#new', 'All new worlds'] : [`/${query(d.view)}#worlds`, 'All portals'];
   return `${head({ title: `${w.title}, Awesome Worlds`, about: w.blurb ?? '', image: src ? `${origin}${src}` : '' })}
 <script>try{if(sessionStorage.getItem('through')===location.pathname)document.documentElement.classList.add('arriving');sessionStorage.removeItem('through')}catch{}</script>
-<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a>${chat.user?.handle ? `<span class="me">${esc(chat.user.handle)}</span>` : ''}</nav>${watch ? `<a class="play" id="play" href="${play}" data-player="${esc(watch)}" target="_blank" rel="noopener" aria-label="Play the video"><span>${icon('play')}</span></a>` : ''}
-<div class="tell"><div><p class="spot-no">${badge(w, 'sort')}${w.sent ? `Submitted ${w.from ? `by ${esc(w.from)}, ` : ''}${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
-<div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${d.view.top === 'hot' ? 'in the last 3 hours' : RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play && !watch ? `${w.broken ? `<p class="down">${BROKEN} This world didn't open when we last checked.</p>` : ''}<a class="btn${w.broken ? ' ghost' : ''}" id="enter" href="${play}" target="_blank" rel="noopener">${w.broken ? 'Try it anyway' : film ? 'Watch the video' : 'Enter this world'}</a>${film || w.broken ? '' : `<p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}`}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
+<header class="place"><div class="sight${src ? '' : ' bare'}">${src ? `<img src="${src}" alt="">` : ''}${w.clip ? `<video data-src="${w.clip}" muted loop playsinline preload="none" aria-hidden="true"></video>${ROLL}` : ''}</div><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="${back[0]}">${back[1]}</a>${chat.user?.handle ? `<span class="me">${esc(chat.user.handle)}</span>` : ''}</nav>
+<div class="tell"><div><p class="spot-no">${w.sent ? `Submitted ${w.from ? `by ${esc(w.from)}, ` : ''}${when(w.at)}` : RANKED[d.view.top] ? `Number ${i + 1} ${RANKED[d.view.top]}` : `Posted ${posted(w)}`}</p><h1${name.length > 60 ? ' class="long"' : ''}>${esc(name)}</h1>${w.blurb ? `<p class="blurb">${esc(w.blurb)}</p>` : ''}</div>
+<div class="go">${w.sent ? `<p class="tally" id="vote">${points(w)}${seen(w, true)}</p>` : `<p class="tally">${points(w, d.view.top)}${d.view.top === 'hot' ? `posted ${ago(Date.parse(w.born))}` : RANKED[d.view.top] ?? ''}${places(w, true)}${seen(w, true)}</p>`}${w.by || w.post ? `<p class="credit">${w.by ? `By ${esc(w.by)}` : ''}${w.by && w.post ? ', ' : ''}${w.post ? `<a href="${esc(web(w.post))}" target="_blank" rel="noopener">${w.by ? 'see' : 'See'} their post</a>` : ''}</p>` : ''}${play ? `<a class="btn" id="enter" href="${play}" target="_blank" rel="noopener">Enter this world</a><p class="note" id="blocked" hidden>If this doesn't open, your internet provider may be blocking it. Some block new websites by mistake. Try mobile data.</p>${KNOCK}` : ''}${w.sent ? voteButton(w, path, chat.user, hasVoted, chat.signIns) : ''}${needs(w) ? `<p class="note">${esc(needs(w))}</p>` : ''}</div></div></header>
 <main class="inside">
 ${talk(path, chat)}
-${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${FOOT}${watch ? PLAYER : ''}${ARRIVE}<script>${PORTALS}</script></body></html>`;
+${d.worlds.length > 1 ? `<section class="near"><h2>Nearby portals</h2><ul>${near(i - 1)}${near(i + 1)}</ul></section>` : ''}</main>${FOOT}${ARRIVE}<script>${PORTALS}</script></body></html>`;
 }
 
 const sentTile = (d, i) => { const w = d.worlds[i]; return `<li class="video"><a href="${w.path}">${thumb(d, i)}</a><div><h3><a href="${w.path}">${esc(short(w))}</a></h3>${w.by ? `<p class="credit">${esc(w.by)}</p>` : ''}<p class="points">${points(w)}${seen(w)}</p></div></li>`; };
 // Newest approved submissions. Voting happens on each world's own page.
 const fresh = (rows) => { const d = { worlds: rows.map(sentIn) }; return `<section class="fresh" id="new"><div class="lead"><div><h2>Just submitted</h2><p>${rows.length ? 'Sent in by people who made or found them. Step in and vote for the ones you love.' : 'Made a world, or found a great one? Send it in, and people can vote for it here.'}</p></div><a class="btn" href="/submit">Submit a world</a></div>
 ${rows.length ? `<ol class="grid">${d.worlds.map((_, i) => sentTile(d, i)).join('\n')}</ol>` : ''}</section>`; };
-const searchBox = (q, show) => `<form class="find" role="search" action="/#worlds">${show !== 'all' ? `<input type="hidden" name="show" value="${show}">` : ''}${icon('search')}<input id="search" type="search" name="q" value="${esc(q)}" maxlength="80" placeholder="Search everything" aria-label="Search worlds and videos" enterkeyhint="search"></form>`;
-export function searchPage(worlds, q, show, { sent = [], ideas }) {
-  const d = { worlds: found([...worlds, ...sent.map(sentIn)], q, show), view: { top: 'latest', show } }, n = d.worlds.length;
-  const tabs = Object.entries(shown(ideas)).map(([k, word]) => `<a href="/?${new URLSearchParams({ ...(k !== 'all' && { show: k }), q })}"${show === k ? ' aria-current="true"' : ''}>${k === 'all' ? '' : icon(kindOf({ kind: k })[0])}${word}</a>`).join('');
-  return `${head({ title: `${q}, Awesome Worlds`, about: 'Search the best 3D worlds and videos on the internet.', image: '' })}
+const searchBox = (q) => `<form class="find" role="search" action="/#worlds">${icon('search')}<input id="search" type="search" name="q" value="${esc(q)}" maxlength="80" placeholder="Search every world" aria-label="Search worlds" enterkeyhint="search"></form>`;
+export function searchPage(worlds, q, { sent = [] }) {
+  const d = { worlds: found([...worlds, ...sent.map(sentIn)], q), view: { top: 'latest' } }, n = d.worlds.length;
+  return `${head({ title: `${q}, Awesome Worlds`, about: 'Search the best 3D worlds on the internet.', image: '' })}
 <header><nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a href="/#worlds">All portals</a></nav></header>
-<main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q, show)}<nav class="tabs" aria-label="Show">${tabs}</nav></div>
+<main id="worlds" class="results"><div class="pick"><h1>${n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing found'} for “${esc(q)}”</h1>${searchBox(q)}</div>
 ${n ? `<ol class="grid">${d.worlds.map((w, i) => (w.sent ? sentTile(d, i) : tile(d, i))).join('\n')}</ol>` : '<p class="none">Try a shorter word, or a maker’s name.</p>'}${missedBox()}</main>${FOOT}<script>${PORTALS}</script></body></html>`;
 }
 const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 2 ? 'just now' : m < 60 ? `${m} minutes ago` : m < 90 ? 'an hour ago' : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
-export function page(worlds, view, { origin, sent = [], me = '', stamp, missed, news, ideas }) {
-  const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest', kind = view.show === 'all' ? '' : ` ${KINDS[view.show].toLowerCase()}`;
+export function page(worlds, view, { origin, sent = [], me = '', stamp, missed, news }) {
+  const d = { worlds: sorted(worlds, view), view }, latest = view.top === 'latest';
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
-  const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
-  const title = latest ? `Latest${kind}` : hot ? `Hot${kind} now` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
+  const at = Date.parse(stamp), top = Object.hasOwn(PERIODS, view.top);
+  const title = latest ? 'Latest worlds' : top ? `Top worlds of the last ${{ day: '24 hours', week: '7 days', month: 'month' }[view.top]}` : 'Hot worlds';
   // The portals up top are the best of the last seven days whatever the list shows, so someone who comes once a week sees them. The same thing posted twice goes in once.
-  const best = { worlds: sorted(worlds, { top: 'week', show: 'all' }), view: { ...view, top: 'week', show: 'all' } }, names = new Set();
-  const pictured = best.worlds.map((_, i) => i).filter((i) => { const w = best.worlds[i], name = short(w); return w.pic && !w.broken && !names.has(name) && names.add(name); });
-  const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${key === 'show' && k !== 'all' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
-  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${best.worlds[pictured[0]].pic}` : '' })}
+  const best = { worlds: sorted(worlds, { top: 'week' }), view: { ...view, top: 'week' } }, names = new Set();
+  const pictured = best.worlds.map((_, i) => i).filter((i) => { const w = best.worlds[i], name = short(w); return w.pic && !names.has(name) && names.add(name); });
+  // Like Reddit: Hot, Top or Latest, and only Top has periods.
+  const tab = (to, word, on) => `<a href="/${query({ ...view, top: to })}#worlds"${on ? ' aria-current="true"' : ''}>${word}</a>`;
+  const tabs = `<nav class="tabs" aria-label="Sort">${view.first === 'hot' ? tab('hot', 'Hot', view.top === 'hot') : ''}${tab('week', 'Top', top)}${tab('latest', 'Latest', latest)}</nav>${top ? `<nav class="tabs" aria-label="Top of">${Object.entries(PERIODS).map(([k, word]) => tab(k, word, k === view.top)).join('')}</nav>` : ''}`;
+  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds on the internet.', image: pictured.length ? `${origin}${best.worlds[pictured[0]].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label>${me ? `<span class="me">${esc(me)}</span>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
-<div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : hot ? 'Explore what’s hot now' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
+<div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : top ? `Explore ${{ day: 'today’s', week: 'this week’s', month: 'this month’s' }[view.top]} top${ten === 10 ? ' 10' : ' worlds'}` : 'Explore what’s hot'}</a></div>
 ${pictured.slice(0, 4).map((i, n) => floater(best, i, n)).join('\n')}</header>
-<main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(shown(ideas, 'Featured'), 'show', 'Show')}${searchBox('', view.show)}</div>
+<main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs}${searchBox('')}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
 <div class="asks">${missedBox(missed)}${news ? newsBox() : ''}</div>
@@ -355,7 +333,7 @@ async function submitted(request, env, at, id, rest) {
   return show(worldPage({ worlds: rows.map(sentIn), view: pick(new URLSearchParams()) }, rows.findIndex((x) => x.id === id), { origin: at.origin, hasVoted: await voted(env.DB, id, chat.user), ...chat }));
 }
 // What the daily email is made from.
-export const topToday = async () => sorted(await load(), { top: 'day', show: 'all' }).filter((w) => !w.broken);
+export const topToday = async () => sorted(await load(), { top: 'day' });
 export default {
   async fetch(request, env = {}) {
     const at = new URL(request.url), { pathname, origin, searchParams } = at;
@@ -381,21 +359,21 @@ export default {
     const place = pathname.match(new RegExp(`^/w/([a-z0-9-]{1,160})(/visit|/comments(?:/(${ID})/delete)?)?$`));
     if (place) {
       const [, name, chat, doomed] = place, worlds = chat ? await load() : withVisits(...await Promise.all([load(), visitsOf(env.DB)])), w = worlds.find((x) => slug(x.id) === name);
-      if (!w) return missing();
+      if (!w) return kept.raw.some((x) => slug(x.id) === name) && !chat ? go('/') : missing(); // a video, or a world that doesn't open just now
       if (chat === '/visit') return visit(request, env, at, w.path, w.id);
       if (chat) return chatPost(request, env, at, w.path, w.id, doomed);
       // The list they came from, or the first one this is in.
       const asked = pick(searchParams, kept), has = (v) => sorted(worlds, v).includes(w);
-      const view = [asked, ...[asked.top, ...Object.keys(TOPS).filter((k) => k !== 'hot' || kept.hot)].map((top) => ({ ...asked, top, show: w.kind === 'idea' ? 'idea' : 'all' }))].find(has), list = sorted(worlds, view);
+      const view = [asked, ...[asked.top, ...Object.keys(TOPS).filter((k) => k !== 'hot' || kept.hot)].map((top) => ({ ...asked, top }))].find(has), list = sorted(worlds, view);
       return show(worldPage({ worlds: list, view }, list.indexOf(w), { origin, ...await talkOf(request, env, w.id, searchParams) }));
     }
     if (pathname !== '/') return missing();
     const q = asked(searchParams);
     if (q) {
       const [all, rows, seenBy] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { limit: 200 }), visitsOf(env.DB)]);
-      return new Response(searchPage(withVisits(all, seenBy), q, pick(searchParams, kept).show, { ideas: kept.ideas, sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
+      return new Response(searchPage(withVisits(all, seenBy), q, { sent: sentVisits(rows, seenBy) }), { headers: { ...HTML, 'cache-control': 'public, max-age=0, must-revalidate' } });
     }
     const [worlds, fresh, visits, me] = await Promise.all([load(), listSubmissions(env.DB, 'approved', { recent: true, limit: 6 }), visitsOf(env.DB), handleOf(env.DB, visitor(request))]);
-    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept), { ideas: kept.ideas, news: env.SIGN_IN === 'email', origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
+    return new Response(page(withVisits(worlds, visits), pick(searchParams, kept), { news: env.SIGN_IN === 'email', origin, me, stamp: kept.stamp, missed: { said: searchParams.get('missed'), have: worlds.find((w) => slug(w.id) === searchParams.get('w')) }, sent: sentVisits(fresh, visits) }), { headers: { ...HTML, ...(me ? PRIVATE : { 'cache-control': 'public, max-age=0, must-revalidate' }) } });
   },
 };
