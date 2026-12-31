@@ -85,6 +85,13 @@ test('the daily email goes once a day to people on the list, and to nobody witho
   for (let n = 10; n < 130; n++) await add(n, 'on');
   assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'sent to 90'); assert.equal(await sendDaily(env, worlds, { ...at, now: at.now + 2 * 864e5 }), 'nobody left today');
 });
+test('the portals up top are the best of the last seven days, whatever the list shows', async (t) => {
+  const w = (id, title, day, week, more) => ({ ...world, id, title, picture: 'https://a.test/p.jpg', score: { day, week, month: week }, ...more });
+  t.mock.method(globalThis, 'fetch', async () => feed(w('x:1', 'Today only', 90, 90), w('x:2', 'Great week', 0, 5000), w('x:3', 'Great week', 0, 4000), w('x:4', 'Gone', 0, 9000, { broken: true })));
+  const top = async (p) => { clock += 36e5; const html = await (await worker.fetch(new Request(`https://a.test${p}`))).text(); return [html.slice(0, html.indexOf('<main')).split('class="float').slice(1), html.slice(html.indexOf('<main'))]; };
+  for (const p of ['/', '/?top=latest', '/?show=video']) { const [up] = await top(p); assert.equal(up.length, 2, p); assert.ok(up[0].includes('Great week') && up[0].includes('<b>5,000</b>') && up[0].includes('this week') && up[1].includes('Today only')); }
+  const [up, list] = await top('/'); assert.ok(up[0].includes('href="/w/x-2?top=week"') && !list.includes('Great week'));
+});
 test('Hot now comes first once the feed has it, with its own points, and Today until then', async (t) => {
   let hot = false;
   const w = (id, title, day, h) => ({ ...world, id, title, score: { day, week: day, month: day, ...(hot && { hot: h }) } });

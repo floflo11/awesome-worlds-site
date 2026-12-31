@@ -100,7 +100,7 @@ const thumb = (d, i, { eager } = {}) => {
   const w = d.worlds[i], src = w.pic;
   return `<span class="thumb${src ? '' : ' bare'}"${w.clip ? ` data-video="${w.clip}"` : ''}>${src ? `<img src="${src}" alt=""${eager ? '' : ' loading="lazy"'}>` : `<span>${esc(short(w))}</span>`}${badge(w)}</span>`;
 };
-const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}</b></a>`;
+const floater = (d, i, n) => `<a class="float f${n + 1}" href="${d.worlds[i].path}${query(d.view)}">${thumb(d, i, { eager: true })}<b>${esc(short(d.worlds[i]))}<small>${points(d.worlds[i], d.view.top)} this week</small></b></a>`;
 // The feed opens every link on each run and marks the ones that fail. They keep their place.
 const BROKEN = '<span class="broken">Link broken</span>';
 // The maker's own words when the feed has them, or what its link test found.
@@ -202,13 +202,15 @@ export function page(worlds, view, { origin, sent = [], me = '', stamp, missed, 
   const ten = Math.min(10, d.worlds.length), rest = d.worlds.slice(10);
   const at = Date.parse(stamp), hot = view.top === 'hot', tops = Object.fromEntries(Object.entries(TOPS).filter(([k]) => k !== 'hot' || view.first === 'hot'));
   const title = latest ? `Latest${kind}` : hot ? `Hot${kind} now` : `${{ day: 'Today’s', week: 'Last week’s', month: 'Last month’s' }[view.top]} top ${ten === 10 ? '10' : ''}${kind}`;
-  const pictured = d.worlds.map((_, i) => i).filter((i) => d.worlds[i].pic);
+  // The portals up top are the best of the last seven days whatever the list shows, so someone who comes once a week sees them. The same thing posted twice goes in once.
+  const best = { worlds: sorted(worlds, { top: 'week', show: 'all' }), view: { ...view, top: 'week', show: 'all' } }, names = new Set();
+  const pictured = best.worlds.map((_, i) => i).filter((i) => { const w = best.worlds[i], name = short(w); return w.pic && !w.broken && !names.has(name) && names.add(name); });
   const tabs = (all, key, label) => `<nav class="tabs" aria-label="${label}">${Object.entries(all).map(([k, word]) => `<a href="/${query({ ...view, [key]: k })}#worlds"${view[key] === k ? ' aria-current="true"' : ''}>${key === 'show' && k !== 'all' ? icon(kindOf({ kind: k })[0]) : ''}${word}</a>`).join('')}</nav>`;
-  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${d.worlds[pictured[0]].pic}` : '' })}
+  return `${head({ title: 'Awesome Worlds', about: 'The best 3D worlds and videos on the internet.', image: pictured.length ? `${origin}${best.worlds[pictured[0]].pic}` : '' })}
 <header class="hero"><canvas id="dust" aria-hidden="true"></canvas><canvas id="twinkle" aria-hidden="true"></canvas>
 <nav class="bar"><a class="brand" href="/">Awesome Worlds</a><a class="add" href="/submit">Submit a world</a><label class="look" for="search">${icon('search')}Search</label>${me ? `<span class="me">${esc(me)}</span>` : ''}<a id="surprise" href="#worlds">Surprise me</a></nav>
 <div class="mid"><h1>Awesome Worlds</h1><p>The best 3D worlds and videos on the internet.</p><a class="btn" href="#worlds">${latest ? 'Explore the latest' : hot ? 'Explore what’s hot now' : `Explore ${title[0].toLowerCase()}${title.slice(1)}`}</a></div>
-${pictured.slice(0, 4).map((i, n) => floater(d, i, n)).join('\n')}</header>
+${pictured.slice(0, 4).map((i, n) => floater(best, i, n)).join('\n')}</header>
 <main id="worlds"><div class="pick"><h2>${title}${at ? `<small>Updated <time id="ago" datetime="${new Date(at).toISOString()}">${ago(at)}</time></small>` : ''}</h2>${tabs(tops, 'top', 'Sort')}${tabs(shown(ideas, 'Featured'), 'show', 'Show')}${searchBox('', view.show)}</div>
 ${ten ? `<ol class="grid top">${d.worlds.slice(0, 10).map((_, i) => tile(d, i, { big: !i })).join('\n')}</ol>` : '<p class="none">Nothing here yet. Try a longer period.</p>'}
 ${fresh(sent)}
