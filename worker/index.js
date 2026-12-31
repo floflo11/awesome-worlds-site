@@ -31,7 +31,7 @@ async function load() {
   return kept.worlds;
 }
 // What the visitor picked: a period or the newest first, and worlds, videos or both.
-const TOPS = { hot: 'Hot now', day: 'Today', week: 'Last week', month: 'Last month', latest: 'Latest' };
+const TOPS = { hot: 'Hot now', day: 'Today', week: 'Week', month: 'Month', latest: 'Latest' };
 const KINDS = { all: 'Everything', world: 'Worlds', video: 'Videos' };
 // Hot now comes first, unless the feed has nothing gaining points at the moment.
 const pick = (q, hot = false) => ({ first: hot ? 'hot' : 'day', top: Object.hasOwn(TOPS, q.get('top')) && (hot || q.get('top') !== 'hot') ? q.get('top') : hot ? 'hot' : 'day', show: Object.hasOwn(KINDS, q.get('show')) ? q.get('show') : 'all' });
