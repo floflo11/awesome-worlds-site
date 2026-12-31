@@ -135,3 +135,12 @@ test('a world whose link is broken keeps its place and says so', async (t) => {
   assert.match(await get('/w/x-1'), /Try it anyway/);
   assert.ok(!(await get('/w/x-2')).includes('Try it anyway'));
 });
+
+test('a world page says what it needs, and prefers the note', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => feed({ ...world, needs: 'sign-in' }, { ...world, id: 'x:2', needs: 'webgpu', note: 'Desktop only' }, { ...world, id: 'x:3', needs: 'constructor' }));
+  const get = async (p) => (await worker.fetch(new Request(`https://a.test${p}`))).text();
+  assert.match(await get('/w/x-1'), /class="note">Needs a sign-in</);
+  const both = await get('/w/x-2');
+  assert.ok(both.includes('Desktop only') && !both.includes('with WebGPU'));
+  assert.ok(!(await get('/w/x-3')).includes('native code'));
+});

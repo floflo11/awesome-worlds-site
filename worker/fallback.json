@@ -159,7 +159,8 @@
    "picture": "img/github-3merillon-mote.jpg",
    "pictureFrom": "share card",
    "video": "video/github-3merillon-mote.mp4",
-   "note": "Needs a desktop with Chrome or Edge"
+   "note": "Needs a desktop with Chrome or Edge",
+   "needs": "webgpu"
   },
   {
    "id": "reddit:1yuy1n6",
@@ -654,7 +655,8 @@
    "picture": "img/reddit-1yxkz5u.jpg",
    "pictureFrom": "post",
    "pictureSmall": true,
-   "note": "Needs a computer with WebGPU"
+   "note": "Needs a computer with WebGPU",
+   "needs": "webgpu"
   },
   {
    "id": "github:sangcodex/Windpost",
@@ -1179,7 +1181,8 @@
    ],
    "picture": "img/github-samg-coder-instar.jpg",
    "pictureFrom": "share card",
-   "pictureSmall": true
+   "pictureSmall": true,
+   "needs": "webgpu"
   },
   {
    "id": "github:t9t9/H2O",
@@ -1770,7 +1773,8 @@
    ],
    "picture": "img/x-2137815658746581309.jpg",
    "pictureFrom": "post",
-   "pictureSmall": true
+   "pictureSmall": true,
+   "needs": "sign-in"
   },
   {
    "id": "github:opethlike/reefglass-aquarium",
@@ -1962,7 +1966,8 @@
    ],
    "picture": "img/github-schroedernathan-overslop.jpg",
    "pictureFrom": "share card",
-   "pictureSmall": true
+   "pictureSmall": true,
+   "needs": "webgpu"
   },
   {
    "id": "github:SunkenInTime/citadel-downhill",
@@ -3360,7 +3365,8 @@
    ],
    "picture": "img/github-nanocoai-agentontheboard.jpg",
    "pictureFrom": "share card",
-   "pictureSmall": true
+   "pictureSmall": true,
+   "needs": "webgpu"
   },
   {
    "id": "github:shxwat/patna-simulation",
